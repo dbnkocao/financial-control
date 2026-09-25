@@ -1,0 +1,56 @@
+# STATE
+
+## Decisions
+
+Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). Só entram aqui as decisões que atravessam slices e custam caro para reverter depois que houver histórico.
+
+### AD-001
+- **Decision**: Valor de toda `Transaction` é inteiro em centavos com sinal: negativo é saída, positivo é entrada, em todas as fontes.
+- **Reason**: relatórios e regras nunca precisam olhar a fonte para interpretar o sinal; cada importador converte uma vez.
+- **Trade-off**: cada importador de fatura precisa inverter o sinal da compra; mudar depois exige reimportar tudo.
+- **Scope**: imports, categorization, reports
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-002
+- **Decision**: Toda `Transaction` tem `reference_month` (sempre dia 1) e relatórios agrupam só por ele; parcela usa o mês de vencimento da fatura, o resto usa o mês de `occurred_on`.
+- **Reason**: parcela de compra antiga precisa cair no mês em que foi cobrada; a data original fica em `occurred_on`.
+- **Trade-off**: compra à vista no cartão e parcela seguem regras diferentes; mudar depois exige reimportar tudo.
+- **Scope**: imports, reports, categorization (filtro `month=`)
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-003
+- **Decision**: Um `Import` grava todas as suas transações ou nenhuma; deduplicação é por `external_id` na conta corrente e por (`account_id`, `statement_due_on`) com um único `Import` `completed` na fatura, sem deduplicação por linha na fatura.
+- **Reason**: a conta paga as faturas e extratos se sobrepõem; reimportar é apagar o `Import` e enviar de novo, então não há tabela de staging.
+- **Trade-off**: um bug de parser exige reimportar o arquivo; duas compras idênticas no mesmo dia continuam legítimas.
+- **Scope**: imports
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-004
+- **Decision**: Um importador por `Account#kind`, todos com a mesma saída normalizada (data, descrição, centavos, mês de referência, `external_id` opcional, vencimento opcional).
+- **Reason**: novo banco (Itaú, conta XP) entra como novo `kind` + novo importador sem tocar `Import`, `Transaction` nem regras.
+- **Trade-off**: `kind` de uma `Account` é imutável depois de criado.
+- **Scope**: accounts, imports
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-005
+- **Decision**: Todo dado pertence a um usuário e é acessado a partir do usuário da sessão (via `Account`, `Category`, `CategoryRule`); registro de outro usuário responde 404.
+- **Reason**: isolamento sem autorização explícita por papel; um usuário por conjunto de dados.
+- **Trade-off**: sem compartilhamento (família, casal) sem remodelar a posse.
+- **Scope**: todos os slices
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-006
+- **Decision**: Autenticação usa o gerador nativo do Rails e `has_secure_password`, sem gem; processamento assíncrono usa Solid Queue; interface é monolito Hotwire/Stimulus.
+- **Reason**: restrição do curso da pós.
+- **Trade-off**: cadastro (`/registration`) é escrito à mão, o gerador não o cria.
+- **Scope**: todos os slices
+- **Date**: 2026-09-24
+- **Status**: active
+
+## Handoff
+

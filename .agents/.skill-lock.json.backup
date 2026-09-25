@@ -6,7 +6,21 @@
       "source": "local",
       "contentHash": "518ab626fc8bac4ed1d0c5170b617d1adaec28a83634c1a462c7529d42170d3a",
       "installedAt": "2026-09-25T00:48:33.609Z",
-      "updatedAt": "2026-09-25T00:48:33.626Z",
+      "updatedAt": "2026-09-25T00:48:33.635Z",
+      "agents": [
+        "cursor",
+        "claude-code",
+        "windsurf"
+      ],
+      "method": "copy",
+      "global": false
+    },
+    "tlc-spec-driven": {
+      "name": "tlc-spec-driven",
+      "source": "local",
+      "contentHash": "9f4c793556001f3210a2d9fe3b41bf24e82e581c522d8dd50f65addfee169a29",
+      "installedAt": "2026-09-25T01:42:59.035Z",
+      "updatedAt": "2026-09-25T01:42:59.057Z",
       "agents": [
         "cursor",
         "claude-code"
