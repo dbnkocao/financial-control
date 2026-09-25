@@ -52,5 +52,21 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-24
 - **Status**: active
 
+### AD-007
+- **Decision**: Ruby 4.0.7, Rails 8.1.4, PostgreSQL, Solid Queue e Solid Cable (defaults do Rails 8.1), RSpec para unidade/request e Playwright só na jornada principal.
+- **Reason**: restrição do curso (versão estável segura mais recente em 2026-09-24); PostgreSQL já é a base das regras de CLI do projeto e suporta o índice único parcial de AD-003.
+- **Trade-off**: Rails 8.1.4 saiu em 2026-09-24; compatibilidade com Ruby 4.0 é confirmada no primeiro boot (tarefa de setup).
+- **Scope**: todos os slices
+- **Date**: 2026-09-24
+- **Status**: active
+
+### AD-008
+- **Decision**: Texto de PDF é extraído por `pdftotext -layout` (poppler-utils), chamado só por `PdfText`.
+- **Reason**: extraiu as duas amostras linha a linha e os totais conferem; `pdf-reader` não foi testado com as amostras.
+- **Trade-off**: dependência de sistema no Dockerfile, no CI e na máquina de desenvolvimento.
+- **Scope**: imports, deploy
+- **Date**: 2026-09-24
+- **Status**: active
+
 ## Handoff
 
