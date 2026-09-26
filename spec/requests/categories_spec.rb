@@ -24,6 +24,16 @@ RSpec.describe "Categories", type: :request do
       ])
     end
 
+    it "shows the empty state with the new category button when the user has no categories" do
+      get categories_path
+
+      assert_select "[data-component=empty-state]" do
+        assert_select "*", text: /Nenhuma categoria cadastrada/
+        assert_select "a[href=?]", new_category_path, text: "Nova categoria"
+      end
+      assert_select "table", count: 0
+    end
+
     it "marks the categories link as the current page" do
       get categories_path
 
@@ -124,6 +134,8 @@ RSpec.describe "Categories", type: :request do
       expect(response).to have_http_status(:ok)
       assert_select "[data-component=field] [name=?]", "category[name]"
       assert_select "[data-component=field] [name=?]", "category[kind]"
+      options = css_select("select[name='category[kind]'] option").map { |option| [ option.text, option["value"] ] }
+      expect(options).to include([ "Despesa", "expense" ], [ "Transferência", "transfer" ], [ "Receita", "income" ])
     end
 
     it "responds 404 for another user's category" do

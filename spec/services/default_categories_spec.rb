@@ -41,6 +41,9 @@ RSpec.describe DefaultCategories do
     described_class.new.create_for(other)
     before = [ other.categories.pluck(:id, :name), other.category_rules.pluck(:id, :pattern, :category_id) ]
 
+    user
+    create(:user)
+
     described_class.new.create_for(user)
 
     expect([ other.categories.pluck(:id, :name), other.category_rules.pluck(:id, :pattern, :category_id) ]).to eq(before)

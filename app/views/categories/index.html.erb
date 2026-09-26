@@ -2,21 +2,29 @@
 
 <div class="flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-2xl font-bold">Categorias</h1>
-  <%= link_button_tag "Nova categoria", new_category_path %>
+  <% if @categories.any? %>
+    <%= link_button_tag "Nova categoria", new_category_path %>
+  <% end %>
 </div>
 
-<%= table_tag headers: [ "Nome", "Tipo", "Ações" ] do %>
-  <% @categories.each do |category| %>
-    <tr id="<%= dom_id category %>">
-      <td class="px-4 py-3 font-medium"><%= category.name %></td>
-      <td class="px-4 py-3 text-gray-600"><%= category.kind_label %></td>
-      <td class="px-4 py-3">
-        <div class="flex flex-wrap gap-2">
-          <%= link_button_tag "Editar", edit_category_path(category), variant: :secondary %>
-          <%= action_button_tag "Apagar", category_path(category), method: :delete, variant: :danger,
-                confirm: "Apagar a categoria #{category.name}? As transações dela voltam para Sem categoria." %>
-        </div>
-      </td>
-    </tr>
+<% if @categories.any? %>
+  <%= table_tag headers: [ "Nome", "Tipo", "Ações" ] do %>
+    <% @categories.each do |category| %>
+      <tr id="<%= dom_id category %>">
+        <td class="px-4 py-3 font-medium"><%= category.name %></td>
+        <td class="px-4 py-3 text-gray-600"><%= category.kind_label %></td>
+        <td class="px-4 py-3">
+          <div class="flex flex-wrap gap-2">
+            <%= link_button_tag "Editar", edit_category_path(category), variant: :secondary %>
+            <%= action_button_tag "Apagar", category_path(category), method: :delete, variant: :danger,
+                  confirm: "Apagar a categoria #{category.name}? As transações dela voltam para Sem categoria." %>
+          </div>
+        </td>
+      </tr>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= empty_state_tag "Nenhuma categoria cadastrada" do %>
+    <%= link_button_tag "Nova categoria", new_category_path %>
   <% end %>
 <% end %>
