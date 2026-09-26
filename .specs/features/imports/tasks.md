@@ -196,11 +196,11 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Request spec: `DELETE /categories/:id` de categoria com transações `rule` e `manual` deixa `category_id` e `category_source` nulos nelas, e as transações continuam existindo (CAT-09)
-- [ ] Request spec: transações de outra categoria não mudam
-- [ ] Os specs de `DELETE /categories/:id` existentes passam sem mudança
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
-- [ ] Test count: 2+ exemplos novos, nenhum removido
+- [x] Request spec: `DELETE /categories/:id` de categoria com transações `rule` e `manual` deixa `category_id` e `category_source` nulos nelas, e as transações continuam existindo (CAT-09)
+- [x] Request spec: transações de outra categoria não mudam
+- [x] Os specs de `DELETE /categories/:id` existentes passam sem mudança
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
+- [x] Test count: 2+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

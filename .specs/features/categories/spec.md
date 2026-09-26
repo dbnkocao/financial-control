@@ -106,7 +106,7 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 | CAT-06 | P1: Gerenciar - AC 2 | T1, T5 | Verified |
 | CAT-07 | P1: Gerenciar - AC 3 | T1, T5 | Verified |
 | CAT-08 | P1: Gerenciar - AC 4 | T6 | Verified |
-| CAT-09 | P1: Gerenciar - AC 5 | slice imports (adiado) | In Tasks |
+| CAT-09 | P1: Gerenciar - AC 5 | slice imports (adiado) | Implementing |
 | CAT-10 | P1: Gerenciar - AC 6 | T2, T7 | Verified |
 | CAT-11 | P1: Gerenciar - AC 7 | T6, T7 | Verified |
 | CAT-12 | P1: Gerenciar - AC 8 | T1, T5 | Verified |

@@ -159,6 +159,29 @@ RSpec.describe "Categories", type: :request do
       expect(response).to redirect_to(categories_path)
     end
 
+    it "uncategorizes its rule and manual transactions instead of deleting them" do
+      category = create(:category, user: user)
+      import = create(:import, account: create(:account, user: user))
+      rule_transaction = create(:transaction, import: import, account: import.account, category: category, category_source: "rule")
+      manual_transaction = create(:transaction, import: import, account: import.account, category: category, category_source: "manual")
+
+      expect { delete category_path(category) }.not_to change(Transaction, :count)
+
+      expect(rule_transaction.reload.slice(:category_id, :category_source)).to eq("category_id" => nil, "category_source" => nil)
+      expect(manual_transaction.reload.slice(:category_id, :category_source)).to eq("category_id" => nil, "category_source" => nil)
+    end
+
+    it "does not change transactions from another category" do
+      category = create(:category, user: user)
+      other_category = create(:category, user: user)
+      import = create(:import, account: create(:account, user: user))
+      other_transaction = create(:transaction, import: import, account: import.account, category: other_category, category_source: "manual")
+
+      delete category_path(category)
+
+      expect(other_transaction.reload.slice(:category_id, :category_source)).to eq("category_id" => other_category.id, "category_source" => "manual")
+    end
+
     it "takes the 4 default rules along when deleting Transferência" do
       DefaultCategories.new.create_for(user)
       transfer = user.categories.find_by!(name: "Transferência")

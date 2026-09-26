@@ -31,7 +31,7 @@ class CategoriesController < ApplicationController
   end
 
   def destroy
-    @category.destroy!
+    CategoryRemoval.new(@category).remove
     redirect_to categories_path, notice: "Categoria apagada", status: :see_other
   end
 
