@@ -270,10 +270,10 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] `pdftotext -layout` de cada PDF de fixture reproduz a estrutura do `.txt` correspondente: cabeçalhos, formato das linhas, totais e vencimento
-- [ ] `git diff --cached` não tem nenhum arquivo de `tmp/`
-- [ ] Daniel aprovou o conteúdo das fixtures no chat
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
+- [x] `pdftotext -layout` de cada PDF de fixture reproduz a estrutura do `.txt` correspondente: cabeçalhos, formato das linhas, totais e vencimento
+- [x] `git diff --cached` não tem nenhum arquivo de `tmp/`
+- [x] Daniel aprovou o conteúdo das fixtures no chat
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
 
 **Tests**: none
 **Gate**: build

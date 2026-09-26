@@ -1,0 +1,83 @@
+Olá, Fulano.
+Esta é a sua fatura de
+janeiro, no valor de
+R$ 370,15
+
+
+Data de vencimento: 09 JAN 2026
+Período vigente: 02 DEZ a 02 JAN
+
+
+Limite total do cartão de crédito: R$ 5.000,00
+
+
+                                                                                                                  1 de 3
+
+                                                            FULANO DE TAL
+                                                            FATURA 09 JAN 2026               EMISSÃO E ENVIO 02 JAN 2026
+
+
+RESUMO DA FATURA ATUAL
+
+                  Fatura anterior                                                                              R$ 310,00
+                  Pagamento recebido                                                                          −R$ 310,00
+
+                  Total de compras de todos os cartões, 02 DEZ a 02 JAN                                        R$ 367,56
+                  IOF de compras internacionais                                                                  R$ 2,59
+
+
+                  Total a pagar                                                                                R$ 370,15
+                  Pagamento mínimo para não ficar em atraso                                                     R$ 55,52
+
+
+PRÓXIMAS FATURAS
+
+                  Fechamento da próxima fatura                                                               02 FEV 2026
+                  Saldo em aberto da próxima fatura                                                              R$ 0,00
+
+
+VALOR MÁXIMO PARA TRANSAÇÕES
+
+                  Saque no crédito                                                                           R$ 1.000,00
+                  Pix no crédito                                                                             R$ 4.000,00
+
+
+                                                                                                                  2 de 3
+
+                                                            FULANO DE TAL
+                                                            FATURA 09 JAN 2026               EMISSÃO E ENVIO 02 JAN 2026
+
+
+TRANSAÇÕES             DE 02 DEZ A 02 JAN
+
+
+                 Fulano de Tal                                                                                 R$ 370,15
+
+
+                  03 DEZ         •••• 0000    Supermercado Exemplo                                             R$ 187,45
+
+                  10 DEZ             IOF de "Servico Digital"                                                    R$ 2,59
+
+                  10 DEZ         •••• 0000    Servico Digital                                                   R$ 74,11
+                                              BRL 74.11 = USD 13.80
+                                              Conversão: BRL 5.37 = USD 1 = R$ 5,37
+
+                  15 DEZ         •••• 0000    Padaria Modelo                                                    R$ 23,90
+
+                  15 DEZ         •••• 0000    Padaria Modelo                                                    R$ 23,90
+
+                  02 JAN         •••• 0000    Farmacia Exemplo                                                  R$ 58,20
+
+
+
+                 Pagamentos                                                                                   -R$ 310,00
+
+
+                  20 DEZ             Pagamento em 20 DEZ                                                      −R$ 310,00
+
+
+
+ Em cumprimento à regulação do Banco Central, as suas operações de crédito serão comunicadas ao Sistema
+ de Informações de Créditos (SCR).
+
+                                                                                                                  3 de 3

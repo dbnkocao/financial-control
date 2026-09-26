@@ -1,0 +1,72 @@
+Olá, FULANO! Chegou sua fatura
+com vencimento em Setembro
+no valor de R$ 491,52
+
+                 Vencimento                                        Pagamento total                         Pagamento mínimo
+                 09/09/2026                                           R$ 491,52                               R$ 73,73
+
+
+                                                  Endereço                                                    Vencimento
+                   Titular
+                                                  RUA EXEMPLO, 100
+                   FULANO DE TAL                                                                              09/09/2026
+                                                  00000-000 CIDADE EXEMPLO - UF
+
+
+Resumo da sua fatura Cartão XP Visa R$
+
+ Total da fatura anterior                                                                                       3.915,60
+
+ Pagamentos/créditos até a emissão da fatura                                                                   -3.923,50
+
+ Saldo financiado ou Saldo credor                                                                                  -7,90
+
+ Despesas até a emissão desta fatura                                                                              499,42
+
+ Valor total devido                                                                                               491,52
+
+
+FULANO DE TAL - 0000********0001
+ Data            Descrição                                                                               R$          US$
+
+ 20/11/25        CURSO EXEMPLO - Parcela 2/5                                                          150,00        0,00
+
+ 03/08/26        SUPERMERCADO EXEMPLO                                                                  47,30        0,00
+
+ Subtotal                                                                                                         197,30
+
+
+                                                  Endereço                                                    Vencimento
+                   Titular
+                                                  RUA EXEMPLO, 100
+                   FULANO DE TAL                                                                              09/09/2026
+                                                  00000-000 CIDADE EXEMPLO - UF
+
+ Data            Descrição                                                                               R$          US$
+
+ 12/08/26        PADARIA MODELO                                                                        18,50        0,00
+
+ Subtotal                                                                                                         215,80
+
+
+FULANO DE TAL - 0000********0002
+ Data            Descrição                                                                               R$          US$
+
+ 14/07/26        LOJA EXEMPLO ESTORNO                                                                  -7,90        0,00
+
+ 11/08/26        Pagamentos Validos Normais                                                                    -3.915,60
+
+ 19/08/26        IOF Transacoes Exterior R$                                                                         4,27
+
+ 19/08/26        SERVICO DIGITAL EXEMPLO                                                              95,00        18,40
+
+ 20/08/26        POSTO EXEMPLO                                                                        184,35        0,00
+
+ Subtotal                                                                                                         275,72
+
+
+As informações deste demonstrativo são apresentadas de acordo com a regulamentação vigente do Banco Central do Brasil.
+
+Encargos da fatura
+  Juros de mora                                                                                             1,00% ao mês
+  Multa de mora                                                                                  2,00% do valor não pago
