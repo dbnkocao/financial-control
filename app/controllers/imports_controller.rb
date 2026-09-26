@@ -1,4 +1,10 @@
 class ImportsController < ApplicationController
+  before_action :set_import, only: %i[ show destroy ]
+
+  def index
+    @imports = Current.user.imports.includes(:account).newest_first
+  end
+
   def new
     @accounts = Current.user.accounts.alphabetically
     @import = Import.new
@@ -18,10 +24,22 @@ class ImportsController < ApplicationController
   end
 
   def show
-    @import = Current.user.imports.find(params[:id])
+  end
+
+  def destroy
+    if @import.deletable?
+      @import.destroy!
+      redirect_to imports_path, notice: "Importação apagada", status: :see_other
+    else
+      redirect_to @import, alert: "Aguarde o processamento terminar", status: :see_other
+    end
   end
 
   private
+    def set_import
+      @import = Current.user.imports.find(params[:id])
+    end
+
     def import_params
       params.expect(import: [ :account_id, :file ])
     end

@@ -681,13 +681,13 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Request spec: `/imports` lista só os imports das contas do usuário, do mais recente ao mais antigo, com conta, data, status e contagens (IMP-38)
-- [ ] Request spec: apagar um import `completed` apaga o import, o blob do arquivo e as transações, e redireciona 303 para `/imports` (IMP-39)
-- [ ] Request spec: apagar um import `pending` ou `processing` → redirect para `/imports/:id` com "Aguarde o processamento terminar", sem apagar nada (IMP-40)
-- [ ] Request spec: `destroy` de import de outro usuário → 404 (IMP-41)
-- [ ] Request spec: sem imports, aparece o estado vazio
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 4)
-- [ ] Test count: 5+ exemplos novos, nenhum removido
+- [x] Request spec: `/imports` lista só os imports das contas do usuário, do mais recente ao mais antigo, com conta, data, status e contagens (IMP-38)
+- [x] Request spec: apagar um import `completed` apaga o import, o blob do arquivo e as transações, e redireciona 303 para `/imports` (IMP-39)
+- [x] Request spec: apagar um import `pending` ou `processing` → redirect para `/imports/:id` com "Aguarde o processamento terminar", sem apagar nada (IMP-40)
+- [x] Request spec: `destroy` de import de outro usuário → 404 (IMP-41)
+- [x] Request spec: sem imports, aparece o estado vazio
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 4)
+- [x] Test count: 5+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

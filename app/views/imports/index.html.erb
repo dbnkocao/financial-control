@@ -1,0 +1,33 @@
+<% content_for :title, "Importações" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Importações</h1>
+  <% if @imports.any? %>
+    <%= link_button_tag "Importar arquivo", new_import_path %>
+  <% end %>
+</div>
+
+<% if @imports.any? %>
+  <%= table_tag headers: [ "Conta", "Enviado em", "Status", "Importadas", "Já existentes", "Ações" ] do %>
+    <% @imports.each do |import| %>
+      <tr id="<%= dom_id import, :row %>">
+        <td class="px-4 py-3 font-medium"><%= import.account.name %></td>
+        <td class="px-4 py-3 text-gray-600"><%= l import.created_at, format: "%d/%m/%Y %H:%M" %></td>
+        <td class="px-4 py-3"><%= import.status_label %></td>
+        <td class="px-4 py-3"><%= import.imported_count %></td>
+        <td class="px-4 py-3"><%= import.skipped_count %></td>
+        <td class="px-4 py-3">
+          <div class="flex flex-wrap gap-2">
+            <%= link_button_tag "Ver", import_path(import), variant: :secondary %>
+            <%= action_button_tag "Apagar", import_path(import), method: :delete, variant: :danger,
+                  confirm: "Apagar esta importação e as transações dela?" %>
+          </div>
+        </td>
+      </tr>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= empty_state_tag "Nenhuma importação" do %>
+    <%= link_button_tag "Importar arquivo", new_import_path %>
+  <% end %>
+<% end %>

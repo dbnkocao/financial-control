@@ -11,6 +11,8 @@ class Import < ApplicationRecord
   enum :status, { pending: "pending", processing: "processing", completed: "completed", failed: "failed" },
        default: "pending"
 
+  scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+
   validates :file, presence: true
   validate :file_extension_and_size
 

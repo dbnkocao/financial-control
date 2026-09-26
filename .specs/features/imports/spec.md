@@ -45,6 +45,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | Contas corrente têm `statement_due_on` | sempre nulo para `nubank_checking` | design | y |
 | Atualização da página `/imports/:id` | Turbo Stream por broadcast a cada mudança de status | design | y |
 | Ordem de `/imports` | por data de criação, mais recente primeiro | lista de histórico | n |
+| Status do redirect depois de apagar | 303 `see_other`, não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; mesmo critério de AUTH-08, ACCT-10 e CAT-09; corrigido no Execute do T16 | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -176,7 +177,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 **Acceptance Criteria**:
 
 1. The system SHALL listar em `/imports` só os `Import` das contas do usuário da sessão, do mais recente ao mais antigo, com conta, data de envio, status e contagens.
-2. WHEN o usuário apaga um `Import` `completed` ou `failed` THEN o sistema SHALL apagar o `Import`, o arquivo anexado e as transações dele, e redirecionar (302) para `/imports`.
+2. WHEN o usuário apaga um `Import` `completed` ou `failed` THEN o sistema SHALL apagar o `Import`, o arquivo anexado e as transações dele, e redirecionar (303) para `/imports`.
 3. IF o usuário tenta apagar um `Import` `pending` ou `processing` THEN o sistema SHALL redirecionar para `/imports/:id` com "Aguarde o processamento terminar" e SHALL não apagar nada.
 4. IF `:id` pertence a outro usuário em `show` ou `destroy` THEN o sistema SHALL responder 404.
 
@@ -246,10 +247,10 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Implementing |
 | IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | Implementing |
 | IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | Implementing |
-| IMP-38 | P1: Listar e desfazer - AC 1 | T16 | In Tasks |
-| IMP-39 | P1: Listar e desfazer - AC 2 | T16 | In Tasks |
-| IMP-40 | P1: Listar e desfazer - AC 3 | T16 | In Tasks |
-| IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | In Tasks |
+| IMP-38 | P1: Listar e desfazer - AC 1 | T16 | Implementing |
+| IMP-39 | P1: Listar e desfazer - AC 2 | T16 | Implementing |
+| IMP-40 | P1: Listar e desfazer - AC 3 | T16 | Implementing |
+| IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | Implementing |
 | IMP-42 | Edge Cases - CSV só com cabeçalho | T6, T11 | Implementing |
 | IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | Implementing |
 | IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | Implementing |

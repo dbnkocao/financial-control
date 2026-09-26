@@ -1,9 +1,96 @@
 require "rails_helper"
 
 RSpec.describe "Imports", type: :request do
+  include ActiveJob::TestHelper
+
   let(:user) { create(:user) }
 
   before { sign_in_as user }
+
+  describe "GET /imports" do
+    it "lists only the user's imports, newest first, with account, sent date, status and counts" do
+      nubank = create(:account, user:, name: "Nubank")
+      xp = create(:account, user:, name: "XP", kind: "xp_card")
+      create(:import, account: create(:account, name: "Conta de outra pessoa"))
+      travel_to Time.zone.local(2026, 9, 1, 8, 5) do
+        create(:import, account: nubank, status: "completed", imported_count: 3, skipped_count: 1)
+      end
+      travel_to Time.zone.local(2026, 9, 20, 21, 30) do
+        create(:import, account: xp, status: "failed")
+      end
+      create(:import, account: create(:account, name: "Outra conta de outra pessoa"))
+
+      get imports_path
+
+      expect(response).to have_http_status(:ok)
+      rows = css_select("tbody tr").map { |row| row.css("td").first(5).map { |cell| cell.text.strip } }
+      expect(rows).to eq([
+        [ "XP", "20/09/2026 21:30", "Falhou", "0", "0" ],
+        [ "Nubank", "01/09/2026 08:05", "Concluído", "3", "1" ]
+      ])
+      assert_select "thead th", text: "Conta"
+      assert_select "a[href=?]", new_import_path, text: "Importar arquivo"
+      assert_select "nav a[href=?][aria-current=page]", imports_path, text: "Importações"
+    end
+
+    it "shows the empty state with the import button when there are no imports" do
+      create(:import)
+
+      get imports_path
+
+      assert_select "tbody tr", count: 0
+      assert_select "[data-component=empty-state]" do
+        assert_select "a[href=?]", new_import_path, text: "Importar arquivo"
+      end
+    end
+  end
+
+  describe "DELETE /imports/:id" do
+    let(:account) { create(:account, user:) }
+
+    it "deletes a finished import with its file and transactions and redirects 303 to the list" do
+      %w[completed failed].each do |status|
+        import = create(:import, account:, status:)
+        create_list(:transaction, 2, import:)
+        kept = create(:transaction, import: create(:import, account:, status: "completed"))
+        blob = import.file.blob
+
+        perform_enqueued_jobs { delete import_path(import) }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(imports_path)
+        expect(Import.exists?(import.id)).to be(false)
+        expect(Transaction.where(import_id: import.id)).to be_empty
+        expect(Transaction.exists?(kept.id)).to be(true)
+        expect(ActiveStorage::Attachment.where(record_type: "Import", record_id: import.id)).to be_empty
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
+        expect(ActiveStorage::Blob.service.exist?(blob.key)).to be(false)
+      end
+    end
+
+    it "keeps a pending or processing import and asks to wait" do
+      %w[pending processing].each do |status|
+        import = create(:import, account:, status:)
+        create(:transaction, import:)
+
+        expect { delete import_path(import) }.to not_change(Import, :count).and not_change(Transaction, :count)
+
+        expect(response).to redirect_to(import_path(import))
+        expect(flash[:alert]).to eq("Aguarde o processamento terminar")
+        expect(import.reload.file).to be_attached
+      end
+    end
+
+    it "responds 404 for another user's import" do
+      create(:user)
+      import = create(:import)
+      create(:user)
+
+      expect { delete import_path(import) }.not_to change(Import, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 
   describe "GET /imports/new" do
     it "asks for an account first when the user has none, without the upload form" do
