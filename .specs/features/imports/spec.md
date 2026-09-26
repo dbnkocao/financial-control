@@ -251,7 +251,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-40 | P1: Listar e desfazer - AC 3 | T16 | In Tasks |
 | IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | In Tasks |
 | IMP-42 | Edge Cases - CSV só com cabeçalho | T6, T11 | In Tasks |
-| IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | In Tasks |
+| IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | Implementing |
 | IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | In Tasks |
 | IMP-45 | Edge Cases - Identificador repetido no mesmo CSV | T11 | In Tasks |
 

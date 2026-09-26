@@ -301,13 +301,13 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit: o fixture devolve as linhas esperadas, cada uma com `occurred_on`, `description` idêntica à do arquivo, `amount_cents` com sinal, `reference_month` e `external_id` (IMP-15, IMP-18, IMP-20, IMP-23)
-- [ ] Unit: `statement_due_on` nil e totais nil
-- [ ] Unit: CSV só com cabeçalho → `Result` sem linhas (IMP-42)
-- [ ] Unit: cabeçalho diferente e arquivo binário → `UnrecognizedFile` (IMP-43)
-- [ ] Unit: linha com `Valor` "abc" na 3ª linha de dados → `UnreadableLine` com `line_number` 4 e o texto da linha
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 5+ exemplos novos, nenhum removido
+- [x] Unit: o fixture devolve as linhas esperadas, cada uma com `occurred_on`, `description` idêntica à do arquivo, `amount_cents` com sinal, `reference_month` e `external_id` (IMP-15, IMP-18, IMP-20, IMP-23)
+- [x] Unit: `statement_due_on` nil e totais nil
+- [x] Unit: CSV só com cabeçalho → `Result` sem linhas (IMP-42)
+- [x] Unit: cabeçalho diferente e arquivo binário → `UnrecognizedFile` (IMP-43)
+- [x] Unit: linha com `Valor` "abc" na 3ª linha de dados → `UnreadableLine` com `line_number` 4 e o texto da linha
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 5+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
