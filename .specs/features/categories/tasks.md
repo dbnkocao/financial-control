@@ -282,11 +282,11 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `PATCH /categories/:id` com nome e `kind` novos grava os dois e redireciona 302 para `/categories` (CAT-08)
-- [ ] Request spec: `PATCH` com nome vazio → 422 e categoria inalterada
-- [ ] Request spec: `edit` e `update` com `:id` de outro usuário → 404, categoria inalterada (CAT-11)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 4+ exemplos novos, nenhum removido
+- [x] Request spec: `PATCH /categories/:id` com nome e `kind` novos grava os dois e redireciona 302 para `/categories` (CAT-08)
+- [x] Request spec: `PATCH` com nome vazio → 422 e categoria inalterada
+- [x] Request spec: `edit` e `update` com `:id` de outro usuário → 404, categoria inalterada (CAT-11)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 4+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

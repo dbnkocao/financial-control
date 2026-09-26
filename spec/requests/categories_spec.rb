@@ -81,4 +81,55 @@ RSpec.describe "Categories", type: :request do
       assert_select "#kind_error"
     end
   end
+
+  describe "PATCH /categories/:id" do
+    it "saves the new name and kind and redirects to the list" do
+      category = create(:category, user: user, name: "Farmácia", kind: "expense")
+
+      patch category_path(category), params: { category: { name: "Remédios", kind: "transfer" } }
+
+      expect(category.reload.slice(:name, :kind)).to eq("name" => "Remédios", "kind" => "transfer")
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(categories_path)
+    end
+
+    it "responds 422 when the name is blank" do
+      category = create(:category, user: user, name: "Farmácia")
+
+      patch category_path(category), params: { category: { name: "" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#name_error"
+      expect(category.reload.name).to eq("Farmácia")
+    end
+
+    it "responds 404 for another user's category without changing it" do
+      category = create(:category, name: "Farmácia", kind: "expense")
+
+      patch category_path(category), params: { category: { name: "Invadida", kind: "income" } }
+
+      expect(response).to have_http_status(:not_found)
+      expect(category.reload.slice(:name, :kind)).to eq("name" => "Farmácia", "kind" => "expense")
+    end
+  end
+
+  describe "GET /categories/:id/edit" do
+    it "shows the form with name and kind, linked from the list" do
+      category = create(:category, user: user)
+
+      get categories_path
+      assert_select "a[href=?][class=?]", edit_category_path(category), ApplicationController.helpers.button_classes(:secondary), text: "Editar"
+
+      get edit_category_path(category)
+      expect(response).to have_http_status(:ok)
+      assert_select "[data-component=field] [name=?]", "category[name]"
+      assert_select "[data-component=field] [name=?]", "category[kind]"
+    end
+
+    it "responds 404 for another user's category" do
+      get edit_category_path(create(:category))
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

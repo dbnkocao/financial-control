@@ -1,4 +1,6 @@
 class CategoriesController < ApplicationController
+  before_action :set_category, only: %i[ edit update ]
+
   def index
     @categories = Current.user.categories.ordered
   end
@@ -17,7 +19,22 @@ class CategoriesController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @category.update(category_params)
+      redirect_to categories_path, notice: "Categoria atualizada"
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
+    def set_category
+      @category = Current.user.categories.find(params[:id])
+    end
+
     def category_params
       params.expect(category: [ :name, :kind ])
     end
