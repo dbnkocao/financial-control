@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 14,
+  "next_id": 16,
   "lessons": [
     {
       "id": "L-001",
@@ -119,17 +119,19 @@
       "text": "Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "authentication"
+        "authentication",
+        "categories"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)"
+        "R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)",
+        "CAT-03 registration response on defaults failure app/controllers/registrations_controller.rb:11 (spec)"
       ],
       "created": "2026-09-26T01:29:06Z",
-      "last_seen": "2026-09-26T01:29:06Z"
+      "last_seen": "2026-09-26T17:29:40Z"
     },
     {
       "id": "L-008",
@@ -137,17 +139,19 @@
       "text": "Assert the owner of a created record with other users present before and after the session user, so a wrong-owner bug cannot pass when only one user exists",
       "signal": "surviving_mutant",
       "scope": "requests",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "accounts"
+        "accounts",
+        "categories"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "ACCT-02; A13/A13b app/controllers/accounts_controller.rb:13; spec/requests/accounts_spec.rb:46 (requests)"
+        "ACCT-02; A13/A13b app/controllers/accounts_controller.rb:13; spec/requests/accounts_spec.rb:46 (requests)",
+        "CAT-04; M5b app/services/default_categories.rb:28; spec/services/default_categories_spec.rb:39 (requests)"
       ],
       "created": "2026-09-26T01:57:21Z",
-      "last_seen": "2026-09-26T01:57:21Z"
+      "last_seen": "2026-09-26T17:29:40Z"
     },
     {
       "id": "L-009",
@@ -155,17 +159,19 @@
       "text": "State the exact text of every field error and flash notice in acceptance criteria so tests can assert it instead of only its presence",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "accounts"
+        "accounts",
+        "categories"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec)"
+        "ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec)",
+        "CAT-06, CAT-07 error text; notice text app/controllers/categories_controller.rb:16,27,35 (spec)"
       ],
       "created": "2026-09-26T01:57:21Z",
-      "last_seen": "2026-09-26T01:57:21Z"
+      "last_seen": "2026-09-26T17:29:40Z"
     },
     {
       "id": "L-010",
@@ -173,17 +179,19 @@
       "text": "When an acceptance criterion orders by a text column, state whether the order is case-sensitive and which collation applies",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "accounts"
+        "accounts",
+        "categories"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "ACCT-06 app/models/account.rb:10 (spec)"
+        "ACCT-06 app/models/account.rb:10 (spec)",
+        "CAT-12 app/models/category.rb:11 (spec)"
       ],
       "created": "2026-09-26T01:57:21Z",
-      "last_seen": "2026-09-26T01:57:21Z"
+      "last_seen": "2026-09-26T17:29:40Z"
     },
     {
       "id": "L-011",
@@ -238,6 +246,42 @@
       ],
       "created": "2026-09-26T02:53:42Z",
       "last_seen": "2026-09-26T02:53:42Z"
+    },
+    {
+      "id": "L-014",
+      "key": "surviving_mutant::assert the visible labels of select options not only that the select field exists",
+      "text": "Assert the visible labels of select options, not only that the select field exists",
+      "signal": "surviving_mutant",
+      "scope": "views",
+      "status": "candidate",
+      "features": [
+        "categories"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M21 app/models/category.rb:15; spec/requests/categories_spec.rb:125 (views)"
+      ],
+      "created": "2026-09-26T17:29:40Z",
+      "last_seen": "2026-09-26T17:29:40Z"
+    },
+    {
+      "id": "L-015",
+      "key": "surviving_mutant::test every branch of a view conditional including action links shown only when the list has records",
+      "text": "Test every branch of a view conditional, including action links shown only when the list has records",
+      "signal": "surviving_mutant",
+      "scope": "views",
+      "status": "candidate",
+      "features": [
+        "categories"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R3 app/views/categories/index.html.erb:6; spec/requests/categories_spec.rb:9 (views)"
+      ],
+      "created": "2026-09-26T17:35:04Z",
+      "last_seen": "2026-09-26T17:35:04Z"
     }
   ]
 }

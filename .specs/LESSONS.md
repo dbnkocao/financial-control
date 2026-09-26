@@ -8,7 +8,29 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-007 - Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: authentication, categories
+- evidence: R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec) (+1 more)
+- last seen: 2026-09-26T17:29:40Z
+
+### L-008 - Assert the owner of a created record with other users present before and after the session user, so a wrong-owner bug cannot pass when only one user exists
+- signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `requests` · harmful: 0
+- features: accounts, categories
+- evidence: ACCT-02; A13/A13b app/controllers/accounts_controller.rb:13; spec/requests/accounts_spec.rb:46 (requests) (+1 more)
+- last seen: 2026-09-26T17:29:40Z
+
+### L-009 - State the exact text of every field error and flash notice in acceptance criteria so tests can assert it instead of only its presence
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: accounts, categories
+- evidence: ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec) (+1 more)
+- last seen: 2026-09-26T17:29:40Z
+
+### L-010 - When an acceptance criterion orders by a text column, state whether the order is case-sensitive and which collation applies
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: accounts, categories
+- evidence: ACCT-06 app/models/account.rb:10 (spec) (+1 more)
+- last seen: 2026-09-26T17:29:40Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -50,30 +72,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: AUTH-10; N11 app/controllers/sessions_controller.rb:3 (rate-limit)
 - last seen: 2026-09-26T01:25:16Z
 
-### L-007 - Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: authentication
-- evidence: R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)
-- last seen: 2026-09-26T01:29:06Z
-
-### L-008 - Assert the owner of a created record with other users present before and after the session user, so a wrong-owner bug cannot pass when only one user exists
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
-- features: accounts
-- evidence: ACCT-02; A13/A13b app/controllers/accounts_controller.rb:13; spec/requests/accounts_spec.rb:46 (requests)
-- last seen: 2026-09-26T01:57:21Z
-
-### L-009 - State the exact text of every field error and flash notice in acceptance criteria so tests can assert it instead of only its presence
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: accounts
-- evidence: ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec)
-- last seen: 2026-09-26T01:57:21Z
-
-### L-010 - When an acceptance criterion orders by a text column, state whether the order is case-sensitive and which collation applies
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: accounts
-- evidence: ACCT-06 app/models/account.rb:10 (spec)
-- last seen: 2026-09-26T01:57:21Z
-
 ### L-011 - Assert that a view uses a shared component by its observable marker or exact component class, not only by the element type it renders
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `views` · harmful: 0
 - features: layout
@@ -91,6 +89,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: layout
 - evidence: LAY-11, LAY-13, LAY-14 component usage not observable (spec) (spec)
 - last seen: 2026-09-26T02:53:42Z
+
+### L-014 - Assert the visible labels of select options, not only that the select field exists
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `views` · harmful: 0
+- features: categories
+- evidence: M21 app/models/category.rb:15; spec/requests/categories_spec.rb:125 (views)
+- last seen: 2026-09-26T17:29:40Z
+
+### L-015 - Test every branch of a view conditional, including action links shown only when the list has records
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `views` · harmful: 0
+- features: categories
+- evidence: R3 app/views/categories/index.html.erb:6; spec/requests/categories_spec.rb:9 (views)
+- last seen: 2026-09-26T17:35:04Z
 
 ## Quarantined (failed when applied - ignore)
 

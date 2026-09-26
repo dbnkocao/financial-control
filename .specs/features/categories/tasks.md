@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/categories/spec.md`
 **Design**: não há arquivo próprio. O schema está em `.design/controle-de-gastos.md` › Category, e as decisões abaixo ficam nas tarefas.
-**Status**: Draft
+**Status**: Done
 
 ### Decisões desta slice
 
