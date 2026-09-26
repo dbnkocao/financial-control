@@ -229,15 +229,15 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit: `cents_from_decimal("-65.00") == -6500` e `cents_from_decimal("1200.50") == 120050` (IMP-15)
-- [ ] Unit: `cents_from_br("1.234,56") == 123456` e `cents_from_br("-4.822,03") == -482203`
-- [ ] Unit: `month_from_pt` cobre os 12 meses (JAN..DEZ)
-- [ ] Unit: `reference_month` sem parcela → dia 1 de `occurred_on` (IMP-18)
-- [ ] Unit: com "Parcela 3/10", em qualquer caixa, e vencimento → dia 1 do vencimento (IMP-19)
-- [ ] Unit: `Result#mismatch_cents` → nil quando os totais são iguais ou algum é nil; `printed - parsed` quando divergem
-- [ ] Unit: `Importers.for` devolve o importador de cada um dos 3 `kind`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 7+ exemplos novos, nenhum removido
+- [x] Unit: `cents_from_decimal("-65.00") == -6500` e `cents_from_decimal("1200.50") == 120050` (IMP-15)
+- [x] Unit: `cents_from_br("1.234,56") == 123456` e `cents_from_br("-4.822,03") == -482203`
+- [x] Unit: `month_from_pt` cobre os 12 meses (JAN..DEZ)
+- [x] Unit: `reference_month` sem parcela → dia 1 de `occurred_on` (IMP-18)
+- [x] Unit: com "Parcela 3/10", em qualquer caixa, e vencimento → dia 1 do vencimento (IMP-19)
+- [x] Unit: `Result#mismatch_cents` → nil quando os totais são iguais ou algum é nil; `printed - parsed` quando divergem
+- [x] Unit: `Importers.for` devolve o importador de cada um dos 3 `kind`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 7+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
