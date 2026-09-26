@@ -72,7 +72,7 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 1. The system SHALL ligar todo campo de formulário a um `label` com `for` igual ao `id` do campo.
 2. IF um campo tem erro de validação THEN o sistema SHALL marcar o campo com `aria-invalid="true"` e ligá-lo à mensagem de erro por `aria-describedby`.
 3. The system SHALL manter o `id` `<atributo>_error` na mensagem de erro de cada campo.
-4. The system SHALL montar os formulários de login, cadastro, esqueci a senha, nova senha, nova conta e editar conta com o mesmo componente de campo (rótulo + campo + erro).
+4. The system SHALL montar os formulários de login, cadastro, esqueci a senha, nova senha, nova conta e editar conta com o mesmo componente de campo (rótulo + campo + erro), identificado no HTML por `data-component="field"`.
 
 **Independent Test**: enviar o cadastro com e-mail repetido e ver o campo e-mail com `aria-invalid="true"` apontando para `#email_address_error`.
 

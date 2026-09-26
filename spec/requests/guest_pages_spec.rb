@@ -29,6 +29,7 @@ RSpec.describe "Guest pages", type: :request do
       expect(inputs).not_to be_empty, name
       inputs.each do |input|
         expect(css_select("label[for='#{input["id"]}']")).to be_present, "#{name}: #{input["name"]}"
+        expect(css_select("[data-component=field] ##{input["id"]}")).to be_present, "#{name}: #{input["name"]} outside the field component"
       end
     end
   end

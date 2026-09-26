@@ -5,12 +5,14 @@ RSpec.describe "Account pages", type: :request do
 
   before { sign_in_as user }
 
+  def button_classes(variant) = ApplicationController.helpers.button_classes(variant)
+
   it "shows the empty state with the new account button when there are no accounts" do
     get accounts_path
 
     assert_select "[data-component=empty-state]" do
       assert_select "*", text: /Nenhuma conta cadastrada/
-      assert_select "a[href=?]", new_account_path, text: "Nova conta"
+      assert_select "a[href=?][class=?]", new_account_path, button_classes(:primary), text: "Nova conta"
     end
     assert_select "table", count: 0
   end
@@ -22,10 +24,10 @@ RSpec.describe "Account pages", type: :request do
 
     assert_select "[data-component=empty-state]", count: 0
     assert_select "table tbody tr", 1 do
-      assert_select "a[href=?]", edit_account_path(account), text: "Editar"
-      assert_select "form[action=?] button", account_path(account), text: "Apagar"
+      assert_select "a[href=?][class=?]", edit_account_path(account), button_classes(:secondary), text: "Editar"
+      assert_select "form[action=?] button[class=?]", account_path(account), button_classes(:danger), text: "Apagar"
     end
-    assert_select "a[href=?]", new_account_path, text: "Nova conta"
+    assert_select "a[href=?][class=?]", new_account_path, button_classes(:primary), text: "Nova conta"
   end
 
   it "shows a long account name whole inside its cell" do
@@ -47,6 +49,7 @@ RSpec.describe "Account pages", type: :request do
       expect(fields).not_to be_empty, path
       fields.each do |field|
         expect(css_select("label[for='#{field["id"]}']")).to be_present, "#{path}: #{field["name"]}"
+        expect(css_select("[data-component=field] ##{field["id"]}")).to be_present, "#{path}: #{field["name"]} outside the field component"
       end
     end
   end

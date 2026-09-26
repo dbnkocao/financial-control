@@ -9,7 +9,7 @@
     aria: messages.any? ? { invalid: true, describedby: error_id } : {}
   )
 %>
-<div class="space-y-1">
+<div data-component="field" class="space-y-1">
   <%= form.label attribute, label, class: "block text-sm font-medium text-gray-700" %>
   <% if choices %>
     <%= form.select attribute, choices, { include_blank: true }, html_options %>
