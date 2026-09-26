@@ -13,7 +13,7 @@ RSpec.describe "Registrations", type: :request do
     expect { register }.to change(User, :count).by(1).and change(Session, :count).by(1)
 
     expect(response).to have_http_status(:found)
-    expect(response).to redirect_to("/accounts/new")
+    expect(response).to redirect_to(new_account_path)
     expect(Session.last.user).to eq(User.find_by(email_address: "fulano@example.com"))
     expect(cookies[:session_id]).to be_present
   end

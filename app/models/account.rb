@@ -7,6 +7,8 @@ class Account < ApplicationRecord
 
   attr_readonly :kind
 
+  scope :alphabetically, -> { order(:name) }
+
   normalizes :name, with: ->(name) { name.strip }
 
   def self.kind_options = kinds.keys.map { |kind| [ kind_label_for(kind), kind ] }

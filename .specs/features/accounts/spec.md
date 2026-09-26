@@ -94,12 +94,12 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ACCT-01 | P1: Cadastrar e listar - AC 1 | T2 | In Tasks |
-| ACCT-02 | P1: Cadastrar e listar - AC 2 | T2 | In Tasks |
-| ACCT-03 | P1: Cadastrar e listar - AC 3 | T1, T2 | In Tasks |
+| ACCT-01 | P1: Cadastrar e listar - AC 1 | T2 | Implementing |
+| ACCT-02 | P1: Cadastrar e listar - AC 2 | T2 | Implementing |
+| ACCT-03 | P1: Cadastrar e listar - AC 3 | T1, T2 | Implementing |
 | ACCT-04 | P1: Cadastrar e listar - AC 4 | T1 | Implementing |
-| ACCT-05 | P1: Cadastrar e listar - AC 5 | T1, T2 | In Tasks |
-| ACCT-06 | P1: Cadastrar e listar - AC 6 | T2 | In Tasks |
+| ACCT-05 | P1: Cadastrar e listar - AC 5 | T1, T2 | Implementing |
+| ACCT-06 | P1: Cadastrar e listar - AC 6 | T2 | Implementing |
 | ACCT-07 | P1: Editar e apagar - AC 1 | T3 | In Tasks |
 | ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | In Tasks |
 | ACCT-09 | P1: Editar e apagar - AC 3 | T3 | In Tasks |

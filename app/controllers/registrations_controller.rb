@@ -10,7 +10,7 @@ class RegistrationsController < ApplicationController
 
     if @user.save
       start_new_session_for @user
-      redirect_to "/accounts/new"
+      redirect_to new_account_path
     else
       render :new, status: :unprocessable_content
     end

@@ -1,0 +1,22 @@
+<% content_for :title, "Contas" %>
+
+<h1>Contas</h1>
+
+<p><%= link_to "Nova conta", new_account_path %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Tipo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @accounts.each do |account| %>
+      <tr id="<%= dom_id account %>">
+        <td><%= account.name %></td>
+        <td><%= account.kind_label %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

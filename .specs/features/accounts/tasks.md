@@ -116,7 +116,7 @@ Model:
 ### T2: Listar e cadastrar contas
 
 **What**: Rotas, controller e views de listagem e cadastro.
-- `resources :accounts, only: %i[ index new create edit update destroy ]`.
+- `resources :accounts, only: %i[ index new create ]`; `edit`, `update` e `destroy` entram na rota junto com as ações, no T3 e no T4.
 - `AccountsController#index`, `#new` e `#create`, sempre via `Current.user.accounts`.
 - Views `index` e `new` com `_form`: lista por nome com o rótulo do `kind`; estado vazio com "Nova conta"; `select` de `kind` com os rótulos; erros por campo com `field_error`.
 - `create` redireciona (302) para `/accounts` com aviso.
@@ -134,14 +134,14 @@ Model:
 
 **Done when**:
 
-- [ ] Request spec: sem contas, `GET /accounts` mostra o link "Nova conta" para `/accounts/new` (ACCT-01)
-- [ ] Request spec: `POST /accounts` válido grava a conta do usuário da sessão e redireciona 302 para `/accounts` (ACCT-02)
-- [ ] Request spec: nome repetido → 422, erro no campo nome, `Account.count` inalterado (ACCT-03)
-- [ ] Request spec: nome vazio → 422 com erro no nome; `kind` fora do enum → 422 com erro no kind; nenhuma gravação (ACCT-05)
-- [ ] Request spec: `GET /accounts` lista só as contas do usuário, em ordem de nome, com o rótulo do `kind`; a conta de outro usuário não aparece (ACCT-06)
-- [ ] Request spec: `GET /accounts` sem sessão → 302 `/session/new` (AD-005; repete AUTH-09 numa rota protegida real)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 6+ exemplos novos passam, nenhum removido
+- [x] Request spec: sem contas, `GET /accounts` mostra o link "Nova conta" para `/accounts/new` (ACCT-01)
+- [x] Request spec: `POST /accounts` válido grava a conta do usuário da sessão e redireciona 302 para `/accounts` (ACCT-02)
+- [x] Request spec: nome repetido → 422, erro no campo nome, `Account.count` inalterado (ACCT-03)
+- [x] Request spec: nome vazio → 422 com erro no nome; `kind` fora do enum → 422 com erro no kind; nenhuma gravação (ACCT-05)
+- [x] Request spec: `GET /accounts` lista só as contas do usuário, em ordem de nome, com o rótulo do `kind`; a conta de outro usuário não aparece (ACCT-06)
+- [x] Request spec: `GET /accounts` sem sessão → 302 `/session/new` (AD-005; repete AUTH-09 numa rota protegida real)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 6+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: full

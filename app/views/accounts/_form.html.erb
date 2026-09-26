@@ -1,0 +1,17 @@
+<%= form_with model: account do |form| %>
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, autofocus: true %>
+    <%= field_error account, :name %>
+  </div>
+
+  <% if account.new_record? %>
+    <div>
+      <%= form.label :kind %>
+      <%= form.select :kind, Account.kind_options, { include_blank: true }, required: true %>
+      <%= field_error account, :kind %>
+    </div>
+  <% end %>
+
+  <%= form.submit "Salvar" %>
+<% end %>
