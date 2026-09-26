@@ -240,7 +240,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-29 | P1: Nada duas vezes - AC 6 | T11 | In Tasks |
 | IMP-30 | P1: Nada duas vezes - AC 7 | T12 | In Tasks |
 | IMP-31 | P1: Regra na importação - AC 1 | T10, T11 | In Tasks |
-| IMP-32 | P1: Regra na importação - AC 2 | T10 | In Tasks |
+| IMP-32 | P1: Regra na importação - AC 2 | T10 | Implementing |
 | IMP-33 | P1: Regra na importação - AC 3 | T10, T11 | In Tasks |
 | IMP-34 | P1: Regra na importação - AC 4 | T11 | In Tasks |
 | IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Implementing |

@@ -453,14 +453,14 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit: "PAGAMENTO DE FATURA" casa com a regra "Pagamento de fatura" (IMP-31)
-- [ ] Unit: "Pagamento em 05/09" casa com "Pagamento em " (com espaço) e não casa "Pagamento em" sem o espaço seguinte; a regra que tem o espaço final exige o espaço na descrição
-- [ ] Unit: "Uber" (id menor) e "Uber Eats" casando com "UBER EATS PEDIDO" → vence "Uber Eats" (IMP-32)
-- [ ] Unit: dois padrões de mesmo tamanho casando → vence o de menor `id` (IMP-32)
-- [ ] Unit: nenhuma regra casa → nil (IMP-33)
-- [ ] Unit: regras de outro usuário não são consideradas
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Unit: "PAGAMENTO DE FATURA" casa com a regra "Pagamento de fatura" (IMP-31)
+- [x] Unit: "Pagamento em 05/09" casa com "Pagamento em " (com espaço) e não casa "Pagamento em" sem o espaço seguinte; a regra que tem o espaço final exige o espaço na descrição
+- [x] Unit: "Uber" (id menor) e "Uber Eats" casando com "UBER EATS PEDIDO" → vence "Uber Eats" (IMP-32)
+- [x] Unit: dois padrões de mesmo tamanho casando → vence o de menor `id` (IMP-32)
+- [x] Unit: nenhuma regra casa → nil (IMP-33)
+- [x] Unit: regras de outro usuário não são consideradas
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build
