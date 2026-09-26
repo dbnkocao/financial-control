@@ -71,4 +71,64 @@ RSpec.describe "Accounts", type: :request do
       assert_select "#kind_error"
     end
   end
+
+  describe "GET /accounts/:id/edit" do
+    it "shows the name field without the kind field" do
+      account = create(:account, user: user)
+
+      get edit_account_path(account)
+
+      expect(response).to have_http_status(:ok)
+      assert_select "[name=?]", "account[name]"
+      assert_select "[name=?]", "account[kind]", count: 0
+    end
+
+    it "responds 404 for another user's account" do
+      account = create(:account)
+
+      get edit_account_path(account)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "PATCH /accounts/:id" do
+    it "renames the account and redirects to the list" do
+      account = create(:account, user: user, name: "Nubank")
+
+      patch account_path(account), params: { account: { name: "Nubank PF" } }
+
+      expect(account.reload.name).to eq("Nubank PF")
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(accounts_path)
+    end
+
+    it "keeps the original kind when the request sends one" do
+      account = create(:account, user: user, name: "Nubank", kind: "nubank_checking")
+
+      patch account_path(account), params: { account: { name: "Nubank PF", kind: "xp_card" } }
+
+      expect(account.reload.kind).to eq("nubank_checking")
+      expect(response).to redirect_to(accounts_path)
+    end
+
+    it "responds 422 when the name is blank" do
+      account = create(:account, user: user, name: "Nubank")
+
+      patch account_path(account), params: { account: { name: "" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#name_error"
+      expect(account.reload.name).to eq("Nubank")
+    end
+
+    it "responds 404 for another user's account without changing it" do
+      account = create(:account, name: "Nubank")
+
+      patch account_path(account), params: { account: { name: "Invadida" } }
+
+      expect(response).to have_http_status(:not_found)
+      expect(account.reload.name).to eq("Nubank")
+    end
+  end
 end

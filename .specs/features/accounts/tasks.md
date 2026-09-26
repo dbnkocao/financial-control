@@ -170,13 +170,13 @@ Model:
 
 **Done when**:
 
-- [ ] Request spec: `PATCH /accounts/:id` com nome novo grava e redireciona 302 para `/accounts` (ACCT-07)
-- [ ] Request spec: `PATCH` com `kind: "xp_card"` mantém o `kind` original (ACCT-08)
-- [ ] Request spec: `GET /accounts/:id/edit` não tem campo `account[kind]` (ACCT-09)
-- [ ] Request spec: `edit` e `update` com `:id` de outro usuário → 404, conta inalterada (ACCT-11)
-- [ ] Request spec: `PATCH` com nome vazio → 422 (erro de edição)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 5+ exemplos novos passam, nenhum removido
+- [x] Request spec: `PATCH /accounts/:id` com nome novo grava e redireciona 302 para `/accounts` (ACCT-07)
+- [x] Request spec: `PATCH` com `kind: "xp_card"` mantém o `kind` original (ACCT-08)
+- [x] Request spec: `GET /accounts/:id/edit` não tem campo `account[kind]` (ACCT-09)
+- [x] Request spec: `edit` e `update` com `:id` de outro usuário → 404, conta inalterada (ACCT-11)
+- [x] Request spec: `PATCH` com nome vazio → 422 (erro de edição)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 5+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: full

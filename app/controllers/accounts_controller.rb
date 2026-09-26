@@ -1,4 +1,6 @@
 class AccountsController < ApplicationController
+  before_action :set_account, only: %i[ edit update ]
+
   def index
     @accounts = Current.user.accounts.alphabetically
   end
@@ -17,7 +19,22 @@ class AccountsController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @account.update(params.expect(account: [ :name ]))
+      redirect_to accounts_path, notice: "Conta atualizada"
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
+    def set_account
+      @account = Current.user.accounts.find(params[:id])
+    end
+
     def account_params
       params.expect(account: [ :name, :kind ])
     end

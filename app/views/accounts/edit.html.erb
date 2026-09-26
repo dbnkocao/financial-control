@@ -1,0 +1,9 @@
+<% content_for :title, "Editar conta" %>
+
+<h1>Editar conta</h1>
+
+<p><%= @account.kind_label %></p>
+
+<%= render "form", account: @account %>
+
+<p><%= link_to "Voltar", accounts_path %></p>

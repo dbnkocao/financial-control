@@ -9,6 +9,7 @@
     <tr>
       <th>Nome</th>
       <th>Tipo</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
@@ -16,6 +17,7 @@
       <tr id="<%= dom_id account %>">
         <td><%= account.name %></td>
         <td><%= account.kind_label %></td>
+        <td><%= link_to "Editar", edit_account_path(account) %></td>
       </tr>
     <% end %>
   </tbody>

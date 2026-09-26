@@ -100,9 +100,9 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 | ACCT-04 | P1: Cadastrar e listar - AC 4 | T1 | Implementing |
 | ACCT-05 | P1: Cadastrar e listar - AC 5 | T1, T2 | Implementing |
 | ACCT-06 | P1: Cadastrar e listar - AC 6 | T2 | Implementing |
-| ACCT-07 | P1: Editar e apagar - AC 1 | T3 | In Tasks |
-| ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | In Tasks |
-| ACCT-09 | P1: Editar e apagar - AC 3 | T3 | In Tasks |
+| ACCT-07 | P1: Editar e apagar - AC 1 | T3 | Implementing |
+| ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | Implementing |
+| ACCT-09 | P1: Editar e apagar - AC 3 | T3 | Implementing |
 | ACCT-10 | P1: Editar e apagar - AC 4 | T4 (+ cascata na slice imports) | In Tasks |
 | ACCT-11 | P1: Editar e apagar - AC 5 | T3, T4 | In Tasks |
 | ACCT-12 | Edge Cases - strip do nome | T1 | Implementing |
