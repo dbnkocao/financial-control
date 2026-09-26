@@ -46,6 +46,20 @@ RSpec.describe "Sessions", type: :request do
       expect(flash[:alert]).to eq("Tente novamente mais tarde.")
     end
 
+    it "still refuses a valid login just before the 3-minute window ends" do
+      user
+      10.times { post session_path, params: { email_address: "fulano@example.com", password: "senha-errada" } }
+
+      travel 3.minutes - 1.second do
+        expect {
+          post session_path, params: { email_address: "fulano@example.com", password: "senha-segura" }
+        }.not_to change(Session, :count)
+      end
+
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to eq("Tente novamente mais tarde.")
+    end
+
     it "accepts attempts again once the 3-minute window has passed" do
       user
       10.times { post session_path, params: { email_address: "fulano@example.com", password: "senha-errada" } }
