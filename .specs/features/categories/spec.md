@@ -97,20 +97,20 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CAT-01 | P1: Padrão no cadastro - AC 1 | - | Pending |
-| CAT-02 | P1: Padrão no cadastro - AC 2 | - | Pending |
-| CAT-03 | P1: Padrão no cadastro - AC 3 | - | Pending |
-| CAT-04 | P1: Padrão no cadastro - AC 4 | - | Pending |
-| CAT-05 | P1: Gerenciar - AC 1 | - | Pending |
-| CAT-06 | P1: Gerenciar - AC 2 | - | Pending |
-| CAT-07 | P1: Gerenciar - AC 3 | - | Pending |
-| CAT-08 | P1: Gerenciar - AC 4 | - | Pending |
-| CAT-09 | P1: Gerenciar - AC 5 | - | Pending |
-| CAT-10 | P1: Gerenciar - AC 6 | - | Pending |
-| CAT-11 | P1: Gerenciar - AC 7 | - | Pending |
-| CAT-12 | P1: Gerenciar - AC 8 | - | Pending |
+| CAT-01 | P1: Padrão no cadastro - AC 1 | T3, T4 | In Tasks |
+| CAT-02 | P1: Padrão no cadastro - AC 2 | T3, T4 | In Tasks |
+| CAT-03 | P1: Padrão no cadastro - AC 3 | T4 | In Tasks |
+| CAT-04 | P1: Padrão no cadastro - AC 4 | T3 | In Tasks |
+| CAT-05 | P1: Gerenciar - AC 1 | T5 | In Tasks |
+| CAT-06 | P1: Gerenciar - AC 2 | T1, T5 | In Tasks |
+| CAT-07 | P1: Gerenciar - AC 3 | T1, T5 | In Tasks |
+| CAT-08 | P1: Gerenciar - AC 4 | T6 | In Tasks |
+| CAT-09 | P1: Gerenciar - AC 5 | slice imports (adiado) | In Tasks |
+| CAT-10 | P1: Gerenciar - AC 6 | T2, T7 | In Tasks |
+| CAT-11 | P1: Gerenciar - AC 7 | T6, T7 | In Tasks |
+| CAT-12 | P1: Gerenciar - AC 8 | T1, T5 | In Tasks |
 
-**Coverage:** 12 total, 0 mapped to tasks, 12 unmapped ⚠️
+**Coverage:** 12 total, 11 mapped to tasks, 1 adiado para a slice imports (CAT-09)
 
 ---
 

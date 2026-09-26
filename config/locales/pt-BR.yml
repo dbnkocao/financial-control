@@ -4,8 +4,16 @@ pt-BR:
       nubank_checking: "Conta Nubank"
       nubank_card: "Cartão Nubank"
       xp_card: "Cartão XP"
+  categories:
+    kinds:
+      expense: "Despesa"
+      transfer: "Transferência"
+      income: "Receita"
   activerecord:
     attributes:
+      category:
+        name: "Nome"
+        kind: "Tipo"
       account:
         name: "Nome"
         kind: "Tipo"
