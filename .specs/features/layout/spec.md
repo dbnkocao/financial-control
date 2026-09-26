@@ -111,23 +111,23 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LAY-01 | P1: Layout base - AC 1 | T1 | Implementing |
-| LAY-02 | P1: Layout base - AC 2 | T4 | Implementing |
-| LAY-03 | P1: Layout base - AC 3 | T4 | Implementing |
-| LAY-04 | P1: Layout base - AC 4 | T4 | Implementing |
-| LAY-05 | P1: Layout base - AC 5 | T4 | Implementing |
-| LAY-06 | P1: Layout base - AC 6 | T4 | Implementing |
-| LAY-07 | P1: Layout base - AC 7 | T4 | Implementing |
-| LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | Implementing |
-| LAY-09 | P1: Formulários - AC 2 | T2, T5 | Implementing |
-| LAY-10 | P1: Formulários - AC 3 | T2 | Implementing |
-| LAY-11 | P1: Formulários - AC 4 | T5, T6 | Implementing |
-| LAY-12 | P1: Telas existentes - AC 1 | T3, T5, UAT | Implementing |
-| LAY-13 | P1: Telas existentes - AC 2 | T3, T6, UAT | Implementing |
-| LAY-14 | P1: Telas existentes - AC 3 | T3, T6 | Implementing |
-| LAY-15 | P1: Telas existentes - AC 4 | UAT | In Tasks |
-| LAY-16 | Edge Cases - vários erros no campo | T2 | Implementing |
-| LAY-17 | Edge Cases - nome de conta longo | T3, T6, UAT | Implementing |
+| LAY-01 | P1: Layout base - AC 1 | T1 | Verified |
+| LAY-02 | P1: Layout base - AC 2 | T4 | Verified |
+| LAY-03 | P1: Layout base - AC 3 | T4 | Verified |
+| LAY-04 | P1: Layout base - AC 4 | T4 | Verified |
+| LAY-05 | P1: Layout base - AC 5 | T4 | Verified |
+| LAY-06 | P1: Layout base - AC 6 | T4 | Verified |
+| LAY-07 | P1: Layout base - AC 7 | T4 | Verified |
+| LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | Verified |
+| LAY-09 | P1: Formulários - AC 2 | T2, T5 | Verified |
+| LAY-10 | P1: Formulários - AC 3 | T2 | Verified |
+| LAY-11 | P1: Formulários - AC 4 | T5, T6 | Verified |
+| LAY-12 | P1: Telas existentes - AC 1 | T3, T5, UAT | Verified |
+| LAY-13 | P1: Telas existentes - AC 2 | T3, T6, UAT | Verified |
+| LAY-14 | P1: Telas existentes - AC 3 | T3, T6 | Verified |
+| LAY-15 | P1: Telas existentes - AC 4 | UAT | Verified |
+| LAY-16 | Edge Cases - vários erros no campo | T2 | Verified |
+| LAY-17 | Edge Cases - nome de conta longo | T3, T6, UAT | Verified |
 
 **Coverage:** 17 total, 17 mapped to tasks (LAY-15 só pela UAT visual), 0 unmapped
 
@@ -135,5 +135,5 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 
 ## Success Criteria
 
-- [ ] UAT visual aprovada por Daniel nas 7 telas, em 1280px e 375px.
-- [ ] Nenhum teste de authentication ou accounts muda de texto esperado.
+- [x] UAT visual aprovada por Daniel nas 7 telas, em 1280px e 375px (2026-09-25).
+- [x] Nenhum teste de authentication ou accounts muda de texto esperado.

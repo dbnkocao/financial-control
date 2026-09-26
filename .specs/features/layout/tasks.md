@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/layout/spec.md`
 **Design**: nenhum arquivo próprio. AD-010 define `tailwindcss-rails` e componentes como helper `*_tag` + partial em `app/views/components/`, e as decisões menores ficam nas tarefas.
-**Status**: Draft
+**Status**: Done
 
 ---
 

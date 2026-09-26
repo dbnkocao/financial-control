@@ -74,6 +74,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ACCT-06 app/models/account.rb:10 (spec)
 - last seen: 2026-09-26T01:57:21Z
 
+### L-011 - Assert that a view uses a shared component by its observable marker or exact component class, not only by the element type it renders
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `views` · harmful: 0
+- features: layout
+- evidence: LAY-13, LAY-14, LAY-11; M20/M21/M22 app/views/accounts/index.html.erb:18-28; M27 app/views/sessions/new.html.erb:7 (views)
+- last seen: 2026-09-26T02:53:42Z
+
+### L-012 - Unit-test helper branches that no current route reaches, such as defaults, instead of relying on request specs
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `helpers` · harmful: 0
+- features: layout
+- evidence: LAY-07; M12 app/helpers/application_helper.rb:8 (helpers)
+- last seen: 2026-09-26T02:53:42Z
+
+### L-013 - When an acceptance criterion requires a shared component, name the observable marker that identifies it in the rendered HTML
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: layout
+- evidence: LAY-11, LAY-13, LAY-14 component usage not observable (spec) (spec)
+- last seen: 2026-09-26T02:53:42Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
