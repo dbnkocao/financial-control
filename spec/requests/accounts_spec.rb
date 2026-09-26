@@ -30,6 +30,7 @@ RSpec.describe "Accounts", type: :request do
 
       get accounts_path
 
+      expect(response).to have_http_status(:found)
       expect(response).to redirect_to(new_session_path)
     end
   end
@@ -40,10 +41,14 @@ RSpec.describe "Accounts", type: :request do
     end
 
     it "creates the account for the signed-in user and redirects to the list" do
+      owner = create(:user)
+      create(:user)
+      sign_in_as owner
+
       expect { create_account(name: "Nubank", kind: "nubank_card") }.to change(Account, :count).by(1)
 
       account = Account.last
-      expect([ account.user, account.name, account.kind ]).to eq([ user, "Nubank", "nubank_card" ])
+      expect([ account.user, account.name, account.kind ]).to eq([ owner, "Nubank", "nubank_card" ])
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(accounts_path)
     end
