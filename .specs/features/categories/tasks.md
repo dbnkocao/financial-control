@@ -177,11 +177,11 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Service spec: o usuário fica com exatamente as 13 categorias da lista, com os `kind` indicados (CAT-01)
-- [ ] Service spec: o usuário fica com as 4 regras exatas, incluindo "Pagamento em " com o espaço final, todas com a categoria Transferência dele (CAT-02)
-- [ ] Service spec: com outro usuário já com padrões, as categorias e regras dele não mudam (CAT-04)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Service spec: o usuário fica com exatamente as 13 categorias da lista, com os `kind` indicados (CAT-01)
+- [x] Service spec: o usuário fica com as 4 regras exatas, incluindo "Pagamento em " com o espaço final, todas com a categoria Transferência dele (CAT-02)
+- [x] Service spec: com outro usuário já com padrões, as categorias e regras dele não mudam (CAT-04)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

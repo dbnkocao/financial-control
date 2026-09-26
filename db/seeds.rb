@@ -1,4 +1,4 @@
-# Development data only: a demo user with one account of each kind.
+# Development data only: a demo user with one account of each kind and the default categories.
 return unless Rails.env.development?
 
 user = User.find_or_create_by!(email_address: "demo@example.com") do |new_user|
@@ -13,3 +13,5 @@ end
 }.each do |name, kind|
   user.accounts.find_or_create_by!(name: name) { |account| account.kind = kind }
 end
+
+DefaultCategories.new.create_for(user) if user.categories.none?
