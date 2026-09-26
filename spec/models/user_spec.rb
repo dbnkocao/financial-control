@@ -1,0 +1,52 @@
+require "rails_helper"
+
+RSpec.describe User, type: :model do
+  describe "email_address" do
+    it "is stored stripped and downcased and collides with an existing address" do
+      create(:user, email_address: "fulano@x.com")
+      user = build(:user, email_address: " Fulano@X.com ")
+
+      expect(user.email_address).to eq("fulano@x.com")
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:email_address)).to include("E-mail já cadastrado")
+    end
+
+    it "is invalid when blank" do
+      expect(build(:user, email_address: "")).to have_error_on(:email_address)
+    end
+
+    it "is invalid without an email format" do
+      expect(build(:user, email_address: "sem-arroba")).to have_error_on(:email_address)
+    end
+  end
+
+  describe "password" do
+    it "is invalid when the confirmation differs" do
+      user = build(:user, password: "senha-segura", password_confirmation: "outra-senha")
+
+      expect(user).to have_error_on(:password_confirmation)
+    end
+
+    it "is invalid on create without a confirmation" do
+      user = build(:user, password: "senha-segura", password_confirmation: nil)
+
+      expect(user).to have_error_on(:password_confirmation)
+    end
+
+    it "requires at least 8 characters" do
+      expect(build(:user, password: "a" * 7)).to have_error_on(:password)
+      expect(build(:user, password: "a" * 8)).to be_valid
+    end
+
+    it "accepts at most 72 bytes" do
+      expect(build(:user, password: "a" * 72)).to be_valid
+      expect(build(:user, password: "a" * 73)).to have_error_on(:password)
+    end
+  end
+
+  matcher :have_error_on do |attribute|
+    match do |record|
+      record.invalid? && record.errors[attribute].present?
+    end
+  end
+end

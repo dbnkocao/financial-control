@@ -215,13 +215,13 @@ T5 → T8
 
 **Done when**:
 
-- [ ] Model spec: " Fulano@X.com " é gravado como "fulano@x.com" e colide com "fulano@x.com" com erro "E-mail já cadastrado" (AUTH-02)
-- [ ] Model spec: confirmação diferente invalida no campo `password_confirmation` (AUTH-03)
-- [ ] Model spec: senha de 7 caracteres inválida, de 8 válida (AUTH-04)
-- [ ] Model spec: e-mail vazio e "sem-arroba" inválidos no campo `email_address` (AUTH-05)
-- [ ] Model spec: senha de 73 bytes inválida (AUTH-15)
-- [ ] Gate check passes: `bundle exec rspec spec/models spec/services spec/jobs`
-- [ ] Test count: 6+ exemplos novos passam, nenhum removido
+- [x] Model spec: " Fulano@X.com " é gravado como "fulano@x.com" e colide com "fulano@x.com" com erro "E-mail já cadastrado" (AUTH-02)
+- [x] Model spec: confirmação diferente invalida no campo `password_confirmation` (AUTH-03)
+- [x] Model spec: senha de 7 caracteres inválida, de 8 válida (AUTH-04)
+- [x] Model spec: e-mail vazio e "sem-arroba" inválidos no campo `email_address` (AUTH-05)
+- [x] Model spec: senha de 73 bytes inválida (AUTH-15)
+- [x] Gate check passes: `bundle exec rspec spec/models spec/services spec/jobs`
+- [x] Test count: 6+ exemplos novos passam, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

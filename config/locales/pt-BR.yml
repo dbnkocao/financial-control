@@ -1,1 +1,13 @@
-pt-BR: {}
+pt-BR:
+  activerecord:
+    attributes:
+      user:
+        email_address: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação da senha"
+    errors:
+      models:
+        user:
+          attributes:
+            email_address:
+              taken: "já cadastrado"
