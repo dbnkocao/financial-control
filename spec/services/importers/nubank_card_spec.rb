@@ -34,6 +34,14 @@ RSpec.describe Importers::NubankCard do
     expect(rows.find { |r| r.description == "Farmacia Exemplo" }.occurred_on).to eq(Date.new(2026, 1, 2))
   end
 
+  it "keeps a purchase dated on the due date itself in the due date's year" do
+    same_day = text.sub("02 JAN         •••• 0000    Farmacia Exemplo", "09 JAN         •••• 0000    Farmacia Exemplo")
+
+    rows = import(same_day).rows
+
+    expect(rows.find { |r| r.description == "Farmacia Exemplo" }.occurred_on).to eq(Date.new(2026, 1, 9))
+  end
+
   it "compares the printed purchase total with the purchases read, leaving IOF out" do
     result = import(text)
 

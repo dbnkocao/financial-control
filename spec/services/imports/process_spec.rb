@@ -66,6 +66,20 @@ RSpec.describe Imports::Process do
         .to contain_exactly(account.id, other_account.id)
     end
 
+    it "imports nothing new when the same CSV is imported again into the account" do
+      first = import_with("nubank_checking.csv", account:)
+      described_class.new(first).call
+
+      second = import_with("nubank_checking.csv", account:)
+      described_class.new(second).call
+
+      expect(first.reload).to be_completed
+      expect(second.reload).to be_completed
+      expect([ second.imported_count, second.skipped_count ]).to eq([ 0, 4 ])
+      expect(second.transactions).to be_empty
+      expect(account.transactions.count).to eq(3)
+    end
+
     it "completes a CSV with only the header with 0 imported and 0 skipped" do
       import = create(:import, account:)
 
