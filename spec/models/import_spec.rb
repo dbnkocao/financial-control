@@ -1,0 +1,103 @@
+require "rails_helper"
+
+RSpec.describe Import, type: :model do
+  let(:account) { create(:account) }
+
+  describe "file" do
+    it "requires the extension to be .csv or .pdf" do
+      import = build(:import, account: account)
+      import.file.attach(io: StringIO.new("conteúdo"), filename: "extrato.txt", content_type: "text/plain")
+
+      expect(import).not_to be_valid
+      expect(import.errors[:file]).to include("Envie um arquivo .csv ou .pdf")
+    end
+
+    it "rejects a file over 5 MB and accepts exactly 5 MB" do
+      too_big = build(:import, account: account)
+      too_big.file.attach(io: StringIO.new("a" * (5.megabytes + 1)), filename: "extrato.csv", content_type: "text/csv")
+
+      exactly_5mb = build(:import, account: account)
+      exactly_5mb.file.attach(io: StringIO.new("a" * 5.megabytes), filename: "extrato.csv", content_type: "text/csv")
+
+      expect(too_big).not_to be_valid
+      expect(too_big.errors[:file]).to include("Arquivo maior que 5 MB")
+      expect(exactly_5mb).to be_valid
+    end
+
+    it "is required" do
+      import = Import.new(account: account)
+
+      expect(import).not_to be_valid
+      expect(import.errors[:file]).to be_present
+    end
+  end
+
+  describe "transitions" do
+    it "moves pending to processing to completed, recording the counts and the mismatch" do
+      import = create(:import, account: account)
+
+      import.start
+      expect(import.reload.status).to eq("processing")
+
+      import.complete(imported: 3, skipped: 1, mismatch_cents: 250)
+      import.reload
+      expect(import.status).to eq("completed")
+      expect([ import.imported_count, import.skipped_count, import.total_mismatch_cents ]).to eq([ 3, 1, 250 ])
+    end
+
+    it "moves processing to failed, recording the message" do
+      import = create(:import, account: account)
+      import.start
+
+      import.mark_failed("Arquivo não reconhecido como Conta Nubank")
+
+      expect(import.reload.status).to eq("failed")
+      expect(import.error_message).to eq("Arquivo não reconhecido como Conta Nubank")
+    end
+
+    it "raises Import::InvalidTransition and leaves the status unchanged when starting a completed import" do
+      import = create(:import, account: account)
+      import.start
+      import.complete(imported: 0, skipped: 0, mismatch_cents: nil)
+
+      expect { import.start }.to raise_error(Import::InvalidTransition)
+      expect(import.reload.status).to eq("completed")
+    end
+
+    it "raises Import::InvalidTransition and leaves the status unchanged when completing a pending import" do
+      import = create(:import, account: account)
+
+      expect { import.complete(imported: 0, skipped: 0, mismatch_cents: nil) }.to raise_error(Import::InvalidTransition)
+      expect(import.reload.status).to eq("pending")
+    end
+
+    it "raises Import::InvalidTransition and leaves the status unchanged when marking a failed import as failed again" do
+      import = create(:import, account: account)
+      import.start
+      import.mark_failed("Erro inesperado ao processar o arquivo")
+
+      expect { import.mark_failed("outro erro") }.to raise_error(Import::InvalidTransition)
+      expect(import.reload.error_message).to eq("Erro inesperado ao processar o arquivo")
+    end
+  end
+
+  describe "#deletable?" do
+    it "is true only for completed and failed imports" do
+      pending_import = create(:import, account: account)
+
+      processing_import = create(:import, account: account)
+      processing_import.start
+
+      completed_import = create(:import, account: account)
+      completed_import.start
+      completed_import.complete(imported: 0, skipped: 0, mismatch_cents: nil)
+
+      failed_import = create(:import, account: account)
+      failed_import.start
+      failed_import.mark_failed("Erro inesperado ao processar o arquivo")
+
+      expect([ pending_import, processing_import, completed_import, failed_import ].map(&:deletable?))
+        .to eq([ false, false, true, true ])
+    end
+  end
+end
