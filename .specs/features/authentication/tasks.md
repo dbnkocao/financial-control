@@ -160,8 +160,8 @@ T5 → T8
 
 **Done when**:
 
-- [ ] `bin/rails runner 'puts I18n.t("errors.messages.blank")'` imprime "não pode ficar em branco"
-- [ ] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec`
+- [x] `bin/rails runner 'puts I18n.t("errors.messages.blank")'` imprime "não pode ficar em branco"
+- [x] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec`
 
 **Tests**: none
 **Gate**: build
