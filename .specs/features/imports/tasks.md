@@ -604,14 +604,14 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Request spec: sem contas, `/imports/new` tem "Cadastre uma conta antes de importar", link para `/accounts/new` e nenhum `form` de upload (IMP-01)
-- [ ] Request spec: CSV válido na conta do usuário da sessão (com outros usuários antes e depois) → `Import` `pending` com arquivo, `ImportJob` enfileirado e 302 para `/imports/:id` (IMP-02)
-- [ ] Request spec: `.txt` → 422 com "Envie um arquivo .csv ou .pdf"; mais de 5 MB → 422 com "Arquivo maior que 5 MB"; sem arquivo → 422 com `#file_error`; nada gravado e nada enfileirado (IMP-03, IMP-04, IMP-05)
-- [ ] Request spec: `account_id` de outro usuário → 404 e nada gravado (IMP-06)
-- [ ] Request spec: sem sessão, `/imports/new` → 302 para `/session/new`
-- [ ] Request spec: o `nav` tem "Importações" com `aria-current` em `/imports/new`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 8+ exemplos novos, nenhum removido
+- [x] Request spec: sem contas, `/imports/new` tem "Cadastre uma conta antes de importar", link para `/accounts/new` e nenhum `form` de upload (IMP-01)
+- [x] Request spec: CSV válido na conta do usuário da sessão (com outros usuários antes e depois) → `Import` `pending` com arquivo, `ImportJob` enfileirado e 302 para `/imports/:id` (IMP-02)
+- [x] Request spec: `.txt` → 422 com "Envie um arquivo .csv ou .pdf"; mais de 5 MB → 422 com "Arquivo maior que 5 MB"; sem arquivo → 422 com `#file_error`; nada gravado e nada enfileirado (IMP-03, IMP-04, IMP-05)
+- [x] Request spec: `account_id` de outro usuário → 404 e nada gravado (IMP-06)
+- [x] Request spec: sem sessão, `/imports/new` → 302 para `/session/new`
+- [x] Request spec: o `nav` tem "Importações" com `aria-current` em `/imports/new`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 8+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

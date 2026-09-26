@@ -27,3 +27,8 @@ pt-BR:
           attributes:
             email_address:
               taken: "já cadastrado"
+        import:
+          attributes:
+            file:
+              format: "%{message}"
+              blank: "Selecione um arquivo"

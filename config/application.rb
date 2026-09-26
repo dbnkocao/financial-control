@@ -36,6 +36,7 @@ module FinancialControl
     config.time_zone = "Brasilia"
     config.i18n.default_locale = :"pt-BR"
     config.i18n.available_locales = [ :"pt-BR" ]
+    config.active_model.i18n_customize_full_message = true
     config.action_mailer.preview_paths = [ Rails.root.join("spec/mailers/previews").to_s ]
     # config.eager_load_paths << Rails.root.join("extras")
 

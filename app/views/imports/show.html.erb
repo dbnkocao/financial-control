@@ -1,0 +1,7 @@
+<% content_for :title, "Importação" %>
+
+<%= card_tag do %>
+  <h1 class="mb-4 text-2xl font-bold">Importação</h1>
+
+  <%= render "imports/import", import: @import %>
+<% end %>

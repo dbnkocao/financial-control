@@ -1,0 +1,18 @@
+<% content_for :title, "Importar arquivo" %>
+
+<% if @accounts.any? %>
+  <%= card_tag do %>
+    <h1 class="mb-6 text-2xl font-bold">Importar arquivo</h1>
+
+    <%= form_with model: @import, url: imports_path, class: "space-y-4" do |form| %>
+      <%= field_tag form, :account_id, label: "Conta", choices: @accounts.map { |account| [ account.name, account.id ] }, required: true %>
+      <%= field_tag form, :file, type: :file_field, label: "Arquivo", accept: ".csv,.pdf", required: true %>
+
+      <%= form.submit "Importar", class: button_classes(:primary) %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= empty_state_tag "Cadastre uma conta antes de importar" do %>
+    <%= link_button_tag "Nova conta", new_account_path %>
+  <% end %>
+<% end %>
