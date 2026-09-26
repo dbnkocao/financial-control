@@ -63,3 +63,5 @@ group :development do
 end
 
 gem "rails-i18n", "~> 8.1"
+
+gem "tailwindcss-rails", "~> 4.6"

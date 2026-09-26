@@ -76,5 +76,13 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-25
 - **Status**: active
 
+### AD-010
+- **Decision**: Visual com Tailwind puro via `tailwindcss-rails` (sem Node). Componentes reutilizáveis são helpers `*_tag` com partial em `app/views/components/`, sem daisyUI, ViewComponent nem CSS próprio por tela. A slice extra `layout` roda entre accounts e categories.
+- **Reason**: pedido de Daniel (2026-09-25); fazer agora evita reestilizar as views das 4 slices seguintes perto do prazo.
+- **Trade-off**: um passo de build de CSS (watcher no desenvolvimento e build antes dos testes e do deploy); as classes de utilidade ficam nas partials, não em folhas de estilo.
+- **Scope**: layout, categories, imports, categorization, reports
+- **Date**: 2026-09-25
+- **Status**: active
+
 ## Handoff
 

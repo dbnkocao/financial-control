@@ -25,6 +25,9 @@ require 'rspec/rails'
 #
 Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
 
+# The layout links the compiled stylesheet, which is not committed; build it on a fresh checkout.
+system("bin/rails tailwindcss:build", exception: true) unless Rails.root.join("app/assets/builds/tailwind.css").exist?
+
 # Ensures that the test database schema matches the current schema file.
 # If there are pending migrations it will invoke `db:test:prepare` to
 # recreate the test database by loading the schema.
