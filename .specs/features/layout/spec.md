@@ -118,16 +118,16 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 | LAY-05 | P1: Layout base - AC 5 | T4 | Implementing |
 | LAY-06 | P1: Layout base - AC 6 | T4 | Implementing |
 | LAY-07 | P1: Layout base - AC 7 | T4 | Implementing |
-| LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | In Tasks |
+| LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | Implementing |
 | LAY-09 | P1: Formulários - AC 2 | T2, T5 | Implementing |
 | LAY-10 | P1: Formulários - AC 3 | T2 | Implementing |
-| LAY-11 | P1: Formulários - AC 4 | T5, T6 | In Tasks |
+| LAY-11 | P1: Formulários - AC 4 | T5, T6 | Implementing |
 | LAY-12 | P1: Telas existentes - AC 1 | T3, T5, UAT | Implementing |
-| LAY-13 | P1: Telas existentes - AC 2 | T3, T6, UAT | In Tasks |
-| LAY-14 | P1: Telas existentes - AC 3 | T3, T6 | In Tasks |
+| LAY-13 | P1: Telas existentes - AC 2 | T3, T6, UAT | Implementing |
+| LAY-14 | P1: Telas existentes - AC 3 | T3, T6 | Implementing |
 | LAY-15 | P1: Telas existentes - AC 4 | UAT | In Tasks |
 | LAY-16 | Edge Cases - vários erros no campo | T2 | Implementing |
-| LAY-17 | Edge Cases - nome de conta longo | T3, T6, UAT | In Tasks |
+| LAY-17 | Edge Cases - nome de conta longo | T3, T6, UAT | Implementing |
 
 **Coverage:** 17 total, 17 mapped to tasks (LAY-15 só pela UAT visual), 0 unmapped
 

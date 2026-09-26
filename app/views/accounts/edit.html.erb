@@ -1,9 +1,8 @@
 <% content_for :title, "Editar conta" %>
 
-<h1>Editar conta</h1>
+<%= card_tag do %>
+  <h1 class="mb-2 text-2xl font-bold">Editar conta</h1>
+  <p class="mb-6 text-sm text-gray-600"><%= @account.kind_label %></p>
 
-<p><%= @account.kind_label %></p>
-
-<%= render "form", account: @account %>
-
-<p><%= link_to "Voltar", accounts_path %></p>
+  <%= render "form", account: @account %>
+<% end %>

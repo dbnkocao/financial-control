@@ -270,13 +270,13 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Request spec: sem contas, `/accounts` tem `[data-component=empty-state]` com "Nenhuma conta cadastrada" e link "Nova conta" para `/accounts/new` (LAY-14)
-- [ ] Request spec: com contas, a lista está em `table`, "Editar" é um link e "Apagar" é um form com a confirmação da spec de accounts (LAY-13)
-- [ ] Request spec: formulário de nova conta e de edição com `label[for]` em todo campo; nome repetido deixa `#account_name[aria-invalid=true]` (LAY-08, LAY-11)
-- [ ] Request spec: conta com nome de 60+ caracteres aparece inteira na célula (LAY-17 estrutural; a quebra em 375px vai para a UAT)
-- [ ] Os specs existentes de accounts passam sem mudança de texto esperado
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
-- [ ] Test count: 4+ exemplos novos, nenhum removido
+- [x] Request spec: sem contas, `/accounts` tem `[data-component=empty-state]` com "Nenhuma conta cadastrada" e link "Nova conta" para `/accounts/new` (LAY-14)
+- [x] Request spec: com contas, a lista está em `table`, "Editar" é um link e "Apagar" é um form com a confirmação da spec de accounts (LAY-13)
+- [x] Request spec: formulário de nova conta e de edição com `label[for]` em todo campo; nome repetido deixa `#account_name[aria-invalid=true]` (LAY-08, LAY-11)
+- [x] Request spec: conta com nome de 60+ caracteres aparece inteira na célula (LAY-17 estrutural; a quebra em 375px vai para a UAT)
+- [x] Os specs existentes de accounts passam sem mudança de texto esperado
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
+- [x] Test count: 4+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

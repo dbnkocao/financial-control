@@ -1,17 +1,12 @@
-<%= form_with model: account do |form| %>
-  <div>
-    <%= form.label :name %>
-    <%= form.text_field :name, required: true, autofocus: true %>
-    <%= field_error account, :name %>
-  </div>
+<%= form_with model: account, class: "space-y-4" do |form| %>
+  <%= field_tag form, :name, required: true, autofocus: true %>
 
   <% if account.new_record? %>
-    <div>
-      <%= form.label :kind %>
-      <%= form.select :kind, Account.kind_options, { include_blank: true }, required: true %>
-      <%= field_error account, :kind %>
-    </div>
+    <%= field_tag form, :kind, choices: Account.kind_options, required: true %>
   <% end %>
 
-  <%= form.submit "Salvar" %>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= form.submit "Salvar", class: button_classes(:primary) %>
+    <%= link_to "Voltar", accounts_path, class: "text-sm text-emerald-700 hover:underline" %>
+  </div>
 <% end %>

@@ -1,29 +1,30 @@
 <% content_for :title, "Contas" %>
 
-<h1>Contas</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Contas</h1>
+  <% if @accounts.any? %>
+    <%= link_button_tag "Nova conta", new_account_path %>
+  <% end %>
+</div>
 
-<p><%= link_to "Nova conta", new_account_path %></p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Nome</th>
-      <th>Tipo</th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
+<% if @accounts.any? %>
+  <%= table_tag headers: [ "Nome", "Tipo", "Ações" ] do %>
     <% @accounts.each do |account| %>
       <tr id="<%= dom_id account %>">
-        <td><%= account.name %></td>
-        <td><%= account.kind_label %></td>
-        <td><%= link_to "Editar", edit_account_path(account) %></td>
-        <td>
-          <%= button_to "Apagar", account_path(account), method: :delete,
-                form: { data: { turbo_confirm: "Apagar a conta #{account.name} e todas as transações dela?" } } %>
+        <td class="px-4 py-3 font-medium"><%= account.name %></td>
+        <td class="px-4 py-3 text-gray-600"><%= account.kind_label %></td>
+        <td class="px-4 py-3">
+          <div class="flex flex-wrap gap-2">
+            <%= link_button_tag "Editar", edit_account_path(account), variant: :secondary %>
+            <%= action_button_tag "Apagar", account_path(account), method: :delete, variant: :danger,
+                  confirm: "Apagar a conta #{account.name} e todas as transações dela?" %>
+          </div>
         </td>
       </tr>
     <% end %>
-  </tbody>
-</table>
+  <% end %>
+<% else %>
+  <%= empty_state_tag "Nenhuma conta cadastrada" do %>
+    <%= link_button_tag "Nova conta", new_account_path %>
+  <% end %>
+<% end %>

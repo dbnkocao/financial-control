@@ -1,7 +1,7 @@
 <% content_for :title, "Nova conta" %>
 
-<h1>Nova conta</h1>
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Nova conta</h1>
 
-<%= render "form", account: @account %>
-
-<p><%= link_to "Voltar", accounts_path %></p>
+  <%= render "form", account: @account %>
+<% end %>
