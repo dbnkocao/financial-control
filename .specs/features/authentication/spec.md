@@ -36,6 +36,7 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 | Validade do link de redefinição | a do gerador (15 minutos, token de `has_secure_password`) | já vem pronto | n |
 | Envio do e-mail de redefinição | `deliver_later` via Solid Queue; em desenvolvimento o e-mail só aparece no log | entrega em produção depende do deploy, que o design não cobre | n |
 | Textos | em português; mensagens do gerador traduzidas | design: textos de interface em português | y |
+| Status do redirect no logout | 303 `see_other` (o do gerador), não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; corrigido no Execute do T5 | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -71,7 +72,7 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 
 1. WHEN o usuário envia `POST /session` com e-mail e senha corretos THEN o sistema SHALL abrir uma sessão e redirecionar (302) para `root_path`.
 2. IF o e-mail não existe ou a senha está errada THEN o sistema SHALL responder 422 com "E-mail ou senha inválidos", a mesma mensagem nos dois casos, e SHALL não abrir sessão.
-3. WHEN o usuário envia `DELETE /session` THEN o sistema SHALL apagar a sessão e redirecionar (302) para `/session/new`.
+3. WHEN o usuário envia `DELETE /session` THEN o sistema SHALL apagar a sessão e redirecionar (303) para `/session/new`.
 4. WHEN um visitante sem sessão acessa qualquer rota autenticada THEN o sistema SHALL redirecionar (302) para `/session/new` sem ler dado de usuário.
 5. IF o mesmo cliente faz mais de 10 `POST /session` em 3 minutos THEN o sistema SHALL recusar a tentativa e redirecionar para `/session/new` com "Tente novamente mais tarde."
 
@@ -120,11 +121,11 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 | AUTH-03 | P1: Cadastro - AC 3 | T6, T7 | In Tasks |
 | AUTH-04 | P1: Cadastro - AC 4 | T6, T7 | In Tasks |
 | AUTH-05 | P1: Cadastro - AC 5 | T6, T7 | In Tasks |
-| AUTH-06 | P1: Login e logout - AC 1 | T5 | In Tasks |
-| AUTH-07 | P1: Login e logout - AC 2 | T5 | In Tasks |
-| AUTH-08 | P1: Login e logout - AC 3 | T5 | In Tasks |
-| AUTH-09 | P1: Login e logout - AC 4 | T5 | In Tasks |
-| AUTH-10 | P1: Login e logout - AC 5 | T5 | In Tasks |
+| AUTH-06 | P1: Login e logout - AC 1 | T5 | Implementing |
+| AUTH-07 | P1: Login e logout - AC 2 | T5 | Implementing |
+| AUTH-08 | P1: Login e logout - AC 3 | T5 | Implementing |
+| AUTH-09 | P1: Login e logout - AC 4 | T5 | Implementing |
+| AUTH-10 | P1: Login e logout - AC 5 | T5 | Implementing |
 | AUTH-11 | P2: Recuperação de senha - AC 1 | T8 | In Tasks |
 | AUTH-12 | P2: Recuperação de senha - AC 2 | T8 | In Tasks |
 | AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | In Tasks |

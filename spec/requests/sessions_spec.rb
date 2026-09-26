@@ -1,0 +1,70 @@
+require "rails_helper"
+
+RSpec.describe "Sessions", type: :request do
+  let(:user) { create(:user, email_address: "fulano@example.com", password: "senha-segura") }
+
+  describe "POST /session" do
+    it "opens a session and redirects to root with valid credentials" do
+      user
+
+      expect {
+        post session_path, params: { email_address: "fulano@example.com", password: "senha-segura" }
+      }.to change(Session, :count).by(1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(root_url)
+      expect(Session.last.user).to eq(user)
+      expect(cookies[:session_id]).to be_present
+    end
+
+    it "responds 422 with the same message for an unknown email and a wrong password, without a session" do
+      user
+      attempts = [
+        { email_address: "ninguem@example.com", password: "senha-segura" },
+        { email_address: "fulano@example.com", password: "senha-errada" }
+      ]
+
+      bodies = attempts.map do |params|
+        expect { post session_path, params: params }.not_to change(Session, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        response.body
+      end
+
+      expect(bodies).to all(include("E-mail ou senha inválidos"))
+      expect(cookies[:session_id]).to be_blank
+    end
+
+    it "refuses the 11th attempt within 3 minutes even with valid credentials" do
+      user
+      10.times { post session_path, params: { email_address: "fulano@example.com", password: "senha-errada" } }
+
+      expect {
+        post session_path, params: { email_address: "fulano@example.com", password: "senha-segura" }
+      }.not_to change(Session, :count)
+
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to eq("Tente novamente mais tarde.")
+    end
+  end
+
+  describe "DELETE /session" do
+    it "destroys the session and redirects to the login page" do
+      sign_in_as user
+
+      expect { delete session_path }.to change(Session, :count).by(-1)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "redirects a visitor without a session to the login page" do
+      other_session = create(:user).sessions.create!
+
+      expect { delete session_path }.not_to change(Session, :count)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(new_session_path)
+      expect(other_session.reload).to be_persisted
+    end
+  end
+end

@@ -185,13 +185,13 @@ T5 → T8
 
 **Done when**:
 
-- [ ] Request spec: login válido → 302 `root_path` e cookie de sessão (AUTH-06)
-- [ ] Request spec: e-mail inexistente e senha errada → 422 com a mesma mensagem "E-mail ou senha inválidos", sem `Session` criada (AUTH-07)
-- [ ] Request spec: `DELETE /session` apaga a `Session` e redireciona para `/session/new` (AUTH-08)
-- [ ] Request spec: rota autenticada sem sessão → 302 `/session/new` (AUTH-09)
-- [ ] Request spec: 11º `POST /session` em 3 minutos → redirect `/session/new` com "Tente novamente mais tarde." (AUTH-10; cache de teste configurado para o `rate_limit` contar)
-- [ ] Gate check passes: `bundle exec rspec`
-- [ ] Test count: 5+ exemplos novos passam, nenhum removido
+- [x] Request spec: login válido → 302 `root_path` e cookie de sessão (AUTH-06)
+- [x] Request spec: e-mail inexistente e senha errada → 422 com a mesma mensagem "E-mail ou senha inválidos", sem `Session` criada (AUTH-07)
+- [x] Request spec: `DELETE /session` apaga a `Session` e redireciona para `/session/new` (AUTH-08)
+- [x] Request spec: rota autenticada sem sessão → 302 `/session/new` (AUTH-09)
+- [x] Request spec: 11º `POST /session` em 3 minutos → redirect `/session/new` com "Tente novamente mais tarde." (AUTH-10; cache de teste configurado para o `rate_limit` contar)
+- [x] Gate check passes: `bundle exec rspec`
+- [x] Test count: 5+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: full
