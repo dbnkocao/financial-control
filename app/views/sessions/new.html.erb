@@ -1,20 +1,16 @@
 <% content_for :title, "Entrar" %>
 
-<h1>Entrar</h1>
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Entrar</h1>
 
-<%= form_with url: session_path do |form| %>
-  <div>
-    <%= form.label :email_address, "E-mail" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+  <%= form_with url: session_path, class: "space-y-4" do |form| %>
+    <%= field_tag form, :email_address, type: :email_field, label: "E-mail", required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+    <%= field_tag form, :password, type: :password_field, label: "Senha", required: true, autocomplete: "current-password", maxlength: 72 %>
+    <%= form.submit "Entrar", class: "#{button_classes(:primary)} w-full" %>
+  <% end %>
+
+  <div class="mt-6 flex flex-wrap justify-between gap-2 text-sm">
+    <%= link_to "Esqueceu a senha?", new_password_path, class: "text-emerald-700 hover:underline" %>
+    <%= link_to "Criar conta", new_registration_path, class: "text-emerald-700 hover:underline" %>
   </div>
-
-  <div>
-    <%= form.label :password, "Senha" %>
-    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
-  </div>
-
-  <%= form.submit "Entrar" %>
 <% end %>
-
-<p><%= link_to "Esqueceu a senha?", new_password_path %></p>
-<p><%= link_to "Criar conta", new_registration_path %></p>

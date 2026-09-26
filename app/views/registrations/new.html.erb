@@ -1,27 +1,14 @@
 <% content_for :title, "Criar conta" %>
 
-<h1>Criar conta</h1>
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Criar conta</h1>
 
-<%= form_with model: @user, url: registration_path do |form| %>
-  <div>
-    <%= form.label :email_address %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-    <%= field_error @user, :email_address %>
-  </div>
+  <%= form_with model: @user, url: registration_path, class: "space-y-4" do |form| %>
+    <%= field_tag form, :email_address, type: :email_field, required: true, autofocus: true, autocomplete: "username" %>
+    <%= field_tag form, :password, type: :password_field, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
+    <%= field_tag form, :password_confirmation, type: :password_field, required: true, autocomplete: "new-password", maxlength: 72 %>
+    <%= form.submit "Criar conta", class: "#{button_classes(:primary)} w-full" %>
+  <% end %>
 
-  <div>
-    <%= form.label :password %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
-    <%= field_error @user, :password %>
-  </div>
-
-  <div>
-    <%= form.label :password_confirmation %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72 %>
-    <%= field_error @user, :password_confirmation %>
-  </div>
-
-  <%= form.submit "Criar conta" %>
+  <p class="mt-6 text-sm"><%= link_to "Já tenho conta", new_session_path, class: "text-emerald-700 hover:underline" %></p>
 <% end %>
-
-<p><%= link_to "Já tenho conta", new_session_path %></p>

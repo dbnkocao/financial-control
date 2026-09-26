@@ -236,12 +236,12 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Request spec: as 4 telas renderizam `[data-component=card]` (LAY-12)
-- [ ] Request spec: em cada uma das 4 telas, todo `input` visível tem `label[for]` correspondente (LAY-08, LAY-11)
-- [ ] Request spec: cadastro com e-mail repetido tem `#user_email_address[aria-invalid=true][aria-describedby=email_address_error]` (LAY-09 aplicado)
-- [ ] Os specs existentes de sessions, registrations e passwords passam sem mudança de texto esperado
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Request spec: as 4 telas renderizam `[data-component=card]` (LAY-12)
+- [x] Request spec: em cada uma das 4 telas, todo `input` visível tem `label[for]` correspondente (LAY-08, LAY-11)
+- [x] Request spec: cadastro com e-mail repetido tem `#user_email_address[aria-invalid=true][aria-describedby=email_address_error]` (LAY-09 aplicado)
+- [x] Os specs existentes de sessions, registrations e passwords passam sem mudança de texto esperado
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

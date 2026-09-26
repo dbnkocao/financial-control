@@ -1,14 +1,12 @@
 <% content_for :title, "Esqueceu a senha?" %>
 
-<h1>Esqueceu a senha?</h1>
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Esqueceu a senha?</h1>
 
-<%= form_with url: passwords_path do |form| %>
-  <div>
-    <%= form.label :email_address, "E-mail" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
-  </div>
+  <%= form_with url: passwords_path, class: "space-y-4" do |form| %>
+    <%= field_tag form, :email_address, type: :email_field, label: "E-mail", required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+    <%= form.submit "Enviar instruções", class: "#{button_classes(:primary)} w-full" %>
+  <% end %>
 
-  <%= form.submit "Enviar instruções" %>
+  <p class="mt-6 text-sm"><%= link_to "Voltar para o login", new_session_path, class: "text-emerald-700 hover:underline" %></p>
 <% end %>
-
-<p><%= link_to "Voltar para o login", new_session_path %></p>
