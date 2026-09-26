@@ -75,6 +75,7 @@ RSpec.describe "Imports", type: :request do
 
         expect { delete import_path(import) }.to not_change(Import, :count).and not_change(Transaction, :count)
 
+        expect(response).to have_http_status(:see_other)
         expect(response).to redirect_to(import_path(import))
         expect(flash[:alert]).to eq("Aguarde o processamento terminar")
         expect(import.reload.file).to be_attached

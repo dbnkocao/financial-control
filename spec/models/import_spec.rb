@@ -81,6 +81,30 @@ RSpec.describe Import, type: :model do
     end
   end
 
+  describe "forbidden transitions" do
+    forbidden = {
+      start: %w[processing completed failed],
+      complete: %w[pending completed failed],
+      mark_failed: %w[pending completed failed]
+    }
+
+    forbidden.each do |transition, statuses|
+      statuses.each do |status|
+        it "raises Import::InvalidTransition on #{transition} from #{status} and keeps the status" do
+          import = create(:import, account: account, status: status)
+          call = {
+            start: -> { import.start },
+            complete: -> { import.complete(imported: 1, skipped: 0, mismatch_cents: nil) },
+            mark_failed: -> { import.mark_failed("erro") }
+          }.fetch(transition)
+
+          expect(call).to raise_error(Import::InvalidTransition)
+          expect(import.reload.status).to eq(status)
+        end
+      end
+    end
+  end
+
   describe "#deletable?" do
     it "is true only for completed and failed imports" do
       pending_import = create(:import, account: account)

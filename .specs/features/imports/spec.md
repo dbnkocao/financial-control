@@ -65,7 +65,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 2. WHEN o usuário envia `POST /imports` com `account_id` próprio e arquivo `.csv` ou `.pdf` de até 5 MB THEN o sistema SHALL gravar um `Import` `pending` com o arquivo anexado, enfileirar o job e redirecionar (302) para `/imports/:id`.
 3. IF o arquivo não tem extensão `.csv` ou `.pdf` THEN o sistema SHALL responder 422 com "Envie um arquivo .csv ou .pdf" e SHALL não gravar `Import`.
 4. IF o arquivo tem mais de 5 MB THEN o sistema SHALL responder 422 com "Arquivo maior que 5 MB" e SHALL não gravar `Import`.
-5. IF nenhum arquivo é enviado THEN o sistema SHALL responder 422 com erro no campo arquivo e SHALL não gravar `Import`.
+5. IF nenhum arquivo é enviado THEN o sistema SHALL responder 422 com "Selecione um arquivo" no campo arquivo e SHALL não gravar `Import`.
 6. IF `account_id` pertence a outro usuário THEN o sistema SHALL responder 404 e SHALL não gravar `Import`.
 7. WHEN o job começa a processar um `Import` `pending` THEN o sistema SHALL mudar o status para `processing`.
 8. WHEN o status de um `Import` muda THEN o sistema SHALL enviar um Turbo Stream que atualiza status, contagens e mensagem em `/imports/:id` sem recarregar a página.
@@ -178,7 +178,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 
 1. The system SHALL listar em `/imports` só os `Import` das contas do usuário da sessão, do mais recente ao mais antigo, com conta, data de envio, status e contagens.
 2. WHEN o usuário apaga um `Import` `completed` ou `failed` THEN o sistema SHALL apagar o `Import`, o arquivo anexado e as transações dele, e redirecionar (303) para `/imports`.
-3. IF o usuário tenta apagar um `Import` `pending` ou `processing` THEN o sistema SHALL redirecionar para `/imports/:id` com "Aguarde o processamento terminar" e SHALL não apagar nada.
+3. IF o usuário tenta apagar um `Import` `pending` ou `processing` THEN o sistema SHALL redirecionar (303) para `/imports/:id` com "Aguarde o processamento terminar" e SHALL não apagar nada.
 4. IF `:id` pertence a outro usuário em `show` ou `destroy` THEN o sistema SHALL responder 404.
 
 **Independent Test**: apagar um `Import` concluído e ver as transações dele saírem de `/transactions`.
