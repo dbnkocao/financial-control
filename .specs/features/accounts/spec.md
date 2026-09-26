@@ -31,6 +31,7 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 | Destino após criar/editar | redirect (302) para `/accounts` com aviso | index é a única lista; não há `show` | n |
 | Confirmação antes de apagar | `data-turbo-confirm` com "Apagar a conta <nome> e todas as transações dela?" | design pede confirmação; Turbo nativo, sem JS extra | n |
 | Ordem da lista | por nome, ascendente | lista curta (3 fontes) | n |
+| Status do redirect depois de apagar | 303 `see_other`, não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; mesmo critério de AUTH-08; corrigido no Execute do T4 | n |
 | Tabela `imports`/`transactions` ainda não existe nesta slice | `dependent: :destroy` é declarado quando a slice imports criar as associações | ordem das slices; AC 7 é verificado de ponta a ponta na slice imports | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -69,7 +70,7 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 1. WHEN o usuário envia `PATCH /accounts/:id` com novo `name` válido THEN o sistema SHALL gravar o nome e redirecionar (302) para `/accounts`.
 2. IF `PATCH /accounts/:id` traz `kind` THEN o sistema SHALL manter o `kind` original.
 3. The system SHALL não exibir o campo `kind` no formulário de edição.
-4. WHEN o usuário confirma `DELETE /accounts/:id` THEN o sistema SHALL apagar a `Account`, seus `Import` e suas `Transaction`, e redirecionar (302) para `/accounts`.
+4. WHEN o usuário confirma `DELETE /accounts/:id` THEN o sistema SHALL apagar a `Account`, seus `Import` e suas `Transaction`, e redirecionar (303) para `/accounts`.
 5. IF `:id` pertence a outro usuário em `edit`, `update` ou `destroy` THEN o sistema SHALL responder 404 e SHALL não alterar nada.
 
 **Independent Test**: renomear uma conta e ver o nome novo; tentar editar a conta de outro usuário e receber 404.
@@ -103,8 +104,8 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 | ACCT-07 | P1: Editar e apagar - AC 1 | T3 | Implementing |
 | ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | Implementing |
 | ACCT-09 | P1: Editar e apagar - AC 3 | T3 | Implementing |
-| ACCT-10 | P1: Editar e apagar - AC 4 | T4 (+ cascata na slice imports) | In Tasks |
-| ACCT-11 | P1: Editar e apagar - AC 5 | T3, T4 | In Tasks |
+| ACCT-10 | P1: Editar e apagar - AC 4 | T4 (+ cascata na slice imports) | Implementing |
+| ACCT-11 | P1: Editar e apagar - AC 5 | T3, T4 | Implementing |
 | ACCT-12 | Edge Cases - strip do nome | T1 | Implementing |
 
 **Coverage:** 12 total, 12 mapped to tasks, 0 unmapped

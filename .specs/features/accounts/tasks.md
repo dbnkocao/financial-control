@@ -189,7 +189,7 @@ Model:
 
 **What**: `AccountsController#destroy` via `Current.user.accounts.find`.
 - Na lista, cada conta tem o botão "Apagar" com `data-turbo-confirm` "Apagar a conta <nome> e todas as transações dela?".
-- Depois de apagar, redireciona (302) para `/accounts` com aviso.
+- Depois de apagar, redireciona (303) para `/accounts` com aviso.
 - O apagar em cascata de `Import`/`Transaction` é declarado na slice imports, quando as associações existirem (Assumption da spec).
 
 **Where**: `app/controllers/accounts_controller.rb` (modify)
@@ -204,11 +204,11 @@ Model:
 
 **Done when**:
 
-- [ ] Request spec: `DELETE /accounts/:id` apaga a conta e redireciona 302 para `/accounts` (ACCT-10, parte desta slice)
-- [ ] Request spec: a lista mostra o botão de apagar com o texto de confirmação da spec (Assumption "Confirmação antes de apagar")
-- [ ] Request spec: `DELETE` com `:id` de outro usuário → 404, conta continua gravada (ACCT-11)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
-- [ ] Test count: 3+ exemplos novos passam, nenhum removido
+- [x] Request spec: `DELETE /accounts/:id` apaga a conta e redireciona 303 para `/accounts` (ACCT-10, parte desta slice)
+- [x] Request spec: a lista mostra o botão de apagar com o texto de confirmação da spec (Assumption "Confirmação antes de apagar")
+- [x] Request spec: `DELETE` com `:id` de outro usuário → 404, conta continua gravada (ACCT-11)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
+- [x] Test count: 3+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: build

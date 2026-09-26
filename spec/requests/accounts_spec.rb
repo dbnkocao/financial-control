@@ -131,4 +131,33 @@ RSpec.describe "Accounts", type: :request do
       expect(account.reload.name).to eq("Nubank")
     end
   end
+
+  describe "DELETE /accounts/:id" do
+    it "deletes the account and redirects to the list" do
+      account = create(:account, user: user)
+
+      expect { delete account_path(account) }.to change(Account, :count).by(-1)
+
+      expect(Account.exists?(account.id)).to be(false)
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(accounts_path)
+    end
+
+    it "asks for confirmation from the list before deleting" do
+      account = create(:account, user: user, name: "Nubank")
+
+      get accounts_path
+
+      assert_select "form[action=?][data-turbo-confirm=?]", account_path(account),
+        "Apagar a conta Nubank e todas as transações dela?"
+    end
+
+    it "responds 404 for another user's account without deleting it" do
+      account = create(:account)
+
+      expect { delete account_path(account) }.not_to change(Account, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

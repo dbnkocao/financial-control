@@ -1,5 +1,5 @@
 class AccountsController < ApplicationController
-  before_action :set_account, only: %i[ edit update ]
+  before_action :set_account, only: %i[ edit update destroy ]
 
   def index
     @accounts = Current.user.accounts.alphabetically
@@ -28,6 +28,11 @@ class AccountsController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @account.destroy!
+    redirect_to accounts_path, notice: "Conta apagada", status: :see_other
   end
 
   private
