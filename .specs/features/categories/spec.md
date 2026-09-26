@@ -97,9 +97,9 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CAT-01 | P1: Padrão no cadastro - AC 1 | T3, T4 | In Tasks |
-| CAT-02 | P1: Padrão no cadastro - AC 2 | T3, T4 | In Tasks |
-| CAT-03 | P1: Padrão no cadastro - AC 3 | T4 | In Tasks |
+| CAT-01 | P1: Padrão no cadastro - AC 1 | T3, T4 | Implementing |
+| CAT-02 | P1: Padrão no cadastro - AC 2 | T3, T4 | Implementing |
+| CAT-03 | P1: Padrão no cadastro - AC 3 | T4 | Implementing |
 | CAT-04 | P1: Padrão no cadastro - AC 4 | T3 | Implementing |
 | CAT-05 | P1: Gerenciar - AC 1 | T5 | In Tasks |
 | CAT-06 | P1: Gerenciar - AC 2 | T1, T5 | In Tasks |

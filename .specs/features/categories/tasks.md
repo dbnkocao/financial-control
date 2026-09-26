@@ -210,12 +210,12 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Service spec: com um `defaults` que levanta erro, `User.count`, `Category.count` e `CategoryRule.count` não mudam (CAT-03)
-- [ ] Service spec: com um usuário inválido, `#save` retorna `false` e nada é gravado
-- [ ] Request spec: `POST /registration` válido deixa o novo usuário com 13 categorias e 4 regras (CAT-01, CAT-02 de ponta a ponta)
-- [ ] Os specs de cadastro existentes (`spec/requests/registrations_spec.rb`) passam sem mudança
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Service spec: com um `defaults` que levanta erro, `User.count`, `Category.count` e `CategoryRule.count` não mudam (CAT-03)
+- [x] Service spec: com um usuário inválido, `#save` retorna `false` e nada é gravado
+- [x] Request spec: `POST /registration` válido deixa o novo usuário com 13 categorias e 4 regras (CAT-01, CAT-02 de ponta a ponta)
+- [x] Os specs de cadastro existentes (`spec/requests/registrations_spec.rb`) passam sem mudança
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

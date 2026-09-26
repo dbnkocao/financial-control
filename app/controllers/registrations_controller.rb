@@ -8,7 +8,7 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(user_params)
 
-    if @user.save
+    if UserRegistration.new(@user).save
       start_new_session_for @user
       redirect_to new_account_path
     else

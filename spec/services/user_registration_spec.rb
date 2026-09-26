@@ -1,0 +1,36 @@
+require "rails_helper"
+
+RSpec.describe UserRegistration do
+  let(:user) { build(:user, email_address: "fulano@example.com") }
+
+  it "saves nothing when creating the defaults fails midway" do
+    failing_defaults = Class.new do
+      def create_for(user)
+        user.categories.create!(name: "Mercado", kind: "expense")
+        raise "falha ao criar os padrões"
+      end
+    end.new
+
+    expect {
+      expect { described_class.new(user, defaults: failing_defaults).save }.to raise_error(RuntimeError)
+    }.to not_change(User, :count).and not_change(Category, :count).and not_change(CategoryRule, :count)
+  end
+
+  it "returns false and saves nothing when the user is invalid" do
+    user.email_address = "sem-arroba"
+
+    result = nil
+    expect { result = described_class.new(user).save }
+      .to not_change(User, :count).and not_change(Category, :count).and not_change(CategoryRule, :count)
+
+    expect(result).to be(false)
+    expect(user.errors[:email_address]).to be_present
+  end
+
+  it "saves the user with the default categories and rules" do
+    expect(described_class.new(user).save).to be(true)
+
+    expect(user.reload.categories.count).to eq(13)
+    expect(user.category_rules.count).to eq(4)
+  end
+end

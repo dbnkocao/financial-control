@@ -72,4 +72,12 @@ RSpec.describe "Registrations", type: :request do
     expect(response).to have_http_status(:ok)
     assert_select "form[action=?]", registration_path
   end
+
+  it "gives the new user the default categories and rules" do
+    register
+
+    user = User.find_by!(email_address: "fulano@example.com")
+    expect(user.categories.count).to eq(13)
+    expect(user.category_rules.count).to eq(4)
+  end
 end
