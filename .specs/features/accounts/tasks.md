@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/accounts/spec.md`
 **Design**: none. É um CRUD convencional (`resources :accounts`), com o schema definido em `.design/controle-de-gastos.md` › Account.
-**Status**: Draft
+**Status**: Done
 
 ---
 
