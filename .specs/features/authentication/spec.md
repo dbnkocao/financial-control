@@ -92,6 +92,7 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 2. WHEN o e-mail enviado em `POST /passwords` pertence a um `User` THEN o sistema SHALL enfileirar um e-mail com link `/passwords/:token/edit`.
 3. WHEN o usuário envia nova senha e confirmação iguais por `PATCH /passwords/:token` com token válido THEN o sistema SHALL trocar a senha e redirecionar para `/session/new` com "Senha redefinida".
 4. IF o token está expirado ou é inválido THEN o sistema SHALL redirecionar para `/passwords/new` com "Link de redefinição inválido ou expirado" e SHALL não trocar a senha.
+5. IF, com token válido, `password` e `password_confirmation` diferem ou `password` tem menos de 8 caracteres THEN o sistema SHALL redirecionar para `/passwords/:token/edit` com "As senhas não conferem ou têm menos de 8 caracteres." e SHALL não trocar a senha.
 
 **Independent Test**: pedir redefinição, abrir o link do e-mail enfileirado, trocar a senha e logar com a nova.
 
@@ -131,8 +132,9 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 | AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | Verified |
 | AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | Verified |
 | AUTH-15 | Edge Cases - senha > 72 bytes | T6 | Verified |
+| AUTH-16 | P2: Recuperação de senha - AC 5 | T8 | Implementing |
 
-**Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
+**Coverage:** 16 total, 16 mapped to tasks, 0 unmapped
 
 ---
 

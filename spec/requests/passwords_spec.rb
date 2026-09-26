@@ -55,6 +55,26 @@ RSpec.describe "Passwords", type: :request do
       expect(user.reload.authenticate("senha-nova-123")).to be_truthy
     end
 
+    it "refuses a confirmation that differs without changing the password" do
+      token = user.password_reset_token
+
+      patch password_path(token), params: { password: "senha-nova-123", password_confirmation: "outra-senha-123" }
+
+      expect(response).to redirect_to(edit_password_path(token))
+      expect(flash[:alert]).to eq("As senhas não conferem ou têm menos de 8 caracteres.")
+      expect(user.reload.authenticate("senha-antiga")).to be_truthy
+    end
+
+    it "refuses a password shorter than 8 characters without changing it" do
+      token = user.password_reset_token
+
+      patch password_path(token), params: { password: "curta12", password_confirmation: "curta12" }
+
+      expect(response).to redirect_to(edit_password_path(token))
+      expect(flash[:alert]).to eq("As senhas não conferem ou têm menos de 8 caracteres.")
+      expect(user.reload.authenticate("senha-antiga")).to be_truthy
+    end
+
     it "refuses a tampered token without changing the password" do
       patch password_path("#{user.password_reset_token}x"),
         params: { password: "senha-nova-123", password_confirmation: "senha-nova-123" }
