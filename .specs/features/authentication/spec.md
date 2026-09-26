@@ -116,21 +116,21 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| AUTH-01 | P1: Cadastro - AC 1 | T7 | Implementing |
-| AUTH-02 | P1: Cadastro - AC 2 | T6, T7 | Implementing |
-| AUTH-03 | P1: Cadastro - AC 3 | T6, T7 | Implementing |
-| AUTH-04 | P1: Cadastro - AC 4 | T6, T7 | Implementing |
-| AUTH-05 | P1: Cadastro - AC 5 | T6, T7 | Implementing |
-| AUTH-06 | P1: Login e logout - AC 1 | T5 | Implementing |
-| AUTH-07 | P1: Login e logout - AC 2 | T5 | Implementing |
-| AUTH-08 | P1: Login e logout - AC 3 | T5 | Implementing |
-| AUTH-09 | P1: Login e logout - AC 4 | T5 | Implementing |
-| AUTH-10 | P1: Login e logout - AC 5 | T5 | Implementing |
-| AUTH-11 | P2: Recuperação de senha - AC 1 | T8 | Implementing |
-| AUTH-12 | P2: Recuperação de senha - AC 2 | T8 | Implementing |
-| AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | Implementing |
-| AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | Implementing |
-| AUTH-15 | Edge Cases - senha > 72 bytes | T6 | Implementing |
+| AUTH-01 | P1: Cadastro - AC 1 | T7 | Verified |
+| AUTH-02 | P1: Cadastro - AC 2 | T6, T7 | Verified |
+| AUTH-03 | P1: Cadastro - AC 3 | T6, T7 | Verified |
+| AUTH-04 | P1: Cadastro - AC 4 | T6, T7 | Verified |
+| AUTH-05 | P1: Cadastro - AC 5 | T6, T7 | Verified |
+| AUTH-06 | P1: Login e logout - AC 1 | T5 | Verified |
+| AUTH-07 | P1: Login e logout - AC 2 | T5 | Verified |
+| AUTH-08 | P1: Login e logout - AC 3 | T5 | Verified |
+| AUTH-09 | P1: Login e logout - AC 4 | T5 | Verified |
+| AUTH-10 | P1: Login e logout - AC 5 | T5 | Verified |
+| AUTH-11 | P2: Recuperação de senha - AC 1 | T8 | Verified |
+| AUTH-12 | P2: Recuperação de senha - AC 2 | T8 | Verified |
+| AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | Verified |
+| AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | Verified |
+| AUTH-15 | Edge Cases - senha > 72 bytes | T6 | Verified |
 
 **Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
 

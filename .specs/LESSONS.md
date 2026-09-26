@@ -1,0 +1,63 @@
+# LESSONS - auto-maintained by scripts/lessons.py
+
+> Machine-owned. Do NOT hand-edit. Changes are overwritten on the next `lessons.py` write.
+> Canonical state lives in `.specs/lessons.json`. Edit lessons only via the script.
+> promote_threshold=2 distinct features · window_days=45 · quarantine_threshold=2
+
+## Confirmed (load these at Specify/Design)
+
+Corroborated across multiple features. Safe to apply as guidance.
+
+_none_
+
+## Candidates (under observation - do NOT load as guidance yet)
+
+Seen once or not yet corroborated. Tracked, not trusted.
+
+### L-001 - Give every page named in a multi-target edge case its own request spec example, not just the first one listed
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: authentication
+- evidence: spec.md Edge Cases /session/new; M21 (requests)
+- last seen: 2026-09-26T01:20:29Z
+
+### L-002 - When an AC specifies an HTTP status for a validation error, assert it in a request spec even if the model spec already covers the validation
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: authentication
+- evidence: AUTH-15; M26 app/controllers/registrations_controller.rb:9 (requests)
+- last seen: 2026-09-26T01:20:29Z
+
+### L-003 - Test rate limits on both the count and the time window by traveling past the window and asserting the request is accepted again
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rate-limit` · harmful: 0
+- features: authentication
+- evidence: AUTH-10; M5 app/controllers/sessions_controller.rb:3 (rate-limit)
+- last seen: 2026-09-26T01:20:29Z
+
+### L-004 - Run negative side-effect tests with other records present so a wrong-recipient or wrong-record bug cannot pass on an empty table
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: authentication
+- evidence: AUTH-12; M16 spec/requests/passwords_spec.rb:39 (requests)
+- last seen: 2026-09-26T01:20:29Z
+
+### L-005 - State the exact HTTP status for every redirect in acceptance criteria so tests can assert it instead of accepting any 3xx
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: authentication
+- evidence: AUTH-10, AUTH-11, AUTH-13, AUTH-14 redirect status unspecified (spec)
+- last seen: 2026-09-26T01:20:29Z
+
+### L-006 - Test a time window from both sides: still refused just before it ends and accepted again just after
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rate-limit` · harmful: 0
+- features: authentication
+- evidence: AUTH-10; N11 app/controllers/sessions_controller.rb:3 (rate-limit)
+- last seen: 2026-09-26T01:25:16Z
+
+### L-007 - Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: authentication
+- evidence: R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)
+- last seen: 2026-09-26T01:29:06Z
+
+## Quarantined (failed when applied - ignore)
+
+A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
+
+_none_

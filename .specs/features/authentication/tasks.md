@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/authentication/spec.md`
 **Design**: none - gerador nativo do Rails + CRUD convencional (AD-006); decisões pequenas ficam nas tarefas
-**Status**: Draft
+**Status**: Done
 
 Esta slice também monta o projeto (Phase 1), porque o repositório ainda não tem código Rails.
 
