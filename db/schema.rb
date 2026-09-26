@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_26_171835) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_26_171922) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,6 +32,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_171835) do
     t.index "user_id, lower((name)::text)", name: "index_categories_on_user_id_and_lower_name", unique: true
   end
 
+  create_table "category_rules", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "category_id", null: false
+    t.string "pattern", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((pattern)::text)", name: "index_category_rules_on_user_id_and_lower_pattern", unique: true
+    t.index ["category_id"], name: "index_category_rules_on_category_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -51,5 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_171835) do
 
   add_foreign_key "accounts", "users"
   add_foreign_key "categories", "users"
+  add_foreign_key "category_rules", "categories"
+  add_foreign_key "category_rules", "users"
   add_foreign_key "sessions", "users"
 end

@@ -149,10 +149,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Model spec: apagar uma categoria apaga as regras dela e mantém as regras de outra categoria (CAT-10)
-- [ ] Model spec: `pattern` "Pagamento em " é gravado com o espaço final (Assumption "Regras padrão")
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
-- [ ] Test count: 2+ exemplos novos, nenhum removido
+- [x] Model spec: apagar uma categoria apaga as regras dela e mantém as regras de outra categoria (CAT-10)
+- [x] Model spec: `pattern` "Pagamento em " é gravado com o espaço final (Assumption "Regras padrão")
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
+- [x] Test count: 2+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build
