@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 16,
+  "next_id": 20,
   "lessons": [
     {
       "id": "L-001",
@@ -83,17 +83,19 @@
       "text": "State the exact HTTP status for every redirect in acceptance criteria so tests can assert it instead of accepting any 3xx",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "authentication"
+        "authentication",
+        "imports"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "AUTH-10, AUTH-11, AUTH-13, AUTH-14 redirect status unspecified (spec)"
+        "AUTH-10, AUTH-11, AUTH-13, AUTH-14 redirect status unspecified (spec)",
+        "IMP-40 / spec/requests/imports_spec.rb:78 (spec)"
       ],
       "created": "2026-09-26T01:20:29Z",
-      "last_seen": "2026-09-26T01:20:29Z"
+      "last_seen": "2026-09-26T18:43:35Z"
     },
     {
       "id": "L-006",
@@ -165,13 +167,13 @@
         "categories"
       ],
       "recurrence": 2,
-      "harmful": 0,
+      "harmful": 1,
       "evidence": [
         "ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec)",
         "CAT-06, CAT-07 error text; notice text app/controllers/categories_controller.rb:16,27,35 (spec)"
       ],
       "created": "2026-09-26T01:57:21Z",
-      "last_seen": "2026-09-26T17:29:40Z"
+      "last_seen": "2026-09-26T18:43:35Z"
     },
     {
       "id": "L-010",
@@ -282,6 +284,78 @@
       ],
       "created": "2026-09-26T17:35:04Z",
       "last_seen": "2026-09-26T17:35:04Z"
+    },
+    {
+      "id": "L-016",
+      "key": "surviving_mutant::when an acceptance criterion lists the only allowed state transitions test every forbidden transition from every source state not a sample",
+      "text": "When an acceptance criterion lists the only allowed state transitions, test every forbidden transition from every source state, not a sample",
+      "signal": "surviving_mutant",
+      "scope": "models",
+      "status": "candidate",
+      "features": [
+        "imports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M42-M45 / IMP-14 / spec/models/import_spec.rb:58-81 (models)"
+      ],
+      "created": "2026-09-26T18:43:35Z",
+      "last_seen": "2026-09-26T18:43:35Z"
+    },
+    {
+      "id": "L-017",
+      "key": "spec_precision_gap::when an acceptance criterion displays a signed amount state how a negative value is shown",
+      "text": "When an acceptance criterion displays a signed amount, state how a negative value is shown",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "imports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "IMP-36 / app/services/importers/result.rb:6 (spec)"
+      ],
+      "created": "2026-09-26T18:43:35Z",
+      "last_seen": "2026-09-26T18:43:35Z"
+    },
+    {
+      "id": "L-018",
+      "key": "surviving_mutant::test a re run acceptance criterion by running the real flow twice on the same input not by pre seeding rows through factories so guards that depend on the previous run s final state are exercised",
+      "text": "Test a re-run acceptance criterion by running the real flow twice on the same input, not by pre-seeding rows through factories, so guards that depend on the previous run's final state are exercised",
+      "signal": "surviving_mutant",
+      "scope": "services",
+      "status": "candidate",
+      "features": [
+        "imports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R1-11 app/services/imports/process.rb:47 / IMP-24 / spec/services/imports/process_spec.rb:50-66 (services)"
+      ],
+      "created": "2026-09-26T18:53:46Z",
+      "last_seen": "2026-09-26T18:53:46Z"
+    },
+    {
+      "id": "L-019",
+      "key": "surviving_mutant::when an acceptance criterion says before or after a date add a test with the value exactly equal to that date",
+      "text": "When an acceptance criterion says before or after a date, add a test with the value exactly equal to that date",
+      "signal": "surviving_mutant",
+      "scope": "parsers",
+      "status": "candidate",
+      "features": [
+        "imports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "R1-05 app/services/importers/nubank_card.rb:59 / IMP-21 / spec/services/importers/nubank_card_spec.rb:30-35 (parsers)"
+      ],
+      "created": "2026-09-26T18:53:46Z",
+      "last_seen": "2026-09-26T18:53:46Z"
     }
   ]
 }

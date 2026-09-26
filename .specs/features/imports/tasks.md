@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/imports/spec.md`
 **Design**: `.specs/features/imports/design.md`
-**Status**: Draft
+**Status**: Done
 
 ### Ajustes ao design nesta fase
 

@@ -8,6 +8,12 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
+### L-005 - State the exact HTTP status for every redirect in acceptance criteria so tests can assert it instead of accepting any 3xx
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: authentication, imports
+- evidence: AUTH-10, AUTH-11, AUTH-13, AUTH-14 redirect status unspecified (spec) (+1 more)
+- last seen: 2026-09-26T18:43:35Z
+
 ### L-007 - Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path
 - signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
 - features: authentication, categories
@@ -21,10 +27,10 @@ Corroborated across multiple features. Safe to apply as guidance.
 - last seen: 2026-09-26T17:29:40Z
 
 ### L-009 - State the exact text of every field error and flash notice in acceptance criteria so tests can assert it instead of only its presence
-- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 1
 - features: accounts, categories
 - evidence: ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec) (+1 more)
-- last seen: 2026-09-26T17:29:40Z
+- last seen: 2026-09-26T18:43:35Z
 
 ### L-010 - When an acceptance criterion orders by a text column, state whether the order is case-sensitive and which collation applies
 - signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
@@ -58,12 +64,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
 - features: authentication
 - evidence: AUTH-12; M16 spec/requests/passwords_spec.rb:39 (requests)
-- last seen: 2026-09-26T01:20:29Z
-
-### L-005 - State the exact HTTP status for every redirect in acceptance criteria so tests can assert it instead of accepting any 3xx
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: authentication
-- evidence: AUTH-10, AUTH-11, AUTH-13, AUTH-14 redirect status unspecified (spec)
 - last seen: 2026-09-26T01:20:29Z
 
 ### L-006 - Test a time window from both sides: still refused just before it ends and accepted again just after
@@ -101,6 +101,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: categories
 - evidence: R3 app/views/categories/index.html.erb:6; spec/requests/categories_spec.rb:9 (views)
 - last seen: 2026-09-26T17:35:04Z
+
+### L-016 - When an acceptance criterion lists the only allowed state transitions, test every forbidden transition from every source state, not a sample
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `models` · harmful: 0
+- features: imports
+- evidence: M42-M45 / IMP-14 / spec/models/import_spec.rb:58-81 (models)
+- last seen: 2026-09-26T18:43:35Z
+
+### L-017 - When an acceptance criterion displays a signed amount, state how a negative value is shown
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: imports
+- evidence: IMP-36 / app/services/importers/result.rb:6 (spec)
+- last seen: 2026-09-26T18:43:35Z
+
+### L-018 - Test a re-run acceptance criterion by running the real flow twice on the same input, not by pre-seeding rows through factories, so guards that depend on the previous run's final state are exercised
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
+- features: imports
+- evidence: R1-11 app/services/imports/process.rb:47 / IMP-24 / spec/services/imports/process_spec.rb:50-66 (services)
+- last seen: 2026-09-26T18:53:46Z
+
+### L-019 - When an acceptance criterion says before or after a date, add a test with the value exactly equal to that date
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `parsers` · harmful: 0
+- features: imports
+- evidence: R1-05 app/services/importers/nubank_card.rb:59 / IMP-21 / spec/services/importers/nubank_card_spec.rb:30-35 (parsers)
+- last seen: 2026-09-26T18:53:46Z
 
 ## Quarantined (failed when applied - ignore)
 

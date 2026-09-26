@@ -210,51 +210,51 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| IMP-01 | P1: Enviar - AC 1 | T14 | Implementing |
-| IMP-02 | P1: Enviar - AC 2 | T14 | Implementing |
-| IMP-03 | P1: Enviar - AC 3 | T1, T14 | Implementing |
-| IMP-04 | P1: Enviar - AC 4 | T1, T14 | Implementing |
-| IMP-05 | P1: Enviar - AC 5 | T1, T14 | Implementing |
-| IMP-06 | P1: Enviar - AC 6 | T14 | Implementing |
-| IMP-07 | P1: Enviar - AC 7 | T11, T13 | Implementing |
-| IMP-08 | P1: Enviar - AC 8 | T13, T15 | Implementing |
-| IMP-09 | P1: Tudo ou nada - AC 1 | T11 | Implementing |
-| IMP-10 | P1: Tudo ou nada - AC 2 | T7, T11 | Implementing |
-| IMP-11 | P1: Tudo ou nada - AC 3 | T11 | Implementing |
-| IMP-12 | P1: Tudo ou nada - AC 4 | T11 | Implementing |
-| IMP-13 | P1: Tudo ou nada - AC 5 | T2, T11 | Implementing |
-| IMP-14 | P1: Tudo ou nada - AC 6 | T1 | Implementing |
-| IMP-15 | P1: Valor e mês - AC 1 | T4, T6 | Implementing |
-| IMP-16 | P1: Valor e mês - AC 2 | T8, T9 | Implementing |
-| IMP-17 | P1: Valor e mês - AC 3 | T8, T9 | Implementing |
-| IMP-18 | P1: Valor e mês - AC 4 | T4, T6 | Implementing |
-| IMP-19 | P1: Valor e mês - AC 5 | T4, T9 | Implementing |
-| IMP-20 | P1: Valor e mês - AC 6 | T6, T9 | Implementing |
-| IMP-21 | P1: Valor e mês - AC 7 | T8 | Implementing |
-| IMP-22 | P1: Valor e mês - AC 8 | T8, T9 | Implementing |
-| IMP-23 | P1: Valor e mês - AC 9 | T6, T8, T9 | Implementing |
-| IMP-24 | P1: Nada duas vezes - AC 1 | T11 | Implementing |
-| IMP-25 | P1: Nada duas vezes - AC 2 | T15 | Implementing |
-| IMP-26 | P1: Nada duas vezes - AC 3 | T11 | Implementing |
-| IMP-27 | P1: Nada duas vezes - AC 4 | T12 | Implementing |
-| IMP-28 | P1: Nada duas vezes - AC 5 | T12 | Implementing |
-| IMP-29 | P1: Nada duas vezes - AC 6 | T11 | Implementing |
-| IMP-30 | P1: Nada duas vezes - AC 7 | T12 | Implementing |
-| IMP-31 | P1: Regra na importação - AC 1 | T10, T11 | Implementing |
-| IMP-32 | P1: Regra na importação - AC 2 | T10 | Implementing |
-| IMP-33 | P1: Regra na importação - AC 3 | T10, T11 | Implementing |
-| IMP-34 | P1: Regra na importação - AC 4 | T11 | Implementing |
-| IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Implementing |
-| IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | Implementing |
-| IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | Implementing |
-| IMP-38 | P1: Listar e desfazer - AC 1 | T16 | Implementing |
-| IMP-39 | P1: Listar e desfazer - AC 2 | T16 | Implementing |
-| IMP-40 | P1: Listar e desfazer - AC 3 | T16 | Implementing |
-| IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | Implementing |
-| IMP-42 | Edge Cases - CSV só com cabeçalho | T6, T11 | Implementing |
-| IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | Implementing |
-| IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | Implementing |
-| IMP-45 | Edge Cases - Identificador repetido no mesmo CSV | T11 | Implementing |
+| IMP-01 | P1: Enviar - AC 1 | T14 | Verified |
+| IMP-02 | P1: Enviar - AC 2 | T14 | Verified |
+| IMP-03 | P1: Enviar - AC 3 | T1, T14 | Verified |
+| IMP-04 | P1: Enviar - AC 4 | T1, T14 | Verified |
+| IMP-05 | P1: Enviar - AC 5 | T1, T14 | Verified |
+| IMP-06 | P1: Enviar - AC 6 | T14 | Verified |
+| IMP-07 | P1: Enviar - AC 7 | T11, T13 | Verified |
+| IMP-08 | P1: Enviar - AC 8 | T13, T15 | Verified |
+| IMP-09 | P1: Tudo ou nada - AC 1 | T11 | Verified |
+| IMP-10 | P1: Tudo ou nada - AC 2 | T7, T11 | Verified |
+| IMP-11 | P1: Tudo ou nada - AC 3 | T11 | Verified |
+| IMP-12 | P1: Tudo ou nada - AC 4 | T11 | Verified |
+| IMP-13 | P1: Tudo ou nada - AC 5 | T2, T11 | Verified |
+| IMP-14 | P1: Tudo ou nada - AC 6 | T1 | Verified |
+| IMP-15 | P1: Valor e mês - AC 1 | T4, T6 | Verified |
+| IMP-16 | P1: Valor e mês - AC 2 | T8, T9 | Verified |
+| IMP-17 | P1: Valor e mês - AC 3 | T8, T9 | Verified |
+| IMP-18 | P1: Valor e mês - AC 4 | T4, T6 | Verified |
+| IMP-19 | P1: Valor e mês - AC 5 | T4, T9 | Verified |
+| IMP-20 | P1: Valor e mês - AC 6 | T6, T9 | Verified |
+| IMP-21 | P1: Valor e mês - AC 7 | T8 | Verified |
+| IMP-22 | P1: Valor e mês - AC 8 | T8, T9 | Verified |
+| IMP-23 | P1: Valor e mês - AC 9 | T6, T8, T9 | Verified |
+| IMP-24 | P1: Nada duas vezes - AC 1 | T11 | Verified |
+| IMP-25 | P1: Nada duas vezes - AC 2 | T15 | Verified |
+| IMP-26 | P1: Nada duas vezes - AC 3 | T11 | Verified |
+| IMP-27 | P1: Nada duas vezes - AC 4 | T12 | Verified |
+| IMP-28 | P1: Nada duas vezes - AC 5 | T12 | Verified |
+| IMP-29 | P1: Nada duas vezes - AC 6 | T11 | Verified |
+| IMP-30 | P1: Nada duas vezes - AC 7 | T12 | Verified |
+| IMP-31 | P1: Regra na importação - AC 1 | T10, T11 | Verified |
+| IMP-32 | P1: Regra na importação - AC 2 | T10 | Verified |
+| IMP-33 | P1: Regra na importação - AC 3 | T10, T11 | Verified |
+| IMP-34 | P1: Regra na importação - AC 4 | T11 | Verified |
+| IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Verified |
+| IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | Verified |
+| IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | Verified |
+| IMP-38 | P1: Listar e desfazer - AC 1 | T16 | Verified |
+| IMP-39 | P1: Listar e desfazer - AC 2 | T16 | Verified |
+| IMP-40 | P1: Listar e desfazer - AC 3 | T16 | Verified |
+| IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | Verified |
+| IMP-42 | Edge Cases - CSV só com cabeçalho | T6, T11 | Verified |
+| IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | Verified |
+| IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | Verified |
+| IMP-45 | Edge Cases - Identificador repetido no mesmo CSV | T11 | Verified |
 
 **Coverage:** 45 total, 45 mapped to tasks, 0 unmapped
 
