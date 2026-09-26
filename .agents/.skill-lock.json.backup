@@ -20,7 +20,21 @@
       "source": "local",
       "contentHash": "9f4c793556001f3210a2d9fe3b41bf24e82e581c522d8dd50f65addfee169a29",
       "installedAt": "2026-09-25T01:42:59.035Z",
-      "updatedAt": "2026-09-25T01:42:59.057Z",
+      "updatedAt": "2026-09-25T01:42:59.082Z",
+      "agents": [
+        "cursor",
+        "claude-code",
+        "windsurf"
+      ],
+      "method": "copy",
+      "global": false
+    },
+    "rails-dev": {
+      "name": "rails-dev",
+      "source": "local",
+      "contentHash": "472d78e9b2b7a55d696be5c96196ec8ecb8967e12469456b79acbe84c1db8098",
+      "installedAt": "2026-09-26T00:47:59.959Z",
+      "updatedAt": "2026-09-26T00:47:59.987Z",
       "agents": [
         "cursor",
         "claude-code"

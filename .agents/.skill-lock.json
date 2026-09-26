@@ -28,6 +28,20 @@
       ],
       "method": "copy",
       "global": false
+    },
+    "rails-dev": {
+      "name": "rails-dev",
+      "source": "local",
+      "contentHash": "472d78e9b2b7a55d696be5c96196ec8ecb8967e12469456b79acbe84c1db8098",
+      "installedAt": "2026-09-26T00:47:59.959Z",
+      "updatedAt": "2026-09-26T00:48:00.017Z",
+      "agents": [
+        "cursor",
+        "claude-code",
+        "windsurf"
+      ],
+      "method": "copy",
+      "global": false
     }
   }
 }
