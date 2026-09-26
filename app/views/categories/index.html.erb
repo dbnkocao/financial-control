@@ -1,0 +1,16 @@
+<% content_for :title, "Categorias" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Categorias</h1>
+  <%= link_button_tag "Nova categoria", new_category_path %>
+</div>
+
+<%= table_tag headers: [ "Nome", "Tipo", "Ações" ] do %>
+  <% @categories.each do |category| %>
+    <tr id="<%= dom_id category %>">
+      <td class="px-4 py-3 font-medium"><%= category.name %></td>
+      <td class="px-4 py-3 text-gray-600"><%= category.kind_label %></td>
+      <td class="px-4 py-3"></td>
+    </tr>
+  <% end %>
+<% end %>

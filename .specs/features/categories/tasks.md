@@ -247,14 +247,14 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `POST /categories` válido grava a categoria do usuário da sessão, que fica entre outros dois usuários, e redireciona 302 para `/categories` (CAT-05)
-- [ ] Request spec: nome repetido ("mercado" com "Mercado" existente) → 422, `#name_error`, nada gravado (CAT-06)
-- [ ] Request spec: nome vazio → 422 com `#name_error`; `kind` inválido → 422 com `#kind_error`; nada gravado (CAT-07)
-- [ ] Request spec: `/categories` lista só as categorias do usuário, na ordem de `ordered` e com o rótulo do `kind`; a de outro usuário não aparece (CAT-12)
-- [ ] Request spec: sem sessão, `GET /categories` → 302 para `/session/new`
-- [ ] Request spec: em `/categories`, o `nav` tem o link "Categorias" com `aria-current="page"`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Request spec: `POST /categories` válido grava a categoria do usuário da sessão, que fica entre outros dois usuários, e redireciona 302 para `/categories` (CAT-05)
+- [x] Request spec: nome repetido ("mercado" com "Mercado" existente) → 422, `#name_error`, nada gravado (CAT-06)
+- [x] Request spec: nome vazio → 422 com `#name_error`; `kind` inválido → 422 com `#kind_error`; nada gravado (CAT-07)
+- [x] Request spec: `/categories` lista só as categorias do usuário, na ordem de `ordered` e com o rótulo do `kind`; a de outro usuário não aparece (CAT-12)
+- [x] Request spec: sem sessão, `GET /categories` → 302 para `/session/new`
+- [x] Request spec: em `/categories`, o `nav` tem o link "Categorias" com `aria-current="page"`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

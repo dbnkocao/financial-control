@@ -26,6 +26,7 @@
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
             <%= link_to ApplicationHelper::APP_NAME, root_path, class: "text-lg font-bold text-emerald-800" %>
             <%= nav_link_tag "Contas", accounts_path, section: :accounts %>
+            <%= nav_link_tag "Categorias", categories_path, section: :categories %>
           </div>
           <%= action_button_tag "Sair", session_path, method: :delete %>
         </nav>
