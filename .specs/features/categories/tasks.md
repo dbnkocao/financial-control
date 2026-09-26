@@ -315,12 +315,12 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `DELETE /categories/:id` apaga a categoria e as regras dela e redireciona 303 para `/categories` (CAT-10)
-- [ ] Request spec: apagar Transferência apaga as 4 regras padrão (edge case)
-- [ ] Request spec: a lista tem o botão "Apagar" com `button_classes(:danger)` e a confirmação da spec
-- [ ] Request spec: `DELETE` com `:id` de outro usuário → 404, categoria e regras continuam (CAT-11)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
-- [ ] Test count: 4+ exemplos novos, nenhum removido
+- [x] Request spec: `DELETE /categories/:id` apaga a categoria e as regras dela e redireciona 303 para `/categories` (CAT-10)
+- [x] Request spec: apagar Transferência apaga as 4 regras padrão (edge case)
+- [x] Request spec: a lista tem o botão "Apagar" com `button_classes(:danger)` e a confirmação da spec
+- [x] Request spec: `DELETE` com `:id` de outro usuário → 404, categoria e regras continuam (CAT-11)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
+- [x] Test count: 4+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

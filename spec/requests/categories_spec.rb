@@ -132,4 +132,47 @@ RSpec.describe "Categories", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "DELETE /categories/:id" do
+    it "deletes the category and its rules and redirects to the list" do
+      category = create(:category, user: user)
+      create(:category_rule, category: category)
+
+      expect { delete category_path(category) }
+        .to change(Category, :count).by(-1).and change(CategoryRule, :count).by(-1)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(categories_path)
+    end
+
+    it "takes the 4 default rules along when deleting Transferência" do
+      DefaultCategories.new.create_for(user)
+      transfer = user.categories.find_by!(name: "Transferência")
+
+      delete category_path(transfer)
+
+      expect(user.category_rules.count).to eq(0)
+      expect(user.categories.count).to eq(12)
+    end
+
+    it "asks for confirmation from the list before deleting" do
+      category = create(:category, user: user, name: "Farmácia")
+
+      get categories_path
+
+      assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(category),
+        "Apagar a categoria Farmácia? As transações dela voltam para Sem categoria.",
+        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+    end
+
+    it "responds 404 for another user's category without deleting it or its rules" do
+      category = create(:category)
+      create(:category_rule, category: category)
+
+      expect { delete category_path(category) }
+        .to not_change(Category, :count).and not_change(CategoryRule, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

@@ -33,6 +33,7 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 | `kind` editável | sim; mudar `kind` muda relatórios passados imediatamente | categoria é classificação, não dado importado; reverter é editar de novo | n |
 | Ordem da lista | agrupada por `kind` (expense, transfer, income), depois por nome | leitura rápida do que entra no relatório | n |
 | Confirmação antes de apagar | `data-turbo-confirm` com "Apagar a categoria <nome>? As transações dela voltam para Sem categoria." | apagar descategoriza transações | n |
+| Status do redirect depois de apagar | 303 `see_other`, não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; mesmo critério de AUTH-08 e ACCT-10; corrigido no Execute do T7 | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -70,7 +71,7 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 3. IF `name` está vazio ou `kind` está fora do enum THEN o sistema SHALL responder 422 com erro no campo e SHALL não gravar.
 4. WHEN o usuário envia `PATCH /categories/:id` com `name` e `kind` válidos THEN o sistema SHALL gravar os dois e redirecionar (302) para `/categories`.
 5. WHEN o usuário apaga uma `Category` que tem transações THEN o sistema SHALL gravar `category_id` e `category_source` nulos nessas transações.
-6. WHEN o usuário apaga uma `Category` THEN o sistema SHALL apagar as `CategoryRule` que apontam para ela e redirecionar (302) para `/categories`.
+6. WHEN o usuário apaga uma `Category` THEN o sistema SHALL apagar as `CategoryRule` que apontam para ela e redirecionar (303) para `/categories`.
 7. IF `:id` pertence a outro usuário em `edit`, `update` ou `destroy` THEN o sistema SHALL responder 404 e SHALL não alterar nada.
 8. The system SHALL listar em `/categories` só as categorias do usuário da sessão, agrupadas por `kind` e ordenadas por nome.
 
@@ -106,8 +107,8 @@ A pergunta que o app responde é "quanto gastei na categoria X no mês Y". Cada 
 | CAT-07 | P1: Gerenciar - AC 3 | T1, T5 | Implementing |
 | CAT-08 | P1: Gerenciar - AC 4 | T6 | Implementing |
 | CAT-09 | P1: Gerenciar - AC 5 | slice imports (adiado) | In Tasks |
-| CAT-10 | P1: Gerenciar - AC 6 | T2, T7 | In Tasks |
-| CAT-11 | P1: Gerenciar - AC 7 | T6, T7 | In Tasks |
+| CAT-10 | P1: Gerenciar - AC 6 | T2, T7 | Implementing |
+| CAT-11 | P1: Gerenciar - AC 7 | T6, T7 | Implementing |
 | CAT-12 | P1: Gerenciar - AC 8 | T1, T5 | Implementing |
 
 **Coverage:** 12 total, 11 mapped to tasks, 1 adiado para a slice imports (CAT-09)

@@ -1,5 +1,5 @@
 class CategoriesController < ApplicationController
-  before_action :set_category, only: %i[ edit update ]
+  before_action :set_category, only: %i[ edit update destroy ]
 
   def index
     @categories = Current.user.categories.ordered
@@ -28,6 +28,11 @@ class CategoriesController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @category.destroy!
+    redirect_to categories_path, notice: "Categoria apagada", status: :see_other
   end
 
   private
