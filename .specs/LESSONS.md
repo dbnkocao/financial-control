@@ -56,6 +56,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)
 - last seen: 2026-09-26T01:29:06Z
 
+### L-008 - Assert the owner of a created record with other users present before and after the session user, so a wrong-owner bug cannot pass when only one user exists
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: accounts
+- evidence: ACCT-02; A13/A13b app/controllers/accounts_controller.rb:13; spec/requests/accounts_spec.rb:46 (requests)
+- last seen: 2026-09-26T01:57:21Z
+
+### L-009 - State the exact text of every field error and flash notice in acceptance criteria so tests can assert it instead of only its presence
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: accounts
+- evidence: ACCT-03, ACCT-05 error text; Assumptions notice text app/controllers/accounts_controller.rb:16,27,35 (spec)
+- last seen: 2026-09-26T01:57:21Z
+
+### L-010 - When an acceptance criterion orders by a text column, state whether the order is case-sensitive and which collation applies
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: accounts
+- evidence: ACCT-06 app/models/account.rb:10 (spec)
+- last seen: 2026-09-26T01:57:21Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

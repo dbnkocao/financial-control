@@ -4,12 +4,14 @@
 
 **Verdict**: PASS
 **Date**: 2026-09-25
-**Round**: re-verificação 2 de 3
+**Round**: rodada 3 (addendum AUTH-16)
 **Spec**: `.specs/features/authentication/spec.md`
-**Diff range**: `109a03d..HEAD` (HEAD `66af7d2`; commits `858abbc`..`66af7d2`; superfície: `git diff 109a03d..HEAD -- app config spec`)
+**Diff range**: `109a03d..66af7d2` (rodadas 0-2) e `b43a758..fa0095f` (rodada 3: commit `fa0095f`, que acrescenta o AC 5 de "P2: Recuperação de senha" e 2 exemplos em `spec/requests/passwords_spec.rb`). HEAD do repositório na rodada 3: `4f18627`.
 **Verifier**: sub-agente independente (autor ≠ verificador), evidence-or-zero
 
-O gate de build está verde (31 exemplos, 0 falhas; RuboCop e Brakeman limpos). O commit `66af7d2` só acrescenta o teste `spec/requests/sessions_spec.rb:49`, que faz uma tentativa com credenciais válidas em `3.minutes - 1.second` e espera a recusa. Esse teste mata o N11 (`within: 1.minute`) e também uma janela de 2 minutos. O M5 (`within: 30.minutes`) continua morrendo, agora pelo `sessions_spec.rb:63`. A janela do AUTH-10 está presa pelos dois lados.
+**Rodada 3 (AUTH-16)**: o commit `fa0095f` acrescentou o AUTH-16 ao spec e cobriu os dois casos dele (confirmação diferente e senha com menos de 8 caracteres) em `spec/requests/passwords_spec.rb:58` e `:68`. Os dois exemplos verificam o redirect para `/passwords/:token/edit`, o alerta exato e a senha antiga intacta. O mutante R2-8 agora morre, junto com mais 4 mutações do ramo de falha. Todas as mutações dentro do spec morreram, então o veredito continua PASS. O spec-precision gap 5 está resolvido. O gate de build no HEAD `4f18627` passou com 56 exemplos (33 deles da authentication).
+
+**Rodada 2**: o gate de build está verde (31 exemplos, 0 falhas; RuboCop e Brakeman limpos). O commit `66af7d2` só acrescenta o teste `spec/requests/sessions_spec.rb:49`, que faz uma tentativa com credenciais válidas em `3.minutes - 1.second` e espera a recusa. Esse teste mata o N11 (`within: 1.minute`) e também uma janela de 2 minutos. O M5 (`within: 30.minutes`) continua morrendo, agora pelo `sessions_spec.rb:63`. A janela do AUTH-10 está presa pelos dois lados.
 
 Nesta rodada rodei 13 mutações. Morreram as 12 que quebram um comportamento definido no spec, entre elas os antigos sobreviventes M21, M26 e M16. Um mutante sobreviveu, R2-8: `PATCH /passwords/:token` deixa de conferir a confirmação. Não há AC para ele. O AUTH-13 só define o caso com senhas iguais, e o spec não diz o que acontece quando elas diferem. Por isso o R2-8 fica registrado como spec-precision gap (item 5), e não como teste fraco. Ele não reprova a feature, mas o spec deveria decidir esse caso antes que ele vire comportamento de fato.
 
@@ -26,13 +28,17 @@ Nesta rodada rodei 13 mutações. Morreram as 12 que quebram um comportamento de
 | T5 | ✅ Done | Sessão: `spec/requests/sessions_spec.rb` (8 exemplos) |
 | T6 | ✅ Done | Validações: `spec/models/user_spec.rb` (8 exemplos) |
 | T7 | ✅ Done | Cadastro: `spec/requests/registrations_spec.rb` (8 exemplos) |
-| T8 | ✅ Done | Redefinição: `spec/requests/passwords_spec.rb` (6 exemplos) |
+| T8 | ✅ Done | Redefinição: `spec/requests/passwords_spec.rb` (8 exemplos desde `fa0095f`, que acrescenta o AUTH-16) |
 
 O commit `66af7d2` só mexe em `spec/requests/sessions_spec.rb` (+14 linhas) e fecha o Fix 1 da rodada 1. Nenhum código de produção mudou desde a rodada 1.
 
 ---
 
 ## Gate Check
+
+**Rodada 3 (HEAD `4f18627`)**: mesmo comando, exit code 0. RuboCop: 53 arquivos, 0 ofensas. Brakeman: 0 security warnings, 0 errors. RSpec: 56 examples, 0 failures, 0 pending. Desses, 33 são da authentication (31 da rodada 2 + 2 do `fa0095f`: `spec/requests/passwords_spec.rb:58` e `:68`) e 23 são da slice accounts. O diff de `fa0095f` em `passwords_spec.rb` só acrescenta linhas (+20), então nenhuma asserção ficou mais fraca.
+
+**Rodada 2 (HEAD `66af7d2`)**:
 
 - **Gate command**: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
 - **Exit code**: 0
@@ -66,25 +72,44 @@ O commit `66af7d2` só mexe em `spec/requests/sessions_spec.rb` (+14 linhas) e f
 | AUTH-12 | e-mail pertence a `User` | enfileira e-mail com link `/passwords/:token/edit` | `spec/requests/passwords_spec.rb:27` `have_enqueued_mail(PasswordsMailer, :reset).with(user)`; `:31` extrai `%r{/passwords/[^/\s]+/edit}`; `:33` destinatário; `:34-36` link presente e `GET` 200; caso negativo, com um usuário na tabela: `:40-44` `not_to have_enqueued_mail` | ✅ PASS |
 | AUTH-13 | PATCH /passwords/:token válido, senhas iguais | troca a senha, redirect `/session/new` com "Senha redefinida" | `spec/requests/passwords_spec.rb:53` `redirect_to(new_session_path)`; `:54` `flash[:notice] == "Senha redefinida"`; `:55` `user.reload.authenticate("senha-nova-123")` | ✅ PASS (ver precisão 2 e 5) |
 | AUTH-14 | token expirado ou inválido | redirect `/passwords/new` com "Link de redefinição inválido ou expirado", senha inalterada | token adulterado: `spec/requests/passwords_spec.rb:62-64`; token expirado (`travel 16.minutes`, `:70`): `:74` `redirect_to(new_password_path)`, `:75` `flash[:alert] == "Link de redefinição inválido ou expirado"`, `:76` `authenticate("senha-antiga")` | ✅ PASS (ver precisão 2) |
+| AUTH-16 | `PATCH /passwords/:token` com token válido, confirmação diferente ou senha < 8 caracteres | redirect `/passwords/:token/edit` com "As senhas não conferem ou têm menos de 8 caracteres.", senha inalterada | confirmação diferente: `spec/requests/passwords_spec.rb:61` `password: "senha-nova-123", password_confirmation: "outra-senha-123"`; `:63` `redirect_to(edit_password_path(token))`; `:64` `flash[:alert] == "As senhas não conferem ou têm menos de 8 caracteres."`; `:65` `user.reload.authenticate("senha-antiga")`. Senha curta: `:71` `"curta12"` (7 caracteres) nos dois campos; `:73` `redirect_to(edit_password_path(token))`; `:74` mesmo alerta com `eq`; `:75` `authenticate("senha-antiga")` | ✅ PASS (ver precisão 2: o spec não fixa o status do redirect) |
 | AUTH-15 | senha > 72 bytes | 422 com erro no campo senha | request: `spec/requests/registrations_spec.rb:45` `"á" * 36 + "a"` (73 bytes, 37 caracteres); `:47` `not_to change(User, :count)`; `:49` `have_http_status(:unprocessable_content)`; `:50` `assert_select "#password_error"`. Model: `spec/models/user_spec.rb:42-43` (72 válido, 73 inválido); `:47-48` (`"á" * 36` válido, `+ "a"` inválido) | ✅ PASS |
 | Edge | usuário logado acessa `/registration/new` | página normal, sem regra especial | `spec/requests/registrations_spec.rb:68` `sign_in_as` (que verifica `redirect_to(root_url)`, `spec/support/authentication_helpers.rb:4`); `:72` `have_http_status(:ok)`; `:73` `assert_select "form[action=?]", registration_path` | ✅ PASS |
 | Edge | usuário logado acessa `/session/new` | página normal, sem regra especial | `spec/requests/sessions_spec.rb:77` `sign_in_as user`; `:81` `have_http_status(:ok)`; `:82` `assert_select "form[action=?]", session_path` | ✅ PASS |
 
-**Status**: ✅ 15/15 ACs e 2/2 edge cases têm evidência e verificam o resultado do spec. ⚠️ Os 5 spec-precision gaps estão listados abaixo.
+**Status**: ✅ 16/16 ACs e 2/2 edge cases têm evidência e verificam o resultado do spec. ⚠️ Os spec-precision gaps 1 a 4 continuam abertos; o 5 foi resolvido na rodada 3.
 
 ### Spec-precision gaps
 
 São decisões do spec, não lacunas de teste. Continuam em aberto e não reprovam a feature sozinhas.
 
-1. **AUTH-09 "sem ler dado de usuário"**: o spec não diz como observar isso. O teste (`spec/requests/sessions_spec.rb:103`) só prova que a sessão de outro usuário continua lá. Hoje a única rota autenticada é `DELETE /session`, então "qualquer rota autenticada" está provado para um só endpoint. As próximas slices (`/accounts`) precisam repetir o teste.
-2. **AUTH-10, 11, 13 e 14 sem status de redirect**: o spec diz "redirecionar" e não dá o status. Os testes usam `redirect_to(...)`, que aceita qualquer 3xx. AUTH-01, 06, 08 e 09 fixam o status, e os testes o verificam.
+1. **AUTH-09 "sem ler dado de usuário"**: o spec não diz como observar isso. O teste (`spec/requests/sessions_spec.rb:103`) só prova que a sessão de outro usuário continua lá. Na rodada 2 a única rota autenticada era `DELETE /session`. Na rodada 3, a slice accounts repete o teste em `GET /accounts` (`spec/requests/accounts_spec.rb:28-34`), mas usa `redirect_to(new_session_path)` sem fixar o 302.
+2. **AUTH-10, 11, 13, 14 e 16 sem status de redirect**: o spec diz "redirecionar" e não dá o status. Os testes usam `redirect_to(...)`, que aceita qualquer 3xx. AUTH-01, 06, 08 e 09 fixam o status, e os testes o verificam.
 3. **AUTH-10 depois da janela**: o spec não diz o que acontece quando os 3 minutos acabam. Os testes assumem que o login volta a funcionar (`spec/requests/sessions_spec.rb:63-72`), que é o comportamento do `rate_limit`. O spec deveria registrar isso.
 4. **AUTH-04 "8 caracteres"**: o spec não diz se o mínimo é medido em caracteres ou em bytes. O máximo diz "72 bytes", e os testes o medem em bytes (`spec/requests/registrations_spec.rb:45`, `spec/models/user_spec.rb:46-48`). Os testes do mínimo usam só ASCII, e aí as duas unidades dão o mesmo resultado.
-5. **Novo nesta rodada: `PATCH /passwords/:token` com confirmação diferente**: o AUTH-13 só define o caso com senhas iguais. O spec não dá resultado para confirmação diferente nem para senha curta na redefinição. O código do gerador tem esse ramo (`app/controllers/passwords_controller.rb:25`), mas nenhum teste o cobre, e o mutante R2-8 sobrevive. Um resultado razoável seria redirecionar para o link de edição com erro e não trocar a senha, que é o que o código já faz. Para isso virar requisito, o spec precisa dizer.
+5. **✅ Resolvido na rodada 3 pelo AUTH-16 (`fa0095f`).** Texto da rodada 2: **`PATCH /passwords/:token` com confirmação diferente**: o AUTH-13 só define o caso com senhas iguais. O spec não dá resultado para confirmação diferente nem para senha curta na redefinição. O código do gerador tem esse ramo (`app/controllers/passwords_controller.rb:25`), mas nenhum teste o cobre, e o mutante R2-8 sobrevive. Um resultado razoável seria redirecionar para o link de edição com erro e não trocar a senha, que é o que o código já faz. Para isso virar requisito, o spec precisa dizer.
 
 ---
 
 ## Discrimination Sensor
+
+### Rodada 3 (AUTH-16)
+
+Worktree temporário em `scratchpad/verify-wt` (HEAD `4f18627`, que contém `fa0095f`). Uma mutação por vez, revertida com `git -C <wt> checkout -- .`. Cada mutação rodou `spec/requests/passwords_spec.rb spec/models/user_spec.rb` via `docker run` na rede `financial-control_default` (o R3-4 rodou só `passwords_spec.rb`, para provar que o teste HTTP sozinho mata). Linha de base no worktree: 56 examples, 0 failures.
+
+| # | Mutation | File:line | Killed? | Killed by |
+| - | -------- | --------- | ------- | --------- |
+| R2-8 | redefinição ignora a confirmação (`params.permit(:password)`) | `app/controllers/passwords_controller.rb:21` | ✅ Killed (antes sobrevivia) | `passwords_spec.rb:58` |
+| R3-1 | ramo de falha redireciona para `new_password_path` | `app/controllers/passwords_controller.rb:25` | ✅ Killed | `passwords_spec.rb:58`, `:68` |
+| R3-2 | alerta "Senhas inválidas." | `app/controllers/passwords_controller.rb:25` | ✅ Killed | `passwords_spec.rb:58`, `:68` |
+| R3-3 | ramo de falha redireciona para `new_session_path` | `app/controllers/passwords_controller.rb:25` | ✅ Killed | `passwords_spec.rb:58`, `:68` |
+| R3-4 | `length: { minimum: 8 }` → `7` (só `passwords_spec.rb`) | `app/models/user.rb:7` | ✅ Killed | `passwords_spec.rb:68` |
+
+**Sensor result (rodada 3)**: 5/5 mortas. Nenhuma mutação dentro do spec sobrevive. Sensor PASS.
+
+**Isolation check (rodada 3)**: o `git status --porcelain` do repositório real foi igual ao baseline antes e depois (` M .agents/.skill-lock.json`, ` M .agents/.skill-lock.json.backup`, `?? .claude/skills/rails-dev/`). Removi o worktree com `git worktree remove --force`, e `git worktree list` mostra só o principal. Não usei `git stash`.
+
+### Rodada 2
 
 Worktree temporário em `scratchpad/verify-wt` (HEAD `66af7d2`). Apliquei uma mutação por vez e revertia com `git -C <wt> checkout -- .`. Cada mutação rodou `bundle exec rspec spec/models spec/requests` via `docker run` na rede `financial-control_default`. Linha de base no worktree: 31 examples, 0 failures.
 
@@ -114,7 +139,7 @@ Worktree temporário em `scratchpad/verify-wt` (HEAD `66af7d2`). Apliquei uma mu
 | R2-5 | aviso diferente para e-mail não cadastrado ("E-mail não encontrado") | `app/controllers/passwords_controller.rb:14` | ✅ Killed | `passwords_spec.rb:10` |
 | R2-6 | remove `validates :password_confirmation, presence: true, on: :create` | `app/models/user.rb:7` | ✅ Killed | `user_spec.rb:30` |
 | R2-7 | alerta do rate limit "Muitas tentativas." | `app/controllers/sessions_controller.rb:3` | ✅ Killed | `sessions_spec.rb:37`, `:49` |
-| R2-8 | redefinição ignora a confirmação (`params.permit(:password)`) | `app/controllers/passwords_controller.rb:21` | ❌ Survived (fora dos ACs, ver precisão 5) | - |
+| R2-8 | redefinição ignora a confirmação (`params.permit(:password)`) | `app/controllers/passwords_controller.rb:21` | ❌ Survived na rodada 2 (fora dos ACs, ver precisão 5). ✅ Resolvido na rodada 3: morto por `passwords_spec.rb:58` | - |
 
 **Sensor depth**: P0-full (auth, caminho crítico): 13 mutações manuais cobrindo os três controllers, o concern e o model.
 **Sensor result**: 13 mutações, 12 mortas e 1 sobrevivente (R2-8). Todas as 12 mutações que quebram um comportamento definido no spec morreram. O R2-8 muda um ramo que o spec não define, e por isso fica registrado como spec-precision gap, não como fix task. Sensor PASS para o escopo do spec.
@@ -129,10 +154,10 @@ Worktree temporário em `scratchpad/verify-wt` (HEAD `66af7d2`). Apliquei uma mu
 | --------- | ------ |
 | Minimum code | ✅ Gerador nativo e um só controller escrito à mão (`RegistrationsController`, 23 linhas) |
 | Surgical changes | ✅ `66af7d2` só acrescenta um teste |
-| No scope creep | ⚠️ Igual às rodadas anteriores: o `rate_limit` de `PasswordsController#create` (`app/controllers/passwords_controller.rb:4`) e o ramo de falha do `update` (`:25`) vêm do gerador, ficam fora do spec e não têm teste |
+| No scope creep | ⚠️ O `rate_limit` de `PasswordsController#create` (`app/controllers/passwords_controller.rb:4`) vem do gerador, fica fora do spec e não tem teste. O ramo de falha do `update` (`:25`) passou a ser requisito (AUTH-16) na rodada 3 |
 | Matches patterns | ✅ CRUD convencional, `resource :registration` |
 | Spec-anchored outcome check | ✅ Os valores verificados batem com o spec em todos os ACs |
-| Per-layer Coverage Expectation (rotas: caminho feliz + edge + erro) | ⚠️ Todos os ACs e edge cases estão cobertos. O ramo de falha de `PATCH /passwords/:token` segue sem teste porque o spec não o define (precisão 5) |
+| Per-layer Coverage Expectation (rotas: caminho feliz + edge + erro) | ✅ Todos os ACs e edge cases estão cobertos. Desde a rodada 3, o ramo de falha de `PATCH /passwords/:token` tem teste (`passwords_spec.rb:58`, `:68`) |
 | Every test maps to a spec requirement | ✅ O teste novo (`sessions_spec.rb:49`) corresponde ao AUTH-10. `root_spec.rb` corresponde à assunção "Destino após login" e `user_spec.rb:30` ao T6 |
 | Documented guidelines followed | ✅ `~/.claude/rules/cli.md`, `~/.claude/rules/principles.md` |
 
@@ -150,11 +175,14 @@ Worktree temporário em `scratchpad/verify-wt` (HEAD `66af7d2`). Apliquei uma mu
 
 Nenhum gap reprova a feature. Em ordem de prioridade:
 
-1. **Spec-precision 5 (Minor)**: `PATCH /passwords/:token` com confirmação diferente ou senha curta não tem resultado no spec, e o mutante R2-8 sobrevive (`app/controllers/passwords_controller.rb:21,25`). Sugestão: acrescentar ao spec um AC "IF nova senha e confirmação diferem ou a senha tem menos de 8 caracteres THEN redirecionar para `/passwords/:token/edit` com erro e SHALL não trocar a senha" e cobri-lo em `spec/requests/passwords_spec.rb`.
-2. **Spec-precision 1**: AUTH-09 está provado para uma só rota protegida. A slice `/accounts` precisa repetir o teste.
-3. **Spec-precision 2**: fixar o status dos redirects em AUTH-10, 11, 13 e 14.
-4. **Spec-precision 3**: registrar no spec que o login volta a funcionar depois da janela do AUTH-10.
-5. **Spec-precision 4**: dizer se o mínimo de 8 do AUTH-04 é medido em caracteres ou em bytes.
+1. **Spec-precision 2**: fixar o status dos redirects em AUTH-10, 11, 13, 14 e 16.
+2. **Spec-precision 1**: AUTH-09 agora tem uma segunda rota protegida testada (`spec/requests/accounts_spec.rb:28`), mas sem fixar o 302.
+3. **Spec-precision 3**: registrar no spec que o login volta a funcionar depois da janela do AUTH-10.
+4. **Spec-precision 4**: dizer se o mínimo de 8 do AUTH-04 (e do AUTH-16) é medido em caracteres ou em bytes.
+
+**Resolvidos**:
+
+- ✅ **Spec-precision 5 / R2-8** (rodada 3, `fa0095f`): o AUTH-16 define o resultado e `spec/requests/passwords_spec.rb:58`, `:68` o cobrem; R2-8 morto. Texto da rodada 2: **Spec-precision 5 (Minor)**: `PATCH /passwords/:token` com confirmação diferente ou senha curta não tem resultado no spec, e o mutante R2-8 sobrevive (`app/controllers/passwords_controller.rb:21,25`). Sugestão: acrescentar ao spec um AC "IF nova senha e confirmação diferem ou a senha tem menos de 8 caracteres THEN redirecionar para `/passwords/:token/edit` com erro e SHALL não trocar a senha" e cobri-lo em `spec/requests/passwords_spec.rb`.
 
 ---
 
@@ -179,6 +207,7 @@ O Verifier só escreve este arquivo. O orquestrador aplica esta atualização ao
 | AUTH-13 | Implementing | ✅ Verified |
 | AUTH-14 | Implementing | ✅ Verified |
 | AUTH-15 | Implementing | ✅ Verified |
+| AUTH-16 | Implementing | ✅ Verified (rodada 3) |
 
 ---
 
@@ -189,6 +218,7 @@ O Verifier só escreve este arquivo. O orquestrador aplica esta atualização ao
 | 0 | 2026-09-25 | `4ec245b` | 26 passed, 0 failed | 22/26 killed (M5, M16, M21, M26 sobreviveram) | FAIL | edge case de `/session/new` com usuário logado sem teste; AUTH-15 sem 422 no HTTP; janela do rate limit sem teste; negativo do AUTH-12 rodando com a tabela vazia |
 | 1 | 2026-09-25 | `ecad19f` | 30 passed, 0 failed | 27/28 killed (N11 sobreviveu) | FAIL | duração da janela de 3 minutos do AUTH-10 sem teste |
 | 2 | 2026-09-25 | `66af7d2` | 31 passed, 0 failed | 12/12 mortas no escopo do spec; 13 mutações no total, R2-8 sobreviveu fora dos ACs | PASS | nenhum gap de teste; novo spec-precision gap 5 (confirmação diferente na redefinição) |
+| 3 (AUTH-16) | 2026-09-25 | `4f18627` (addendum `fa0095f`) | 56 passed, 0 failed (33 da authentication) | 5/5 mortas (R2-8, R3-1..R3-4) | PASS | nenhum; spec-precision gap 5 resolvido e R2-8 morto |
 
 O gap da rodada 1 foi fechado dentro do limite de 3 rodadas, então não é preciso escalar para o usuário.
 
@@ -198,12 +228,12 @@ O gap da rodada 1 foi fechado dentro do limite de 3 rodadas, então não é prec
 
 **Overall**: ✅ Ready
 
-**Spec-anchored check**: 15/15 ACs e 2/2 edge cases verificam o resultado do spec; 5 spec-precision gaps sinalizados.
-**Sensor**: 12/12 mortas no escopo do spec (13 no total, R2-8 sobreviveu fora dos ACs)
-**Gate**: 31 passed, 0 failed; RuboCop e Brakeman limpos
+**Spec-anchored check**: 16/16 ACs e 2/2 edge cases verificam o resultado do spec; 4 spec-precision gaps abertos (1 a 4), o 5 resolvido.
+**Sensor**: rodada 3: 5/5 mortas, R2-8 incluído. Rodada 2: 12/12 mortas no escopo do spec.
+**Gate**: rodada 3: 56 passed, 0 failed (33 da authentication); RuboCop e Brakeman limpos
 
 **What works**: cadastro, login e logout respondem com os status exatos (302, 422 e 303). Credenciais inválidas dão uma única mensagem. O rate limit recusa a 11ª tentativa, continua recusando até o último segundo dos 3 minutos e libera depois. A redefinição de senha dá o mesmo aviso exista o e-mail ou não e não manda o reset para outro usuário. O e-mail enfileirado traz um link que funciona, e token adulterado ou expirado é recusado. O limite de 72 bytes é medido em bytes, no model e no HTTP. As duas páginas de edge case abrem para quem já está logado, e uma rota protegida sem sessão redireciona para o login.
 
-**Issues found**: nenhum de teste. Um spec-precision gap novo: o spec não define o que acontece quando a confirmação difere na redefinição de senha (R2-8).
+**Issues found**: nenhum de teste. O gap da rodada 2 (R2-8, confirmação diferente na redefinição) foi fechado pelo AUTH-16: com token válido, confirmação diferente ou senha curta voltam para `/passwords/:token/edit` com o alerta exato e a senha antiga continua valendo.
 
-**Next steps**: o orquestrador aplica a atualização de traceability ao `spec.md`. Numa próxima revisão do spec, decidir os spec-precision gaps 1 a 5, com prioridade para o 5.
+**Next steps**: o orquestrador marca o AUTH-16 como Verified no `spec.md`. Numa próxima revisão do spec, decidir os spec-precision gaps 1 a 4.

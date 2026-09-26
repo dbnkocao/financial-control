@@ -132,7 +132,7 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 | AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | Verified |
 | AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | Verified |
 | AUTH-15 | Edge Cases - senha > 72 bytes | T6 | Verified |
-| AUTH-16 | P2: Recuperação de senha - AC 5 | T8 | Implementing |
+| AUTH-16 | P2: Recuperação de senha - AC 5 | T8 | Verified |
 
 **Coverage:** 16 total, 16 mapped to tasks, 0 unmapped
 
