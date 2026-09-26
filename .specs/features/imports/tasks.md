@@ -643,13 +643,13 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Request spec: `/imports/:id` tem `turbo-cable-stream-source` com o stream do import, e o elemento `#import_<id>` (IMP-08)
-- [ ] Request spec: import `completed` de CSV mostra "3 importadas, 1 já existentes" com os números do import (IMP-25)
-- [ ] Request spec: import `failed` mostra a `error_message`
-- [ ] Request spec: com `total_mismatch_cents` 1234 → "Diferença de R$ 12,34 entre o total da fatura e as linhas importadas"; com nil → sem o aviso (IMP-36, IMP-37)
-- [ ] Request spec: `show` de import de outro usuário → 404 (IMP-41)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 5+ exemplos novos, nenhum removido
+- [x] Request spec: `/imports/:id` tem `turbo-cable-stream-source` com o stream do import, e o elemento `#import_<id>` (IMP-08)
+- [x] Request spec: import `completed` de CSV mostra "3 importadas, 1 já existentes" com os números do import (IMP-25)
+- [x] Request spec: import `failed` mostra a `error_message`
+- [x] Request spec: com `total_mismatch_cents` 1234 → "Diferença de R$ 12,34 entre o total da fatura e as linhas importadas"; com nil → sem o aviso (IMP-36, IMP-37)
+- [x] Request spec: `show` de import de outro usuário → 404 (IMP-41)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 5+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

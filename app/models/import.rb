@@ -16,6 +16,8 @@ class Import < ApplicationRecord
 
   def deletable? = completed? || failed?
 
+  def status_label = I18n.t(status, scope: "imports.statuses")
+
   def start
     if pending?
       update!(status: :processing)

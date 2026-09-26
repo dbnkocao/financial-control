@@ -1,8 +1,15 @@
-<div id="<%= dom_id import %>">
-  <p data-import-status="<%= import.status %>"><%= import.status %></p>
-  <p><%= import.imported_count %> importadas, <%= import.skipped_count %> já existentes</p>
+<div id="<%= dom_id import %>" class="space-y-2">
+  <p data-import-status="<%= import.status %>" class="text-lg font-semibold"><%= import.status_label %></p>
+
+  <% if import.completed? %>
+    <p class="text-gray-700"><%= import.imported_count %> importadas, <%= import.skipped_count %> já existentes</p>
+  <% end %>
 
   <% if import.error_message.present? %>
-    <p><%= import.error_message %></p>
+    <p class="text-sm text-red-700"><%= import.error_message %></p>
+  <% end %>
+
+  <% if import.total_mismatch_cents %>
+    <p class="text-sm text-amber-800">Diferença de <%= number_to_currency(import.total_mismatch_cents.to_d / 100) %> entre o total da fatura e as linhas importadas</p>
   <% end %>
 </div>

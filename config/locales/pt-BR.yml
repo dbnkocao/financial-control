@@ -4,6 +4,12 @@ pt-BR:
       nubank_checking: "Conta Nubank"
       nubank_card: "Cartão Nubank"
       xp_card: "Cartão XP"
+  imports:
+    statuses:
+      pending: "Pendente"
+      processing: "Processando"
+      completed: "Concluído"
+      failed: "Falhou"
   categories:
     kinds:
       expense: "Despesa"

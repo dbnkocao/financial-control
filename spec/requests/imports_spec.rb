@@ -50,6 +50,81 @@ RSpec.describe "Imports", type: :request do
     end
   end
 
+  describe "GET /imports/:id" do
+    let(:account) { create(:account, user:) }
+
+    it "subscribes to the import stream and renders the import element" do
+      import = create(:import, account:)
+
+      get import_path(import)
+
+      expect(response).to have_http_status(:ok)
+      assert_select "turbo-cable-stream-source[channel=?][signed-stream-name=?]",
+        "Turbo::StreamsChannel", Turbo::StreamsChannel.signed_stream_name(import)
+      assert_select "#import_#{import.id}"
+    end
+
+    it "shows a completed import with its counts" do
+      import = create(:import, account:, status: "completed", imported_count: 3, skipped_count: 1)
+
+      get import_path(import)
+
+      assert_select "#import_#{import.id}" do
+        assert_select "[data-import-status=completed]", text: "Concluído"
+        assert_select "p", text: "3 importadas, 1 já existentes"
+      end
+    end
+
+    it "shows a failed import with its error message and without counts" do
+      import = create(:import, account:, status: "failed", error_message: "Arquivo não reconhecido como Conta Nubank")
+
+      get import_path(import)
+
+      assert_select "#import_#{import.id}" do
+        assert_select "[data-import-status=failed]", text: "Falhou"
+        assert_select "p", text: "Arquivo não reconhecido como Conta Nubank"
+      end
+      expect(response.body).not_to include("importadas")
+    end
+
+    it "shows pending and processing imports by their label, without counts" do
+      { "pending" => "Pendente", "processing" => "Processando" }.each do |status, label|
+        import = create(:import, account:, status:)
+
+        get import_path(import)
+
+        assert_select "[data-import-status=?]", status, text: label
+        expect(response.body).not_to include("importadas")
+      end
+    end
+
+    it "warns about the difference between the statement total and the imported lines" do
+      import = create(:import, account:, status: "completed", total_mismatch_cents: 1234)
+
+      get import_path(import)
+
+      assert_select "#import_#{import.id} p", text: "Diferença de R$ 12,34 entre o total da fatura e as linhas importadas"
+    end
+
+    it "shows no difference warning when the totals match" do
+      import = create(:import, account:, status: "completed", total_mismatch_cents: nil)
+
+      get import_path(import)
+
+      expect(response.body).not_to include("Diferença de")
+    end
+
+    it "responds 404 for another user's import" do
+      create(:user)
+      import = create(:import)
+      create(:user)
+
+      get import_path(import)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "POST /imports" do
     let(:account) { create(:account, user:) }
 

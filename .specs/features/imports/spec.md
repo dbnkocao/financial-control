@@ -216,7 +216,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-05 | P1: Enviar - AC 5 | T1, T14 | Implementing |
 | IMP-06 | P1: Enviar - AC 6 | T14 | Implementing |
 | IMP-07 | P1: Enviar - AC 7 | T11, T13 | Implementing |
-| IMP-08 | P1: Enviar - AC 8 | T13, T15 | In Tasks |
+| IMP-08 | P1: Enviar - AC 8 | T13, T15 | Implementing |
 | IMP-09 | P1: Tudo ou nada - AC 1 | T11 | Implementing |
 | IMP-10 | P1: Tudo ou nada - AC 2 | T7, T11 | Implementing |
 | IMP-11 | P1: Tudo ou nada - AC 3 | T11 | Implementing |
@@ -233,7 +233,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-22 | P1: Valor e mês - AC 8 | T8, T9 | Implementing |
 | IMP-23 | P1: Valor e mês - AC 9 | T6, T8, T9 | Implementing |
 | IMP-24 | P1: Nada duas vezes - AC 1 | T11 | Implementing |
-| IMP-25 | P1: Nada duas vezes - AC 2 | T15 | In Tasks |
+| IMP-25 | P1: Nada duas vezes - AC 2 | T15 | Implementing |
 | IMP-26 | P1: Nada duas vezes - AC 3 | T11 | Implementing |
 | IMP-27 | P1: Nada duas vezes - AC 4 | T12 | Implementing |
 | IMP-28 | P1: Nada duas vezes - AC 5 | T12 | Implementing |
@@ -244,8 +244,8 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-33 | P1: Regra na importação - AC 3 | T10, T11 | Implementing |
 | IMP-34 | P1: Regra na importação - AC 4 | T11 | Implementing |
 | IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Implementing |
-| IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | In Tasks |
-| IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | In Tasks |
+| IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | Implementing |
+| IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | Implementing |
 | IMP-38 | P1: Listar e desfazer - AC 1 | T16 | In Tasks |
 | IMP-39 | P1: Listar e desfazer - AC 2 | T16 | In Tasks |
 | IMP-40 | P1: Listar e desfazer - AC 3 | T16 | In Tasks |
