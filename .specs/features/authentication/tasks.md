@@ -135,8 +135,8 @@ T5 → T8
 
 **Done when**:
 
-- [ ] `bundle exec rspec` roda e sai com 0 (0 examples)
-- [ ] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec`
+- [x] `bundle exec rspec` roda e sai com 0 (0 examples)
+- [x] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec`
 
 **Tests**: none
 **Gate**: build
