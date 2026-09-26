@@ -123,6 +123,66 @@ RSpec.describe Imports::Process do
     end
   end
 
+  describe "a statement already imported" do
+    let(:card) { create(:account, user:, kind: "xp_card") }
+
+    it "fails the second import of the same statement without new transactions" do
+      described_class.new(import_with("xp_card.pdf", account: card)).call
+      second = import_with("xp_card.pdf", account: card)
+
+      expect { described_class.new(second).call }.not_to change(Transaction, :count)
+
+      expect(second.reload).to be_failed
+      expect(second.error_message).to eq("Fatura com vencimento em 09/09/2026 já importada")
+      expect(second.transactions).to be_empty
+    end
+
+    it "accepts the statement again when the previous import failed" do
+      create(:import, account: card, status: "failed", statement_due_on: Date.new(2026, 9, 9))
+      import = import_with("xp_card.pdf", account: card)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(import.imported_count).to eq(8)
+    end
+
+    it "accepts the statement again when the previous import was deleted" do
+      first = import_with("xp_card.pdf", account: card)
+      described_class.new(first).call
+      first.destroy!
+      import = import_with("xp_card.pdf", account: card)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(import.imported_count).to eq(8)
+    end
+
+    it "fails the import that loses a race to a concurrent one completed after the check" do
+      import = import_with("xp_card.pdf", account: card)
+      allow(Transaction).to receive(:insert_all).and_wrap_original do |original, *args, **options|
+        create(:import, account: card, status: "completed", statement_due_on: Date.new(2026, 9, 9))
+        original.call(*args, **options)
+      end
+      raised_on_complete = nil
+      allow(import).to receive(:complete).and_wrap_original do |original, **options|
+        original.call(**options)
+      rescue => error
+        raised_on_complete = error
+        raise
+      end
+
+      described_class.new(import).call
+
+      expect(raised_on_complete).to be_a(ActiveRecord::RecordNotUnique)
+      expect(raised_on_complete.message).to include("index_imports_one_completed_statement")
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Fatura com vencimento em 09/09/2026 já importada")
+      expect(Transaction.count).to eq(0)
+    end
+  end
+
   describe "a file that fails" do
     it "fails an XP statement sent to a Nubank card account" do
       card = create(:account, user:, kind: "nubank_card")

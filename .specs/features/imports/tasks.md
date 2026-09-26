@@ -533,11 +533,11 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Service spec: segunda importação da mesma fatura → `failed` com "Fatura com vencimento em 09/09/2026 já importada" (data do fixture) e zero transações novas (IMP-27)
-- [ ] Service spec: com o `Import` anterior `failed`, ou apagado, a nova importação fica `completed` (IMP-28)
-- [ ] Service spec: um `completed` concorrente criado depois da checagem e antes do `complete`, simulado injetando o insert, termina o segundo como `failed` com a mesma mensagem e sem transações (IMP-30)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Service spec: segunda importação da mesma fatura → `failed` com "Fatura com vencimento em 09/09/2026 já importada" (data do fixture) e zero transações novas (IMP-27)
+- [x] Service spec: com o `Import` anterior `failed`, ou apagado, a nova importação fica `completed` (IMP-28)
+- [x] Service spec: um `completed` concorrente criado depois da checagem e antes do `complete`, simulado injetando o insert, termina o segundo como `failed` com a mesma mensagem e sem transações (IMP-30)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

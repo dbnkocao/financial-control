@@ -24,11 +24,26 @@ class Imports::Process
 
     def persist(result)
       ActiveRecord::Base.transaction do
-        rows = result.rows.map { |row| attributes_for(row) }
-        inserted = Transaction.insert_all(rows, unique_by: %i[account_id external_id], returning: %w[id])
+        if statement_already_imported?
+          import.mark_failed(statement_already_imported_message)
+        else
+          rows = result.rows.map { |row| attributes_for(row) }
+          inserted = Transaction.insert_all(rows, unique_by: %i[account_id external_id], returning: %w[id])
 
-        import.complete(imported: inserted.length, skipped: rows.size - inserted.length, mismatch_cents: result.mismatch_cents)
+          import.complete(imported: inserted.length, skipped: rows.size - inserted.length, mismatch_cents: result.mismatch_cents)
+        end
       end
+    rescue ActiveRecord::RecordNotUnique
+      import.reload.mark_failed(statement_already_imported_message)
+    end
+
+    def statement_already_imported?
+      import.statement_due_on.present? &&
+        import.account.imports.completed.exists?(statement_due_on: import.statement_due_on)
+    end
+
+    def statement_already_imported_message
+      "Fatura com vencimento em #{import.statement_due_on.strftime("%d/%m/%Y")} já importada"
     end
 
     def attributes_for(row)
