@@ -191,7 +191,7 @@ Repositório ainda sem código Rails: não há padrão local a seguir além das 
   - só analisa linhas depois de `TRANSAÇÕES`; candidata = linha começando com `DD MMM` seguida de texto; formato `DD MMM  [•••• NNNN]  descrição  [−]R$ 1.234,56`; candidata fora do formato → `UnreadableLine`
   - sinal: `−R$` (U+2212) é crédito ou pagamento → positivo; sem sinal → negativo (IMP-16/17)
   - ano: o do vencimento; se a data montada for posterior ao vencimento, ano − 1 (IMP-21)
-  - total impresso: `Total de compras de todos os cartões ... R$ X`; total interpretado: soma das linhas sem sinal cuja descrição não começa com `IOF` (conferido na amostra: 543,04 = 543,04)
+  - total impresso: `Total de compras de todos os cartões ... R$ X`; total interpretado: soma das linhas sem sinal cuja descrição não começa com `IOF` (conferido na amostra real de 2026-09: os totais bateram)
 - **Dependencies**: `PdfText`, `Importers::Format`
 
 ### Importers::XpCard
@@ -204,7 +204,7 @@ Repositório ainda sem código Rails: não há padrão local a seguir além das 
   - candidata = linha começando com `dd/mm/aa ` (ano de 2 dígitos); formato `dd/mm/aa  descrição  [-]1.234,56  [US$]`; candidata fora do formato → `UnreadableLine`; linhas `Subtotal` e cabeçalhos por portador são ignorados por não serem candidatas
   - sinal: valor da fatura invertido (`47,30` → `-4730`; `-3.915,60` → `+391560`) (IMP-16/17)
   - `occurred_on` = data impressa (parcela mantém a data da compra original, IMP-20)
-  - total impresso: `Despesas até a emissão desta fatura X`; total interpretado: soma dos valores positivos da fatura (conferido na amostra: 4.910,97 = 4.910,97)
+  - total impresso: `Despesas até a emissão desta fatura X`; total interpretado: soma dos valores positivos da fatura (conferido na amostra real de 2026-09: os totais bateram)
 - **Dependencies**: `PdfText`, `Importers::Format`
 
 ### PdfText
