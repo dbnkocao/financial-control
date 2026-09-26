@@ -120,13 +120,13 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 | LAY-07 | P1: Layout base - AC 7 | T4 | In Tasks |
 | LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | In Tasks |
 | LAY-09 | P1: Formulários - AC 2 | T2, T5 | In Tasks |
-| LAY-10 | P1: Formulários - AC 3 | T2 | In Tasks |
+| LAY-10 | P1: Formulários - AC 3 | T2 | Implementing |
 | LAY-11 | P1: Formulários - AC 4 | T5, T6 | In Tasks |
 | LAY-12 | P1: Telas existentes - AC 1 | T3, T5, UAT | In Tasks |
 | LAY-13 | P1: Telas existentes - AC 2 | T3, T6, UAT | In Tasks |
 | LAY-14 | P1: Telas existentes - AC 3 | T3, T6 | In Tasks |
 | LAY-15 | P1: Telas existentes - AC 4 | UAT | In Tasks |
-| LAY-16 | Edge Cases - vários erros no campo | T2 | In Tasks |
+| LAY-16 | Edge Cases - vários erros no campo | T2 | Implementing |
 | LAY-17 | Edge Cases - nome de conta longo | T3, T6, UAT | In Tasks |
 
 **Coverage:** 17 total, 17 mapped to tasks (LAY-15 só pela UAT visual), 0 unmapped

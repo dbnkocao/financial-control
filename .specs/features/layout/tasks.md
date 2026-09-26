@@ -133,12 +133,12 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Helper spec: o `label` tem `for` igual ao `id` do campo (LAY-08)
-- [ ] Helper spec: com erro, o campo tem `aria-invalid="true"` e `aria-describedby="email_address_error"` (LAY-09)
-- [ ] Helper spec: com erro, existe `#email_address_error` com a mensagem; sem erro, não existe `aria-invalid` nem `#email_address_error` (LAY-10)
-- [ ] Helper spec: dois erros no mesmo atributo aparecem os dois em `#<atributo>_error` (LAY-16)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 4+ exemplos novos, nenhum removido
+- [x] Helper spec: o `label` tem `for` igual ao `id` do campo (LAY-08)
+- [x] Helper spec: com erro, o campo tem `aria-invalid="true"` e `aria-describedby="email_address_error"` (LAY-09)
+- [x] Helper spec: com erro, existe `#email_address_error` com a mensagem; sem erro, não existe `aria-invalid` nem `#email_address_error` (LAY-10)
+- [x] Helper spec: dois erros no mesmo atributo aparecem os dois em `#<atributo>_error` (LAY-16)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 4+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

@@ -1,0 +1,22 @@
+<%
+  messages = form.object ? form.object.errors.full_messages_for(attribute) : []
+  error_id = "#{attribute}_error"
+  html_options = options.merge(
+    class: class_names(
+      "block w-full rounded-md border bg-white px-3 py-2 text-gray-900 shadow-sm focus:outline-none focus:ring-2",
+      messages.any? ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-600"
+    ),
+    aria: messages.any? ? { invalid: true, describedby: error_id } : {}
+  )
+%>
+<div class="space-y-1">
+  <%= form.label attribute, label, class: "block text-sm font-medium text-gray-700" %>
+  <% if choices %>
+    <%= form.select attribute, choices, { include_blank: true }, html_options %>
+  <% else %>
+    <%= form.public_send type, attribute, html_options %>
+  <% end %>
+  <% if messages.any? %>
+    <p id="<%= error_id %>" class="text-sm text-red-600"><%= messages.to_sentence %></p>
+  <% end %>
+</div>
