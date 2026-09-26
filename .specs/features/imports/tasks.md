@@ -336,11 +336,11 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit: o PDF de fixture devolve texto que contém "Data de vencimento"
-- [ ] Unit: arquivo que não é PDF → `Importers::UnrecognizedFile`
-- [ ] `grep poppler-utils Dockerfile` encontra o pacote na lista de pacotes base
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 2+ exemplos novos, nenhum removido
+- [x] Unit: o PDF de fixture devolve texto que contém "Data de vencimento"
+- [x] Unit: arquivo que não é PDF → `Importers::UnrecognizedFile`
+- [x] `grep poppler-utils Dockerfile` encontra o pacote na lista de pacotes base
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 2+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
