@@ -1,0 +1,8 @@
+<div id="<%= dom_id import %>">
+  <p data-import-status="<%= import.status %>"><%= import.status %></p>
+  <p><%= import.imported_count %> importadas, <%= import.skipped_count %> já existentes</p>
+
+  <% if import.error_message.present? %>
+    <p><%= import.error_message %></p>
+  <% end %>
+</div>

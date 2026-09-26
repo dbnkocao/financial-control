@@ -1,4 +1,5 @@
 require "rails_helper"
+require "turbo/broadcastable/test_helper"
 
 RSpec.describe Imports::Process do
   let(:user) { create(:user) }
@@ -180,6 +181,37 @@ RSpec.describe Imports::Process do
       expect(import.reload).to be_failed
       expect(import.error_message).to eq("Fatura com vencimento em 09/09/2026 já importada")
       expect(Transaction.count).to eq(0)
+    end
+  end
+
+  describe "status broadcasts" do
+    include Turbo::Broadcastable::TestHelper
+
+    def rendered_statuses(broadcasts)
+      broadcasts.map { |broadcast| broadcast.to_html[/data-import-status="(\w+)"/, 1] }
+    end
+
+    it "replaces the import on its stream when processing starts and when it completes" do
+      import = create(:import, account:)
+
+      described_class.new(import).call
+
+      broadcasts = capture_turbo_stream_broadcasts(import)
+
+      expect(broadcasts.map { |b| [ b["action"], b["target"] ] }).to eq([ [ "replace", "import_#{import.id}" ] ] * 2)
+      expect(rendered_statuses(broadcasts)).to eq(%w[processing completed])
+    end
+
+    it "replaces the import on its stream when it fails" do
+      import = create(:import, account:)
+      importer = ->(_path) { raise Importers::UnrecognizedFile }
+
+      described_class.new(import, importer:).call
+
+      broadcasts = capture_turbo_stream_broadcasts(import)
+
+      expect(rendered_statuses(broadcasts)).to eq(%w[processing failed])
+      expect(broadcasts.last.to_html).to include("Arquivo não reconhecido como Conta Nubank")
     end
   end
 

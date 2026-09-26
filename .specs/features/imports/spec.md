@@ -215,7 +215,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-04 | P1: Enviar - AC 4 | T1, T14 | In Tasks |
 | IMP-05 | P1: Enviar - AC 5 | T1, T14 | In Tasks |
 | IMP-06 | P1: Enviar - AC 6 | T14 | In Tasks |
-| IMP-07 | P1: Enviar - AC 7 | T11, T13 | In Tasks |
+| IMP-07 | P1: Enviar - AC 7 | T11, T13 | Implementing |
 | IMP-08 | P1: Enviar - AC 8 | T13, T15 | In Tasks |
 | IMP-09 | P1: Tudo ou nada - AC 1 | T11 | Implementing |
 | IMP-10 | P1: Tudo ou nada - AC 2 | T7, T11 | Implementing |

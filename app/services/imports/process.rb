@@ -7,20 +7,26 @@ class Imports::Process
 
   def call
     import.start
-    result = import.file.open { |file| importer.call(file.path) }
-    import.update!(statement_due_on: result.statement_due_on)
-    persist(result)
-  rescue Importers::UnrecognizedFile
-    import.mark_failed("Arquivo não reconhecido como #{import.account.kind_label}")
-  rescue Importers::UnreadableLine => error
-    import.mark_failed("Linha #{error.line_number} não pôde ser lida: #{error.text.truncate(80)}")
-  rescue StandardError => error
-    Rails.logger.error("[Import #{import.id}] #{error.class}: #{error.message}")
-    import.mark_failed("Erro inesperado ao processar o arquivo")
+    broadcast
+    process
+    broadcast
   end
 
   private
     attr_reader :import, :importer, :matcher
+
+    def process
+      result = import.file.open { |file| importer.call(file.path) }
+      import.update!(statement_due_on: result.statement_due_on)
+      persist(result)
+    rescue Importers::UnrecognizedFile
+      import.mark_failed("Arquivo não reconhecido como #{import.account.kind_label}")
+    rescue Importers::UnreadableLine => error
+      import.mark_failed("Linha #{error.line_number} não pôde ser lida: #{error.text.truncate(80)}")
+    rescue StandardError => error
+      Rails.logger.error("[Import #{import.id}] #{error.class}: #{error.message}")
+      import.mark_failed("Erro inesperado ao processar o arquivo")
+    end
 
     def persist(result)
       ActiveRecord::Base.transaction do
@@ -60,5 +66,14 @@ class Imports::Process
         category_id: category_id,
         category_source: category_id && "rule"
       }
+    end
+
+    def broadcast
+      Turbo::StreamsChannel.broadcast_replace_to(
+        import,
+        target: ActionView::RecordIdentifier.dom_id(import),
+        partial: "imports/import",
+        locals: { import: import }
+      )
     end
 end

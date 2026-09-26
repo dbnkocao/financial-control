@@ -565,11 +565,11 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Job spec: `perform_now` com o CSV de fixture deixa o `Import` `completed`
-- [ ] Job spec: import apagado antes de rodar → o job é descartado sem erro
-- [ ] Service spec: um processamento com sucesso gera 2 broadcasts no stream do import (`processing` e `completed`), cada um com o status renderizado (IMP-08)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Job spec: `perform_now` com o CSV de fixture deixa o `Import` `completed`
+- [x] Job spec: import apagado antes de rodar → o job é descartado sem erro
+- [x] Service spec: um processamento com sucesso gera 2 broadcasts no stream do import (`processing` e `completed`), cada um com o status renderizado (IMP-08)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build
