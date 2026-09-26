@@ -116,11 +116,11 @@ O app guarda o hist√≥rico financeiro de Daniel e precisa de cadastro e login pr√
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| AUTH-01 | P1: Cadastro - AC 1 | T7 | In Tasks |
-| AUTH-02 | P1: Cadastro - AC 2 | T6, T7 | In Tasks |
-| AUTH-03 | P1: Cadastro - AC 3 | T6, T7 | In Tasks |
-| AUTH-04 | P1: Cadastro - AC 4 | T6, T7 | In Tasks |
-| AUTH-05 | P1: Cadastro - AC 5 | T6, T7 | In Tasks |
+| AUTH-01 | P1: Cadastro - AC 1 | T7 | Implementing |
+| AUTH-02 | P1: Cadastro - AC 2 | T6, T7 | Implementing |
+| AUTH-03 | P1: Cadastro - AC 3 | T6, T7 | Implementing |
+| AUTH-04 | P1: Cadastro - AC 4 | T6, T7 | Implementing |
+| AUTH-05 | P1: Cadastro - AC 5 | T6, T7 | Implementing |
 | AUTH-06 | P1: Login e logout - AC 1 | T5 | Implementing |
 | AUTH-07 | P1: Login e logout - AC 2 | T5 | Implementing |
 | AUTH-08 | P1: Login e logout - AC 3 | T5 | Implementing |

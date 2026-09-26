@@ -1,0 +1,66 @@
+require "rails_helper"
+
+RSpec.describe "Registrations", type: :request do
+  let(:valid_params) do
+    { user: { email_address: "fulano@example.com", password: "senha-segura", password_confirmation: "senha-segura" } }
+  end
+
+  def register(overrides = {})
+    post registration_path, params: { user: valid_params[:user].merge(overrides) }
+  end
+
+  it "creates the user, opens a session and redirects to the new account page" do
+    expect { register }.to change(User, :count).by(1).and change(Session, :count).by(1)
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to("/accounts/new")
+    expect(Session.last.user).to eq(User.find_by(email_address: "fulano@example.com"))
+    expect(cookies[:session_id]).to be_present
+  end
+
+  it "responds 422 when the email is already registered after normalization" do
+    create(:user, email_address: "fulano@example.com")
+
+    expect { register(email_address: " Fulano@Example.com ") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#email_address_error", text: /E-mail já cadastrado/
+  end
+
+  it "responds 422 when the confirmation differs" do
+    expect { register(password_confirmation: "outra-senha") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#password_confirmation_error"
+  end
+
+  it "responds 422 when the password is shorter than 8 characters" do
+    expect { register(password: "curta12", password_confirmation: "curta12") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#password_error"
+  end
+
+  it "responds 422 when the email has no email format" do
+    expect { register(email_address: "sem-arroba") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#email_address_error"
+  end
+
+  it "responds 422 when the email is blank" do
+    expect { register(email_address: "") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#email_address_error"
+  end
+
+  it "shows the registration form to a signed-in user" do
+    sign_in_as create(:user)
+
+    get new_registration_path
+
+    expect(response).to have_http_status(:ok)
+    assert_select "form[action=?]", registration_path
+  end
+end

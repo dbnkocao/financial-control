@@ -245,13 +245,13 @@ T5 → T8
 
 **Done when**:
 
-- [ ] Request spec: cadastro válido cria `User` e `Session` e redireciona 302 para `/accounts/new` (AUTH-01)
-- [ ] Request spec: e-mail repetido → 422, corpo contém "E-mail já cadastrado", `User.count` inalterado (AUTH-02)
-- [ ] Request spec: confirmação diferente → 422, sem `User` (AUTH-03)
-- [ ] Request spec: senha curta → 422, sem `User` (AUTH-04)
-- [ ] Request spec: e-mail inválido → 422, sem `User` (AUTH-05)
-- [ ] Gate check passes: `bundle exec rspec`
-- [ ] Test count: 5+ exemplos novos passam, nenhum removido
+- [x] Request spec: cadastro válido cria `User` e `Session` e redireciona 302 para `/accounts/new` (AUTH-01)
+- [x] Request spec: e-mail repetido → 422, corpo contém "E-mail já cadastrado", `User.count` inalterado (AUTH-02)
+- [x] Request spec: confirmação diferente → 422, sem `User` (AUTH-03)
+- [x] Request spec: senha curta → 422, sem `User` (AUTH-04)
+- [x] Request spec: e-mail inválido → 422, sem `User` (AUTH-05)
+- [x] Gate check passes: `bundle exec rspec`
+- [x] Test count: 5+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: full
