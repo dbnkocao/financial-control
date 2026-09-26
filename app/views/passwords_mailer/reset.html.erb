@@ -1,6 +1,8 @@
-<p>
-  You can reset your password on
-  <%= link_to "this password reset page", edit_password_url(@user.password_reset_token) %>.
+<h1 class="title">Redefinição de senha</h1>
 
-  This link will expire in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.
+<p>
+  Para escolher uma nova senha, acesse
+  <%= link_to "esta página de redefinição", edit_password_url(@user.password_reset_token) %>.
 </p>
+
+<p class="footer">O link expira em <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.</p>

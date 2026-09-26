@@ -275,12 +275,12 @@ T5 → T8
 
 **Done when**:
 
-- [ ] Request spec: e-mail cadastrado e não cadastrado recebem o mesmo redirect `/session/new` e o mesmo aviso (AUTH-11)
-- [ ] Request spec: e-mail cadastrado enfileira `PasswordsMailer#reset` com link `/passwords/:token/edit`; não cadastrado não enfileira (AUTH-12)
-- [ ] Request spec: token válido + senhas iguais troca a senha e redireciona para `/session/new` com "Senha redefinida" (AUTH-13)
-- [ ] Request spec: token adulterado e token expirado (`travel 16.minutes`) → redirect `/passwords/new` com "Link de redefinição inválido ou expirado", senha inalterada (AUTH-14)
-- [ ] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec` (fim da Phase 2)
-- [ ] Test count: 5+ exemplos novos passam, nenhum removido
+- [x] Request spec: e-mail cadastrado e não cadastrado recebem o mesmo redirect `/session/new` e o mesmo aviso (AUTH-11)
+- [x] Request spec: e-mail cadastrado enfileira `PasswordsMailer#reset` com link `/passwords/:token/edit`; não cadastrado não enfileira (AUTH-12)
+- [x] Request spec: token válido + senhas iguais troca a senha e redireciona para `/session/new` com "Senha redefinida" (AUTH-13)
+- [x] Request spec: token adulterado e token expirado (`travel 16.minutes`) → redirect `/passwords/new` com "Link de redefinição inválido ou expirado", senha inalterada (AUTH-14)
+- [x] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec` (fim da Phase 2)
+- [x] Test count: 5+ exemplos novos passam, nenhum removido
 
 **Tests**: integration
 **Gate**: build

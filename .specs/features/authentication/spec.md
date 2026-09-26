@@ -126,10 +126,10 @@ O app guarda o histórico financeiro de Daniel e precisa de cadastro e login pr�
 | AUTH-08 | P1: Login e logout - AC 3 | T5 | Implementing |
 | AUTH-09 | P1: Login e logout - AC 4 | T5 | Implementing |
 | AUTH-10 | P1: Login e logout - AC 5 | T5 | Implementing |
-| AUTH-11 | P2: Recuperação de senha - AC 1 | T8 | In Tasks |
-| AUTH-12 | P2: Recuperação de senha - AC 2 | T8 | In Tasks |
-| AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | In Tasks |
-| AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | In Tasks |
+| AUTH-11 | P2: Recuperação de senha - AC 1 | T8 | Implementing |
+| AUTH-12 | P2: Recuperação de senha - AC 2 | T8 | Implementing |
+| AUTH-13 | P2: Recuperação de senha - AC 3 | T8 | Implementing |
+| AUTH-14 | P2: Recuperação de senha - AC 4 | T8 | Implementing |
 | AUTH-15 | Edge Cases - senha > 72 bytes | T6 | Implementing |
 
 **Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
