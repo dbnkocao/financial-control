@@ -45,6 +45,28 @@ RSpec.describe "Sessions", type: :request do
       expect(response).to redirect_to(new_session_path)
       expect(flash[:alert]).to eq("Tente novamente mais tarde.")
     end
+
+    it "accepts attempts again once the 3-minute window has passed" do
+      user
+      10.times { post session_path, params: { email_address: "fulano@example.com", password: "senha-errada" } }
+
+      travel 3.minutes + 1.second do
+        expect {
+          post session_path, params: { email_address: "fulano@example.com", password: "senha-segura" }
+        }.to change(Session, :count).by(1)
+      end
+    end
+  end
+
+  describe "GET /session/new" do
+    it "shows the login form to a signed-in user" do
+      sign_in_as user
+
+      get new_session_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "form[action=?]", session_path
+    end
   end
 
   describe "DELETE /session" do

@@ -37,6 +37,8 @@ RSpec.describe "Passwords", type: :request do
     end
 
     it "enqueues nothing for an unregistered email" do
+      user
+
       expect {
         post passwords_path, params: { email_address: "ninguem@example.com" }
       }.not_to have_enqueued_mail(PasswordsMailer, :reset)

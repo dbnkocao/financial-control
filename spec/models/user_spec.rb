@@ -42,6 +42,11 @@ RSpec.describe User, type: :model do
       expect(build(:user, password: "a" * 72)).to be_valid
       expect(build(:user, password: "a" * 73)).to have_error_on(:password)
     end
+
+    it "counts the limit in bytes, not characters" do
+      expect(build(:user, password: "á" * 36)).to be_valid
+      expect(build(:user, password: "á" * 36 + "a")).to have_error_on(:password)
+    end
   end
 
   matcher :have_error_on do |attribute|

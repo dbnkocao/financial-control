@@ -41,6 +41,15 @@ RSpec.describe "Registrations", type: :request do
     assert_select "#password_error"
   end
 
+  it "responds 422 when the password has more than 72 bytes" do
+    password = "á" * 36 + "a"
+
+    expect { register(password: password, password_confirmation: password) }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#password_error"
+  end
+
   it "responds 422 when the email has no email format" do
     expect { register(email_address: "sem-arroba") }.not_to change(User, :count)
 
