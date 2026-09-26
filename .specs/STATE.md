@@ -68,5 +68,13 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-24
 - **Status**: active
 
+### AD-009
+- **Decision**: Desenvolvimento todo em Docker Compose: serviço `db` (`postgres:17`) e serviço `web` (`Dockerfile.dev`, `ruby:4.0.7-slim`, com `libpq-dev` e `poppler-utils`), código montado em `/app` e gems num volume nomeado. Todo comando Rails, RSpec, RuboCop e Brakeman roda via `docker compose run --rm web ...`.
+- **Reason**: pedido de Daniel (2026-09-25); o host não precisa de `libpq-dev`, `poppler-utils` nem de Ruby, e o ambiente fica igual em qualquer máquina.
+- **Trade-off**: cada comando paga a partida de um container; o `Dockerfile` de produção gerado pelo Rails fica separado do `Dockerfile.dev`.
+- **Scope**: todos os slices
+- **Date**: 2026-09-25
+- **Status**: active
+
 ## Handoff
 

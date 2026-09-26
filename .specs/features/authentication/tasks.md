@@ -30,13 +30,13 @@ Esta slice também monta o projeto (Phase 1), porque o repositório ainda não t
 
 ## Gate Check Commands
 
-> Generated from `~/.claude/rules/cli.md` - confirm before Execute.
+> Generated from `~/.claude/rules/cli.md` - confirm before Execute. Todos rodam no container `web` (AD-009); nos "Done when" abaixo, os comandos sem prefixo também rodam via `docker compose run --rm web`.
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | After tasks with unit tests only | `bundle exec rspec spec/models spec/services spec/jobs` |
-| Full | After tasks with integration/e2e tests | `bundle exec rspec` |
-| Build | After phase completion or config-only tasks | `bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec` |
+| Quick | After tasks with unit tests only | `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs` |
+| Full | After tasks with integration/e2e tests | `docker compose run --rm web bundle exec rspec` |
+| Build | After phase completion or config-only tasks | `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` |
 
 ---
 
@@ -92,30 +92,31 @@ T5 → T8
 
 ---
 
-### T2: Gerar a aplicação Rails 8.1.4
+### T2: Gerar a aplicação Rails 8.1.4 dentro do container `web`
 
-**What**: `rails _8.1.4_ new . --database=postgresql --skip-test --skip-system-test` no repositório existente, mantendo `.claude/`, `.agents/`, `.design/`, `.specs/` e o `tmp/` no `.gitignore`; `config/database.yml` apontando para o serviço do T1 via `DATABASE_URL`/variáveis.
-**Where**: `.` (esqueleto gerado pelo Rails)
+**What**: `Dockerfile.dev` (`ruby:4.0.7-slim`, `build-essential`, `git`, `libpq-dev`, `libyaml-dev`, `postgresql-client`, `poppler-utils`, usuário com UID/GID 1000) e serviço `web` no `compose.yaml` (código em `/app`, gems no volume `bundle`, porta 3000, `depends_on: db` healthy, variáveis `DATABASE_HOST`/`DATABASE_USERNAME`/`DATABASE_PASSWORD`); dentro dele, `rails _8.1.4_ new . --database=postgresql --skip-test --skip-system-test`, mantendo `.claude/`, `.agents/`, `.design/`, `.specs/` e o `tmp/` ignorado; `config/database.yml` lendo as variáveis do Compose.
+**Where**: `Dockerfile.dev`, `compose.yaml`, `.` (esqueleto gerado pelo Rails)
 **Depends on**: T1
-**Reuses**: defaults do Rails 8.1 (Solid Queue, Solid Cable, Solid Cache, importmap, Propshaft, `rubocop-rails-omakase`, Brakeman)
-**Requirement**: AD-006, AD-007
+**Reuses**: serviço `db` do T1; defaults do Rails 8.1 (Solid Queue, Solid Cable, Solid Cache, importmap, Propshaft, `rubocop-rails-omakase`, Brakeman)
+**Requirement**: AD-006, AD-007, AD-008, AD-009
 
 **Tools**:
 
 - MCP: NONE
-- Skill: NONE
+- Skill: rails-dev
 
 **Done when**:
 
-- [ ] `bin/rails db:prepare` cria os bancos de desenvolvimento e teste
-- [ ] `bin/rails runner 'puts Rails.version'` imprime `8.1.4` com Ruby 4.0.7 (confirma a compatibilidade de AD-007)
-- [ ] `.gitignore` continua ignorando `tmp/`; nenhum arquivo de `tmp/samples/` entra no stage
-- [ ] Gate check passes: `bundle exec rubocop && bin/brakeman --no-pager -q`
+- [x] `docker compose run --rm web bin/rails db:prepare` cria os bancos de desenvolvimento e teste
+- [x] `docker compose run --rm web bin/rails runner 'puts Rails.version, RUBY_VERSION'` imprime `8.1.4` e `4.0.7` (confirma a compatibilidade de AD-007)
+- [x] `docker compose up -d web` e `curl -s -o /dev/null -w '%{http_code}' localhost:3000/up` responde 200
+- [x] `.gitignore` continua ignorando `tmp/`; nenhum arquivo de `tmp/samples/` entra no stage
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q"`
 
 **Tests**: none
 **Gate**: build
 
-**Commit**: `chore: generate rails 8.1.4 application`
+**Commit**: `chore: generate rails 8.1.4 application in docker`
 
 ---
 

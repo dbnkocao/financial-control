@@ -14,5 +14,23 @@ services:
       timeout: 5s
       retries: 15
 
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: financial_control
+      DATABASE_PASSWORD: financial_control
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - bundle:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  bundle:
