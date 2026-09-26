@@ -104,7 +104,7 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 | ACCT-07 | P1: Editar e apagar - AC 1 | T3 | Verified |
 | ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | Verified |
 | ACCT-09 | P1: Editar e apagar - AC 3 | T3 | Verified |
-| ACCT-10 | P1: Editar e apagar - AC 4 | T4 (+ cascata na slice imports) | Verified |
+| ACCT-10 | P1: Editar e apagar - AC 4 | T4 (accounts) + T2 (imports) | Verified |
 | ACCT-11 | P1: Editar e apagar - AC 5 | T3, T4 | Verified |
 | ACCT-12 | Edge Cases - strip do nome | T1 | Verified |
 

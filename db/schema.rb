@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_26_175355) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_26_175540) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,6 +93,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_175355) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "transactions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "import_id", null: false
+    t.bigint "category_id"
+    t.string "category_source"
+    t.date "occurred_on", null: false
+    t.date "reference_month", null: false
+    t.string "description", null: false
+    t.bigint "amount_cents", null: false
+    t.string "external_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "external_id"], name: "index_transactions_on_account_id_and_external_id", unique: true
+    t.index ["category_id"], name: "index_transactions_on_category_id"
+    t.index ["import_id"], name: "index_transactions_on_import_id"
+    t.index ["reference_month"], name: "index_transactions_on_reference_month"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -109,4 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_175355) do
   add_foreign_key "category_rules", "users"
   add_foreign_key "imports", "accounts"
   add_foreign_key "sessions", "users"
+  add_foreign_key "transactions", "accounts"
+  add_foreign_key "transactions", "categories"
+  add_foreign_key "transactions", "imports"
 end

@@ -5,6 +5,7 @@ class User < ApplicationRecord
   has_many :categories, dependent: :destroy
   has_many :category_rules
   has_many :imports, through: :accounts
+  has_many :transactions, through: :accounts
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :password, length: { minimum: 8 }, allow_nil: true

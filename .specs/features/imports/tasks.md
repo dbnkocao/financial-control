@@ -165,11 +165,11 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Model spec: apagar um `Import` apaga as transações dele e mantém as de outro `Import`
-- [ ] Model spec: apagar uma `Account` apaga os imports e as transações dela e mantém os da outra conta (ACCT-10)
-- [ ] Model spec: duas transações com o mesmo `external_id` na mesma conta levantam `RecordNotUnique`; em contas diferentes, ou com `external_id` nulo, as duas gravam
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 3+ exemplos novos, nenhum removido
+- [x] Model spec: apagar um `Import` apaga as transações dele e mantém as de outro `Import`
+- [x] Model spec: apagar uma `Account` apaga os imports e as transações dela e mantém os da outra conta (ACCT-10)
+- [x] Model spec: duas transações com o mesmo `external_id` na mesma conta levantam `RecordNotUnique`; em contas diferentes, ou com `external_id` nulo, as duas gravam
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 3+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

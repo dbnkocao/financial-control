@@ -6,6 +6,7 @@ class Import < ApplicationRecord
 
   belongs_to :account
   has_one_attached :file
+  has_many :transactions, dependent: :delete_all
 
   enum :status, { pending: "pending", processing: "processing", completed: "completed", failed: "failed" },
        default: "pending"

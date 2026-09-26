@@ -3,6 +3,7 @@ class Category < ApplicationRecord
 
   belongs_to :user
   has_many :category_rules, dependent: :destroy
+  has_many :transactions
 
   validates :name, presence: true, uniqueness: { scope: :user_id, case_sensitive: false }
 
