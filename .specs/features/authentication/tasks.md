@@ -81,9 +81,9 @@ T5 → T8
 
 **Done when**:
 
-- [ ] `docker compose up -d db` sobe e `pg_isready -h localhost` responde
-- [ ] `ruby -v` no diretório do projeto mostra 4.0.7
-- [ ] Gate check passes: `docker compose ps` mostra `db` healthy
+- [x] `docker compose up -d db` sobe e `pg_isready -h localhost` responde
+- [x] `ruby -v` no diretório do projeto mostra 4.0.7
+- [x] Gate check passes: `docker compose ps` mostra `db` healthy
 
 **Tests**: none
 **Gate**: build
