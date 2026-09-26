@@ -205,13 +205,13 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Request spec: com sessão, `GET /accounts` tem `nav` com link "Controle de Gastos" para `/`, link "Contas" para `/accounts` e botão "Sair" (LAY-02)
-- [ ] Request spec: sem sessão, `GET /session/new` não tem `nav` (LAY-03)
-- [ ] Request spec: em `/accounts` e `/accounts/new` o link "Contas" tem `aria-current="page"` (LAY-04)
-- [ ] Request spec: depois de criar conta, o aviso está em `[role=status]`; depois de login inválido, o erro está em `[role=alert]` (LAY-05, LAY-06)
-- [ ] Request spec: `/accounts` tem `<title>` "Contas · Controle de Gastos" (LAY-07)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Request spec: com sessão, `GET /accounts` tem `nav` com link "Controle de Gastos" para `/`, link "Contas" para `/accounts` e botão "Sair" (LAY-02)
+- [x] Request spec: sem sessão, `GET /session/new` não tem `nav` (LAY-03)
+- [x] Request spec: em `/accounts` e `/accounts/new` o link "Contas" tem `aria-current="page"` (LAY-04)
+- [x] Request spec: depois de criar conta, o aviso está em `[role=status]`; depois de login inválido, o erro está em `[role=alert]` (LAY-05, LAY-06)
+- [x] Request spec: `/accounts` tem `<title>` "Contas · Controle de Gastos" (LAY-07)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

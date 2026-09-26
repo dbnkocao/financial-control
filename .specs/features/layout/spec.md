@@ -112,12 +112,12 @@ As telas de authentication e accounts usam HTML puro, sem estilo. O app é o pro
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | LAY-01 | P1: Layout base - AC 1 | T1 | Implementing |
-| LAY-02 | P1: Layout base - AC 2 | T4 | In Tasks |
-| LAY-03 | P1: Layout base - AC 3 | T4 | In Tasks |
-| LAY-04 | P1: Layout base - AC 4 | T4 | In Tasks |
-| LAY-05 | P1: Layout base - AC 5 | T4 | In Tasks |
-| LAY-06 | P1: Layout base - AC 6 | T4 | In Tasks |
-| LAY-07 | P1: Layout base - AC 7 | T4 | In Tasks |
+| LAY-02 | P1: Layout base - AC 2 | T4 | Implementing |
+| LAY-03 | P1: Layout base - AC 3 | T4 | Implementing |
+| LAY-04 | P1: Layout base - AC 4 | T4 | Implementing |
+| LAY-05 | P1: Layout base - AC 5 | T4 | Implementing |
+| LAY-06 | P1: Layout base - AC 6 | T4 | Implementing |
+| LAY-07 | P1: Layout base - AC 7 | T4 | Implementing |
 | LAY-08 | P1: Formulários - AC 1 | T2, T5, T6 | In Tasks |
 | LAY-09 | P1: Formulários - AC 2 | T2, T5 | In Tasks |
 | LAY-10 | P1: Formulários - AC 3 | T2 | Implementing |

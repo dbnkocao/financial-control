@@ -1,39 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR" class="h-full bg-gray-50">
   <head>
-    <title><%= content_for(:title) || "Financial Control" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Financial Control">
+    <meta name="application-name" content="<%= ApplicationHelper::APP_NAME %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <% if authenticated? %>
-      <nav>
-        <%= button_to "Sair", session_path, method: :delete %>
-      </nav>
-    <% end %>
+  <body class="min-h-full text-gray-900 antialiased">
+    <header class="border-b border-gray-200 bg-white">
+      <% if authenticated? %>
+        <nav aria-label="Principal" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <%= link_to ApplicationHelper::APP_NAME, root_path, class: "text-lg font-bold text-emerald-800" %>
+            <%= nav_link_tag "Contas", accounts_path, section: :accounts %>
+          </div>
+          <%= action_button_tag "Sair", session_path, method: :delete %>
+        </nav>
+      <% else %>
+        <div class="mx-auto max-w-5xl px-4 py-3">
+          <span class="text-lg font-bold text-emerald-800"><%= ApplicationHelper::APP_NAME %></span>
+        </div>
+      <% end %>
+    </header>
 
-    <%= tag.p(flash[:alert], class: "flash flash--alert") if flash[:alert] %>
-    <%= tag.p(flash[:notice], class: "flash flash--notice") if flash[:notice] %>
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <% if notice %>
+        <p role="status" class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200"><%= alert %></p>
+      <% end %>
 
-    <main>
       <%= yield %>
     </main>
   </body>
