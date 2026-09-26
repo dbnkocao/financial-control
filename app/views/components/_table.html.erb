@@ -1,0 +1,14 @@
+<div class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+  <table class="w-full table-fixed break-words text-left text-sm">
+    <thead class="bg-gray-50 text-gray-600">
+      <tr>
+        <% headers.each do |header| %>
+          <th scope="col" class="px-4 py-3 font-semibold"><%= header %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100 text-gray-900">
+      <%= yield %>
+    </tbody>
+  </table>
+</div>

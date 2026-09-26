@@ -51,4 +51,66 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(field.at_css("label")["for"]).to eq(field.at_css("select")["id"])
     end
   end
+
+  def fragment(html) = Nokogiri::HTML.fragment(html)
+
+  describe "#card_tag" do
+    it "wraps the content in a card" do
+      card = fragment(helper.card_tag { "Conteúdo" }).at_css("[data-component=card]")
+
+      expect(card.text).to include("Conteúdo")
+    end
+  end
+
+  describe "#link_button_tag" do
+    it "renders a link styled as a button, with a distinct look per variant" do
+      primary = fragment(helper.link_button_tag("Nova conta", "/accounts/new")).at_css("a")
+      secondary = fragment(helper.link_button_tag("Editar", "/accounts/1/edit", variant: :secondary)).at_css("a")
+
+      expect(primary["href"]).to eq("/accounts/new")
+      expect(primary.text).to eq("Nova conta")
+      expect(primary["class"]).to eq(helper.button_classes(:primary))
+      expect(secondary["class"]).to eq(helper.button_classes(:secondary))
+      expect(primary["class"]).not_to eq(secondary["class"])
+    end
+  end
+
+  describe "#action_button_tag" do
+    it "renders a form with the method and the confirmation" do
+      html = fragment(helper.action_button_tag("Apagar", "/accounts/1", method: :delete, variant: :danger, confirm: "Tem certeza?"))
+
+      form = html.at_css("form[action='/accounts/1']")
+      expect(form["data-turbo-confirm"]).to eq("Tem certeza?")
+      expect(form.at_css("input[name=_method]")["value"]).to eq("delete")
+      expect(form.at_css("button").text).to eq("Apagar")
+      expect(form.at_css("button")["class"]).to eq(helper.button_classes(:danger))
+    end
+
+    it "renders no confirmation when none is given" do
+      form = fragment(helper.action_button_tag("Sair", "/session", method: :delete)).at_css("form")
+
+      expect(form["data-turbo-confirm"]).to be_nil
+    end
+  end
+
+  describe "#table_tag" do
+    it "renders one header per column and lets cells wrap long text" do
+      html = fragment(helper.table_tag(headers: [ "Nome", "Tipo" ]) { helper.tag.tr { helper.tag.td("Nubank") } })
+
+      table = html.at_css("table")
+      expect(table.css("th").map { |th| th.text.strip }).to eq([ "Nome", "Tipo" ])
+      expect(table.at_css("tbody td").text).to eq("Nubank")
+      expect(table["class"]).to include("break-words")
+    end
+  end
+
+  describe "#empty_state_tag" do
+    it "shows the message and the action" do
+      html = fragment(helper.empty_state_tag("Nenhuma conta cadastrada") { helper.link_to("Nova conta", "/accounts/new") })
+
+      empty = html.at_css("[data-component=empty-state]")
+      expect(empty.text).to include("Nenhuma conta cadastrada")
+      expect(empty.at_css("a[href='/accounts/new']").text).to eq("Nova conta")
+    end
+  end
 end

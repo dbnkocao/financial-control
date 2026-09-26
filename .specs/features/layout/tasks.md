@@ -151,9 +151,10 @@ T5 → T6
 
 **What**: Um componente por helper, cada um com a sua partial em `app/views/components/`. Os helpers só marcam estrutura e classes, sem consultar nada.
 - `card_tag(&block)`: cartão centralizado.
-- `button_tag`, com duas variantes (`:primary` e `:secondary`):
+- Botões (o nome `button_tag` já existe no Rails), com as classes de `button_classes(variant)`, variantes `:primary`, `:secondary` e `:danger`, usadas também pelo `submit` dos formulários:
   - `link_button_tag`: link com cara de botão;
-  - `action_button_tag`: `button_to` com variante `:danger`, que aceita `confirm:`.
+  - `action_button_tag`: `button_to`, que aceita `confirm:`.
+  - Os botões não têm partial: `link_to`/`button_to` com as classes bastam.
 - `table_tag(headers:, &block)`: tabela que não gera rolagem horizontal, com quebra de linha nas células.
 - `empty_state_tag(message, &block)`: mensagem do estado vazio mais a ação.
 
@@ -169,12 +170,12 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Helper spec: `card_tag` envolve o conteúdo num elemento com `data-component="card"`
-- [ ] Helper spec: `link_button_tag` gera `a[href]` e `action_button_tag` gera `form[action]` com `data-turbo-confirm` quando recebe `confirm:`
-- [ ] Helper spec: `table_tag` gera `table` com um `th` por cabeçalho, e as células quebram texto (classe de quebra presente)
-- [ ] Helper spec: `empty_state_tag` mostra a mensagem e o conteúdo do bloco em `data-component="empty-state"`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 4+ exemplos novos, nenhum removido
+- [x] Helper spec: `card_tag` envolve o conteúdo num elemento com `data-component="card"`
+- [x] Helper spec: `link_button_tag` gera `a[href]` e `action_button_tag` gera `form[action]` com `data-turbo-confirm` quando recebe `confirm:`
+- [x] Helper spec: `table_tag` gera `table` com um `th` por cabeçalho, e as células quebram texto (classe de quebra presente)
+- [x] Helper spec: `empty_state_tag` mostra a mensagem e o conteúdo do bloco em `data-component="empty-state"`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 4+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
