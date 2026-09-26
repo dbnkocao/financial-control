@@ -22,6 +22,8 @@ RSpec.describe "Categories", type: :request do
         [ "Transferência", "Transferência" ],
         [ "Receita", "Receita" ]
       ])
+      assert_select "a[href=?][class=?]", new_category_path, ApplicationController.helpers.button_classes(:primary),
+        text: "Nova categoria"
     end
 
     it "shows the empty state with the new category button when the user has no categories" do
