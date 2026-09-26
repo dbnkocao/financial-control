@@ -229,7 +229,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-18 | P1: Valor e mês - AC 4 | T4, T6 | In Tasks |
 | IMP-19 | P1: Valor e mês - AC 5 | T4, T9 | In Tasks |
 | IMP-20 | P1: Valor e mês - AC 6 | T6, T9 | In Tasks |
-| IMP-21 | P1: Valor e mês - AC 7 | T8 | In Tasks |
+| IMP-21 | P1: Valor e mês - AC 7 | T8 | Implementing |
 | IMP-22 | P1: Valor e mês - AC 8 | T8, T9 | In Tasks |
 | IMP-23 | P1: Valor e mês - AC 9 | T6, T8, T9 | In Tasks |
 | IMP-24 | P1: Nada duas vezes - AC 1 | T11 | In Tasks |

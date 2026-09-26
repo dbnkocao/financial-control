@@ -370,18 +370,18 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit, com `pdf_text` injetado devolvendo o `.txt`:
+- [x] Unit, com `pdf_text` injetado devolvendo o `.txt`:
   - compra e IOF negativos (IMP-16);
   - pagamento com `−R$` positivo (IMP-17);
   - `statement_due_on` igual ao vencimento impresso (IMP-22);
   - descrição idêntica à do arquivo (IMP-23).
-- [ ] Unit: compra "15 DEZ" numa fatura com vencimento em janeiro → `occurred_on` em dezembro do ano anterior (IMP-21)
-- [ ] Unit: `printed_total_cents` e `parsed_total_cents` do fixture são iguais, e o total ignora IOF (IMP-35)
-- [ ] Unit: texto sem "Data de vencimento", ou sem `TRANSAÇÕES` → `UnrecognizedFile` (IMP-44)
-- [ ] Unit: linha candidata fora do formato → `UnreadableLine`
-- [ ] Unit: `call` com o PDF de fixture e o `PdfText` real devolve o mesmo `Result` que o `.txt`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Unit: compra "15 DEZ" numa fatura com vencimento em janeiro → `occurred_on` em dezembro do ano anterior (IMP-21)
+- [x] Unit: `printed_total_cents` e `parsed_total_cents` do fixture são iguais, e o total ignora IOF (IMP-35)
+- [x] Unit: texto sem "Data de vencimento", ou sem `TRANSAÇÕES` → `UnrecognizedFile` (IMP-44)
+- [x] Unit: linha candidata fora do formato → `UnreadableLine`
+- [x] Unit: `call` com o PDF de fixture e o `PdfText` real devolve o mesmo `Result` que o `.txt`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
