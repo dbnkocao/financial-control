@@ -94,20 +94,20 @@ Cada arquivo importado vem de uma fonte: conta Nubank (CSV), cartão Nubank (PDF
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ACCT-01 | P1: Cadastrar e listar - AC 1 | - | Pending |
-| ACCT-02 | P1: Cadastrar e listar - AC 2 | - | Pending |
-| ACCT-03 | P1: Cadastrar e listar - AC 3 | - | Pending |
-| ACCT-04 | P1: Cadastrar e listar - AC 4 | - | Pending |
-| ACCT-05 | P1: Cadastrar e listar - AC 5 | - | Pending |
-| ACCT-06 | P1: Cadastrar e listar - AC 6 | - | Pending |
-| ACCT-07 | P1: Editar e apagar - AC 1 | - | Pending |
-| ACCT-08 | P1: Editar e apagar - AC 2 | - | Pending |
-| ACCT-09 | P1: Editar e apagar - AC 3 | - | Pending |
-| ACCT-10 | P1: Editar e apagar - AC 4 | - | Pending |
-| ACCT-11 | P1: Editar e apagar - AC 5 | - | Pending |
-| ACCT-12 | Edge Cases - strip do nome | - | Pending |
+| ACCT-01 | P1: Cadastrar e listar - AC 1 | T2 | In Tasks |
+| ACCT-02 | P1: Cadastrar e listar - AC 2 | T2 | In Tasks |
+| ACCT-03 | P1: Cadastrar e listar - AC 3 | T1, T2 | In Tasks |
+| ACCT-04 | P1: Cadastrar e listar - AC 4 | T1 | Implementing |
+| ACCT-05 | P1: Cadastrar e listar - AC 5 | T1, T2 | In Tasks |
+| ACCT-06 | P1: Cadastrar e listar - AC 6 | T2 | In Tasks |
+| ACCT-07 | P1: Editar e apagar - AC 1 | T3 | In Tasks |
+| ACCT-08 | P1: Editar e apagar - AC 2 | T1, T3 | In Tasks |
+| ACCT-09 | P1: Editar e apagar - AC 3 | T3 | In Tasks |
+| ACCT-10 | P1: Editar e apagar - AC 4 | T4 (+ cascata na slice imports) | In Tasks |
+| ACCT-11 | P1: Editar e apagar - AC 5 | T3, T4 | In Tasks |
+| ACCT-12 | Edge Cases - strip do nome | T1 | Implementing |
 
-**Coverage:** 12 total, 0 mapped to tasks, 12 unmapped ⚠️
+**Coverage:** 12 total, 12 mapped to tasks, 0 unmapped
 
 ---
 

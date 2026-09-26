@@ -1,6 +1,14 @@
 pt-BR:
+  accounts:
+    kinds:
+      nubank_checking: "Conta Nubank"
+      nubank_card: "Cartão Nubank"
+      xp_card: "Cartão XP"
   activerecord:
     attributes:
+      account:
+        name: "Nome"
+        kind: "Tipo"
       user:
         email_address: "E-mail"
         password: "Senha"
