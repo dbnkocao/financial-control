@@ -411,19 +411,19 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Unit:
+- [x] Unit:
   - compra `47,30` → `-4730` (IMP-16);
   - crédito `-3.915,60` → `391560` (IMP-17);
   - descrição idêntica à do arquivo (IMP-23).
-- [ ] Unit: linha "Parcela 2/5" de compra de 2025 → `occurred_on` com a data de 2025 e `reference_month` no mês do vencimento (IMP-19, IMP-20)
-- [ ] Unit: `statement_due_on` igual à data impressa abaixo de "Vencimento" (IMP-22)
-- [ ] Unit: linhas `Subtotal` e cabeçalhos de portador não viram transação
-- [ ] Unit: totais impresso e interpretado do fixture são iguais (IMP-35)
-- [ ] Unit: texto sem "Cartão XP" ou sem vencimento → `UnrecognizedFile` (IMP-44)
-- [ ] Unit: linha candidata fora do formato → `UnreadableLine`
-- [ ] Unit: `call` com o PDF de fixture e o `PdfText` real devolve o mesmo `Result` que o `.txt`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 7+ exemplos novos, nenhum removido
+- [x] Unit: linha "Parcela 2/5" de compra de 2025 → `occurred_on` com a data de 2025 e `reference_month` no mês do vencimento (IMP-19, IMP-20)
+- [x] Unit: `statement_due_on` igual à data impressa abaixo de "Vencimento" (IMP-22)
+- [x] Unit: linhas `Subtotal` e cabeçalhos de portador não viram transação
+- [x] Unit: totais impresso e interpretado do fixture são iguais (IMP-35)
+- [x] Unit: texto sem "Cartão XP" ou sem vencimento → `UnrecognizedFile` (IMP-44)
+- [x] Unit: linha candidata fora do formato → `UnreadableLine`
+- [x] Unit: `call` com o PDF de fixture e o `PdfText` real devolve o mesmo `Result` que o `.txt`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 7+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

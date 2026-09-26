@@ -243,7 +243,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-32 | P1: Regra na importação - AC 2 | T10 | In Tasks |
 | IMP-33 | P1: Regra na importação - AC 3 | T10, T11 | In Tasks |
 | IMP-34 | P1: Regra na importação - AC 4 | T11 | In Tasks |
-| IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | In Tasks |
+| IMP-35 | P2: Conferência do total - AC 1 | T8, T9 | Implementing |
 | IMP-36 | P2: Conferência do total - AC 2 | T11, T15 | In Tasks |
 | IMP-37 | P2: Conferência do total - AC 3 | T11, T15 | In Tasks |
 | IMP-38 | P1: Listar e desfazer - AC 1 | T16 | In Tasks |
@@ -252,7 +252,7 @@ São ~100 transações por mês em 3 arquivos (CSV da conta Nubank, PDF da fatur
 | IMP-41 | P1: Listar e desfazer - AC 4 | T15, T16 | In Tasks |
 | IMP-42 | Edge Cases - CSV só com cabeçalho | T6, T11 | In Tasks |
 | IMP-43 | Edge Cases - cabeçalho CSV diferente | T6 | Implementing |
-| IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | In Tasks |
+| IMP-44 | Edge Cases - PDF sem vencimento | T8, T9 | Implementing |
 | IMP-45 | Edge Cases - Identificador repetido no mesmo CSV | T11 | In Tasks |
 
 **Coverage:** 45 total, 45 mapped to tasks, 0 unmapped
