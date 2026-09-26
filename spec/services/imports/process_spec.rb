@@ -1,0 +1,180 @@
+require "rails_helper"
+
+RSpec.describe Imports::Process do
+  let(:user) { create(:user) }
+  let(:account) { create(:account, user:, kind: "nubank_checking") }
+
+  def import_with(fixture, account:)
+    import = build(:import, account:)
+    import.file.attach(io: file_fixture(fixture).open, filename: fixture)
+    import.save!
+    import
+  end
+
+  def result_with(rows: [], printed_total_cents: nil, parsed_total_cents: nil)
+    Importers::Result.new(rows:, statement_due_on: nil, printed_total_cents:, parsed_total_cents:)
+  end
+
+  def row(description, external_id: nil)
+    Importers::Row.new(
+      occurred_on: Date.new(2026, 8, 3), description:, amount_cents: -1000,
+      reference_month: Date.new(2026, 8, 1), external_id:
+    )
+  end
+
+  describe "a readable file" do
+    it "completes the CSV fixture with one transaction per distinct line, passing through processing" do
+      import = import_with("nubank_checking.csv", account:)
+      statuses_while_reading = []
+      real_importer = Importers::NubankChecking.new
+      importer = ->(path) do
+        statuses_while_reading << Import.find(import.id).status
+        real_importer.call(path)
+      end
+
+      described_class.new(import, importer:).call
+
+      expected_rows = real_importer.call(file_fixture("nubank_checking.csv").to_s).rows.uniq(&:external_id)
+      expect(statuses_while_reading).to eq([ "processing" ])
+      expect(import.reload).to be_completed
+      expect(import.imported_count).to eq(3)
+      expect(import.transactions.order(:occurred_on, :external_id)
+        .pluck(:account_id, :occurred_on, :description, :amount_cents, :reference_month, :external_id))
+        .to eq(expected_rows.sort_by { |r| [ r.occurred_on, r.external_id ] }.map { |r|
+          [ account.id, r.occurred_on, r.description, r.amount_cents, r.reference_month, r.external_id ]
+        })
+      expect(import.transactions.pluck(:created_at, :updated_at).flatten).to all(be_present)
+    end
+
+    it "skips an Identificador repeated in the file or already in the account, and imports one only in another account" do
+      other_account = create(:account, user:)
+      create(:transaction, account:, import: create(:import, account:), external_id: "3f1c2a7e-0b4d-4c1e-9a52-1d0e6b7c8a01")
+      create(:transaction, account: other_account, import: create(:import, account: other_account),
+             external_id: "c4e6a8b0-2d4f-4a6b-9c8d-3f2a4b5c6d03")
+      import = import_with("nubank_checking.csv", account:)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(import.imported_count).to eq(2)
+      expect(import.skipped_count).to eq(2)
+      expect(import.transactions.pluck(:external_id)).to contain_exactly(
+        "8b2d4e6f-1a3c-4d5e-8f70-2e1f3a4b5c02", "c4e6a8b0-2d4f-4a6b-9c8d-3f2a4b5c6d03"
+      )
+      expect(Transaction.where(external_id: "c4e6a8b0-2d4f-4a6b-9c8d-3f2a4b5c6d03").pluck(:account_id))
+        .to contain_exactly(account.id, other_account.id)
+    end
+
+    it "completes a CSV with only the header with 0 imported and 0 skipped" do
+      import = create(:import, account:)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect([ import.imported_count, import.skipped_count ]).to eq([ 0, 0 ])
+      expect(import.transactions).to be_empty
+    end
+
+    it "keeps both identical lines of a statement" do
+      card = create(:account, user:, kind: "nubank_card")
+      import = import_with("nubank_card.pdf", account: card)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(import.imported_count).to eq(7)
+      expect(import.statement_due_on).to eq(Date.new(2026, 1, 9))
+      expect(import.transactions.where(description: "Padaria Modelo").pluck(:occurred_on, :amount_cents))
+        .to eq([ [ Date.new(2025, 12, 15), -2390 ], [ Date.new(2025, 12, 15), -2390 ] ])
+    end
+
+    it "categorizes by the user's rules with source rule, and leaves unmatched lines without category" do
+      DefaultCategories.new.create_for(user)
+      create(:category_rule, category: create(:category, user: create(:user)), pattern: "Transferência enviada")
+      transfer = user.categories.find_by!(name: "Transferência")
+      import = import_with("nubank_checking.csv", account:)
+
+      described_class.new(import).call
+
+      expect(import.transactions.find_by!(description: "Pagamento de fatura").attributes)
+        .to include("category_id" => transfer.id, "category_source" => "rule")
+      expect(import.transactions.where.not(description: "Pagamento de fatura").pluck(:category_id, :category_source))
+        .to eq([ [ nil, nil ], [ nil, nil ] ])
+    end
+
+    it "records the difference between the printed and the parsed totals" do
+      import = create(:import, account:)
+      importer = ->(_path) { result_with(rows: [ row("Compra") ], printed_total_cents: 5000, parsed_total_cents: 3766) }
+
+      described_class.new(import, importer:).call
+
+      expect(import.reload).to be_completed
+      expect(import.total_mismatch_cents).to eq(1234)
+    end
+
+    it "records no difference when the totals match" do
+      import = create(:import, account:)
+      importer = ->(_path) { result_with(rows: [ row("Compra") ], printed_total_cents: 5000, parsed_total_cents: 5000) }
+
+      described_class.new(import, importer:).call
+
+      expect(import.reload).to be_completed
+      expect(import.total_mismatch_cents).to be_nil
+    end
+  end
+
+  describe "a file that fails" do
+    it "fails an XP statement sent to a Nubank card account" do
+      card = create(:account, user:, kind: "nubank_card")
+      import = import_with("xp_card.pdf", account: card)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Arquivo não reconhecido como Cartão Nubank")
+      expect(Transaction.count).to eq(0)
+    end
+
+    it "fails with the line number and the line text cut at 80 characters" do
+      import = create(:import, account:)
+      text = "10/08/2026,abc,c4e6a8b0-2d4f-4a6b-9c8d-3f2a4b5c6d03,Pagamento de fatura com uma descrição bem longa"
+      importer = ->(_path) { raise Importers::UnreadableLine.new(line_number: 4, text:) }
+
+      described_class.new(import, importer:).call
+
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Linha 4 não pôde ser lida: #{text[0, 77]}...")
+      expect(import.error_message.delete_prefix("Linha 4 não pôde ser lida: ").length).to eq(80)
+      expect(Transaction.count).to eq(0)
+    end
+
+    it "fails on an unexpected error and logs the import id and the error class" do
+      import = create(:import, account:)
+      importer = ->(_path) { raise "pdftotext quebrou" }
+      allow(Rails.logger).to receive(:error)
+
+      described_class.new(import, importer:).call
+
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Erro inesperado ao processar o arquivo")
+      expect(Transaction.count).to eq(0)
+      expect(Rails.logger).to have_received(:error).with("[Import #{import.id}] RuntimeError: pdftotext quebrou")
+    end
+
+    it "rolls back the inserted transactions when completing fails" do
+      import = import_with("nubank_checking.csv", account:)
+      inserted_before_error = nil
+      allow(import).to receive(:complete) do
+        inserted_before_error = Transaction.where(import_id: import.id).count
+        raise ActiveRecord::StatementInvalid, "conexão perdida"
+      end
+
+      described_class.new(import).call
+
+      expect(inserted_before_error).to eq(3)
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Erro inesperado ao processar o arquivo")
+      expect(Transaction.count).to eq(0)
+    end
+  end
+end

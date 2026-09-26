@@ -495,18 +495,18 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Service spec: o CSV de fixture → `completed`, `imported_count` igual ao número de linhas distintas e transações com os campos do `Result`; o status passou por `processing` (IMP-07, IMP-09)
-- [ ] Service spec: `Identificador` repetido no arquivo e `Identificador` já gravado na conta viram `skipped_count`; o mesmo `Identificador` em outra conta é importado (IMP-24, IMP-26, IMP-45)
-- [ ] Service spec: CSV só com cabeçalho → `completed` com 0 e 0 (IMP-42)
-- [ ] Service spec: fatura com duas linhas idênticas grava as duas (IMP-29)
-- [ ] Service spec: linha "Pagamento de fatura" com as regras padrão → Transferência com `rule`; linha sem regra → categoria e origem nulas (IMP-31, IMP-33)
-- [ ] Service spec: fatura XP numa conta `nubank_card` → `failed` com "Arquivo não reconhecido como Cartão Nubank" e zero transações (IMP-10)
-- [ ] Service spec: importer que levanta `UnreadableLine` → `failed` com "Linha 4 não pôde ser lida: <texto truncado em 80>" e zero transações (IMP-11)
-- [ ] Service spec: importer que levanta `RuntimeError` → `failed` com "Erro inesperado ao processar o arquivo", zero transações e log com o id e a classe (IMP-12)
-- [ ] Service spec: erro no `complete`, depois do `insert_all` → nenhuma transação fica gravada (IMP-13, IMP-34)
-- [ ] Service spec: `Result` com totais divergentes → `completed` com `total_mismatch_cents` igual à diferença; totais iguais → nil (IMP-36, IMP-37)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 10+ exemplos novos, nenhum removido
+- [x] Service spec: o CSV de fixture → `completed`, `imported_count` igual ao número de linhas distintas e transações com os campos do `Result`; o status passou por `processing` (IMP-07, IMP-09)
+- [x] Service spec: `Identificador` repetido no arquivo e `Identificador` já gravado na conta viram `skipped_count`; o mesmo `Identificador` em outra conta é importado (IMP-24, IMP-26, IMP-45)
+- [x] Service spec: CSV só com cabeçalho → `completed` com 0 e 0 (IMP-42)
+- [x] Service spec: fatura com duas linhas idênticas grava as duas (IMP-29)
+- [x] Service spec: linha "Pagamento de fatura" com as regras padrão → Transferência com `rule`; linha sem regra → categoria e origem nulas (IMP-31, IMP-33)
+- [x] Service spec: fatura XP numa conta `nubank_card` → `failed` com "Arquivo não reconhecido como Cartão Nubank" e zero transações (IMP-10)
+- [x] Service spec: importer que levanta `UnreadableLine` → `failed` com "Linha 4 não pôde ser lida: <texto truncado em 80>" e zero transações (IMP-11)
+- [x] Service spec: importer que levanta `RuntimeError` → `failed` com "Erro inesperado ao processar o arquivo", zero transações e log com o id e a classe (IMP-12)
+- [x] Service spec: erro no `complete`, depois do `insert_all` → nenhuma transação fica gravada (IMP-13, IMP-34)
+- [x] Service spec: `Result` com totais divergentes → `completed` com `total_mismatch_cents` igual à diferença; totais iguais → nil (IMP-36, IMP-37)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 10+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
