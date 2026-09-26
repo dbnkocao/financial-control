@@ -202,7 +202,7 @@ Repositório ainda sem código Rails: não há padrão local a seguir além das 
 - **Rules** (lidas na amostra de 2026-09):
   - reconhece por `Cartão XP` + `Vencimento` seguido, na linha de baixo, de `dd/mm/aaaa`; falta → `UnrecognizedFile`
   - candidata = linha começando com `dd/mm/aa ` (ano de 2 dígitos); formato `dd/mm/aa  descrição  [-]1.234,56  [US$]`; candidata fora do formato → `UnreadableLine`; linhas `Subtotal` e cabeçalhos por portador são ignorados por não serem candidatas
-  - sinal: valor da fatura invertido (`62,00` → `-6200`; `-4.822,03` → `+482203`) (IMP-16/17)
+  - sinal: valor da fatura invertido (`47,30` → `-4730`; `-3.915,60` → `+391560`) (IMP-16/17)
   - `occurred_on` = data impressa (parcela mantém a data da compra original, IMP-20)
   - total impresso: `Despesas até a emissão desta fatura X`; total interpretado: soma dos valores positivos da fatura (conferido na amostra: 4.910,97 = 4.910,97)
 - **Dependencies**: `PdfText`, `Importers::Format`

@@ -16,8 +16,8 @@ RSpec.describe Importers::Format do
   describe ".cents_from_br" do
     it "converts a Brazilian formatted amount to signed cents" do
       expect(described_class.cents_from_br("1.234,56")).to eq(123456)
-      expect(described_class.cents_from_br("-4.822,03")).to eq(-482203)
-      expect(described_class.cents_from_br("62,00")).to eq(6200)
+      expect(described_class.cents_from_br("-3.915,60")).to eq(-391560)
+      expect(described_class.cents_from_br("47,30")).to eq(4730)
     end
   end
 

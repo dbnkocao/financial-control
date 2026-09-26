@@ -230,7 +230,7 @@ T14 → T15 → T16
 **Done when**:
 
 - [x] Unit: `cents_from_decimal("-65.00") == -6500` e `cents_from_decimal("1200.50") == 120050` (IMP-15)
-- [x] Unit: `cents_from_br("1.234,56") == 123456` e `cents_from_br("-4.822,03") == -482203`
+- [x] Unit: `cents_from_br("1.234,56") == 123456` e `cents_from_br("-3.915,60") == -391560`
 - [x] Unit: `month_from_pt` cobre os 12 meses (JAN..DEZ)
 - [x] Unit: `reference_month` sem parcela → dia 1 de `occurred_on` (IMP-18)
 - [x] Unit: com "Parcela 3/10", em qualquer caixa, e vencimento → dia 1 do vencimento (IMP-19)
@@ -412,8 +412,8 @@ T14 → T15 → T16
 **Done when**:
 
 - [ ] Unit:
-  - compra `62,00` → `-6200` (IMP-16);
-  - crédito `-4.822,03` → `482203` (IMP-17);
+  - compra `47,30` → `-4730` (IMP-16);
+  - crédito `-3.915,60` → `391560` (IMP-17);
   - descrição idêntica à do arquivo (IMP-23).
 - [ ] Unit: linha "Parcela 2/5" de compra de 2025 → `occurred_on` com a data de 2025 e `reference_month` no mês do vencimento (IMP-19, IMP-20)
 - [ ] Unit: `statement_due_on` igual à data impressa abaixo de "Vencimento" (IMP-22)
