@@ -15,10 +15,10 @@ Corroborated across multiple features. Safe to apply as guidance.
 - last seen: 2026-09-26T18:43:35Z
 
 ### L-007 - Give every failure branch of a route in scope its own acceptance criterion with an exact outcome, not only the happy path
-- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 1
 - features: authentication, categories
 - evidence: R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec) (+1 more)
-- last seen: 2026-09-26T17:29:40Z
+- last seen: 2026-09-27T00:46:25Z
 
 ### L-008 - Assert the owner of a created record with other users present before and after the session user, so a wrong-owner bug cannot pass when only one user exists
 - signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `requests` · harmful: 0
@@ -37,6 +37,12 @@ Corroborated across multiple features. Safe to apply as guidance.
 - features: accounts, categories
 - evidence: ACCT-06 app/models/account.rb:10 (spec) (+1 more)
 - last seen: 2026-09-26T17:29:40Z
+
+### L-017 - When an acceptance criterion displays a signed amount, state how a negative value is shown
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: imports, categorization
+- evidence: IMP-36 / app/services/importers/result.rb:6 (spec) (+1 more)
+- last seen: 2026-09-27T00:46:25Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -108,12 +114,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M42-M45 / IMP-14 / spec/models/import_spec.rb:58-81 (models)
 - last seen: 2026-09-26T18:43:35Z
 
-### L-017 - When an acceptance criterion displays a signed amount, state how a negative value is shown
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: imports
-- evidence: IMP-36 / app/services/importers/result.rb:6 (spec)
-- last seen: 2026-09-26T18:43:35Z
-
 ### L-018 - Test a re-run acceptance criterion by running the real flow twice on the same input, not by pre-seeding rows through factories, so guards that depend on the previous run's final state are exercised
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
 - features: imports
@@ -125,6 +125,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: imports
 - evidence: R1-05 app/services/importers/nubank_card.rb:59 / IMP-21 / spec/services/importers/nubank_card_spec.rb:30-35 (parsers)
 - last seen: 2026-09-26T18:53:46Z
+
+### L-020 - Assert the rendered content inside a Turbo Stream replace or update template, not only that a stream with that action and target exists
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: categorization
+- evidence: M30 app/views/transactions/update.turbo_stream.erb:6 (requests)
+- last seen: 2026-09-27T00:46:25Z
+
+### L-021 - Give every clause of a compound acceptance criterion its own assertion, not only the first clause
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: categorization
+- evidence: CATZ-23 M29 app/services/category_rule_creation.rb:26 (requests)
+- last seen: 2026-09-27T00:46:25Z
+
+### L-022 - Test a service's atomicity by forcing a failure after its first write and asserting that every write was rolled back
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
+- features: categorization
+- evidence: M12 app/services/category_rule_creation.rb:13 (services)
+- last seen: 2026-09-27T00:46:25Z
+
+### L-023 - Test the non-Turbo HTML fallback of every Turbo Stream action that a task defines, including its redirect status
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: categorization
+- evidence: M31 app/controllers/transactions_controller.rb:18 (requests)
+- last seen: 2026-09-27T00:46:25Z
+
+### L-024 - When an acceptance criterion links to a page that a later slice builds, state the exact URL the link uses until that page exists
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: categorization
+- evidence: CATZ-02 spec/requests/transactions_spec.rb:49 (spec)
+- last seen: 2026-09-27T00:46:25Z
 
 ## Quarantined (failed when applied - ignore)
 

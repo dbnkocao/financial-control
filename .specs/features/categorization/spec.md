@@ -126,32 +126,32 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CATZ-01 | P1: Fila - AC 1 | T2, T4 | Implementing |
-| CATZ-02 | P1: Fila - AC 2 | T4 | Implementing |
-| CATZ-03 | P1: Fila - AC 3 | T2, T4 | Implementing |
-| CATZ-04 | P1: Fila - AC 4 | T2, T4 | Implementing |
-| CATZ-05 | P1: Fila - AC 5 | T2, T5 | Implementing |
-| CATZ-06 | P1: Fila - AC 6 | T5 | Implementing |
-| CATZ-07 | P1: Fila - AC 7 | T2, T5 | Implementing |
-| CATZ-08 | P1: Fila - AC 8 | T5 | Implementing |
-| CATZ-09 | P1: Fila - AC 9 | T2, T4 | Implementing |
-| CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | Implementing |
-| CATZ-11 | P1: Criar regra - AC 2 | T3 | Implementing |
-| CATZ-12 | P1: Criar regra - AC 3 | T6 | Implementing |
-| CATZ-13 | P1: Criar regra - AC 4 | T3 | Implementing |
-| CATZ-14 | P1: Criar regra - AC 5 | T3 | Implementing |
-| CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | Implementing |
-| CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | Implementing |
-| CATZ-17 | P1: Criar regra - AC 8 | T6 | Implementing |
-| CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | Implementing |
-| CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | Implementing |
-| CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | Implementing |
-| CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | Implementing |
-| CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | Implementing |
-| CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1, T3 | Implementing |
-| CATZ-24 | P2: Gerenciar regras - AC 5 | T7 | Implementing |
+| CATZ-01 | P1: Fila - AC 1 | T2, T4 | Verified |
+| CATZ-02 | P1: Fila - AC 2 | T4 | Verified |
+| CATZ-03 | P1: Fila - AC 3 | T2, T4 | Verified |
+| CATZ-04 | P1: Fila - AC 4 | T2, T4 | Verified |
+| CATZ-05 | P1: Fila - AC 5 | T2, T5 | Verified |
+| CATZ-06 | P1: Fila - AC 6 | T5 | Verified |
+| CATZ-07 | P1: Fila - AC 7 | T2, T5 | Verified |
+| CATZ-08 | P1: Fila - AC 8 | T5 | Verified |
+| CATZ-09 | P1: Fila - AC 9 | T2, T4 | Verified |
+| CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | Verified |
+| CATZ-11 | P1: Criar regra - AC 2 | T3 | Verified |
+| CATZ-12 | P1: Criar regra - AC 3 | T6 | Verified |
+| CATZ-13 | P1: Criar regra - AC 4 | T3 | Verified |
+| CATZ-14 | P1: Criar regra - AC 5 | T3 | Verified |
+| CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | Verified |
+| CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | Verified |
+| CATZ-17 | P1: Criar regra - AC 8 | T6 | Verified |
+| CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | Verified |
+| CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | Verified |
+| CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | Verified |
+| CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | Verified |
+| CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | Verified |
+| CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1, T3 | Verified |
+| CATZ-24 | P2: Gerenciar regras - AC 5 | T7 | Verified |
 
-**Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
+**Coverage:** 24 total, 24 mapped to tasks, 0 unmapped
 
 ---
 

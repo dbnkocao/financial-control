@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/categorization/spec.md`
 **Design**: não há arquivo próprio. Reaproveita o `CategoryMatcher` da slice imports (spec, Assumption "Matcher de regra"). As decisões abaixo ficam nas tarefas.
-**Status**: Draft
+**Status**: Done
 
 ### Decisões desta slice
 

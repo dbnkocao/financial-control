@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 20,
+  "next_id": 25,
   "lessons": [
     {
       "id": "L-001",
@@ -127,13 +127,13 @@
         "categories"
       ],
       "recurrence": 2,
-      "harmful": 0,
+      "harmful": 1,
       "evidence": [
         "R2-8 app/controllers/passwords_controller.rb:21; AUTH-13 mismatched confirmation unspecified (spec)",
         "CAT-03 registration response on defaults failure app/controllers/registrations_controller.rb:11 (spec)"
       ],
       "created": "2026-09-26T01:29:06Z",
-      "last_seen": "2026-09-26T17:29:40Z"
+      "last_seen": "2026-09-27T00:46:25Z"
     },
     {
       "id": "L-008",
@@ -309,17 +309,19 @@
       "text": "When an acceptance criterion displays a signed amount, state how a negative value is shown",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "imports"
+        "imports",
+        "categorization"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "IMP-36 / app/services/importers/result.rb:6 (spec)"
+        "IMP-36 / app/services/importers/result.rb:6 (spec)",
+        "CATZ-01 spec/requests/transactions_spec.rb:38 (spec)"
       ],
       "created": "2026-09-26T18:43:35Z",
-      "last_seen": "2026-09-26T18:43:35Z"
+      "last_seen": "2026-09-27T00:46:25Z"
     },
     {
       "id": "L-018",
@@ -356,6 +358,96 @@
       ],
       "created": "2026-09-26T18:53:46Z",
       "last_seen": "2026-09-26T18:53:46Z"
+    },
+    {
+      "id": "L-020",
+      "key": "surviving_mutant::assert the rendered content inside a turbo stream replace or update template not only that a stream with that action and target exists",
+      "text": "Assert the rendered content inside a Turbo Stream replace or update template, not only that a stream with that action and target exists",
+      "signal": "surviving_mutant",
+      "scope": "requests",
+      "status": "candidate",
+      "features": [
+        "categorization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M30 app/views/transactions/update.turbo_stream.erb:6 (requests)"
+      ],
+      "created": "2026-09-27T00:46:25Z",
+      "last_seen": "2026-09-27T00:46:25Z"
+    },
+    {
+      "id": "L-021",
+      "key": "ac_gap::give every clause of a compound acceptance criterion its own assertion not only the first clause",
+      "text": "Give every clause of a compound acceptance criterion its own assertion, not only the first clause",
+      "signal": "ac_gap",
+      "scope": "requests",
+      "status": "candidate",
+      "features": [
+        "categorization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CATZ-23 M29 app/services/category_rule_creation.rb:26 (requests)"
+      ],
+      "created": "2026-09-27T00:46:25Z",
+      "last_seen": "2026-09-27T00:46:25Z"
+    },
+    {
+      "id": "L-022",
+      "key": "surviving_mutant::test a service s atomicity by forcing a failure after its first write and asserting that every write was rolled back",
+      "text": "Test a service's atomicity by forcing a failure after its first write and asserting that every write was rolled back",
+      "signal": "surviving_mutant",
+      "scope": "services",
+      "status": "candidate",
+      "features": [
+        "categorization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M12 app/services/category_rule_creation.rb:13 (services)"
+      ],
+      "created": "2026-09-27T00:46:25Z",
+      "last_seen": "2026-09-27T00:46:25Z"
+    },
+    {
+      "id": "L-023",
+      "key": "surviving_mutant::test the non turbo html fallback of every turbo stream action that a task defines including its redirect status",
+      "text": "Test the non-Turbo HTML fallback of every Turbo Stream action that a task defines, including its redirect status",
+      "signal": "surviving_mutant",
+      "scope": "requests",
+      "status": "candidate",
+      "features": [
+        "categorization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M31 app/controllers/transactions_controller.rb:18 (requests)"
+      ],
+      "created": "2026-09-27T00:46:25Z",
+      "last_seen": "2026-09-27T00:46:25Z"
+    },
+    {
+      "id": "L-024",
+      "key": "spec_precision_gap::when an acceptance criterion links to a page that a later slice builds state the exact url the link uses until that page exists",
+      "text": "When an acceptance criterion links to a page that a later slice builds, state the exact URL the link uses until that page exists",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "categorization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CATZ-02 spec/requests/transactions_spec.rb:49 (spec)"
+      ],
+      "created": "2026-09-27T00:46:25Z",
+      "last_seen": "2026-09-27T00:46:25Z"
     }
   ]
 }
