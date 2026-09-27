@@ -18,11 +18,7 @@
     <% @report.rows.each do |row| %>
       <tr>
         <td class="px-4 py-3 font-medium">
-          <% if row.category %>
-            <%= link_to row.category.name, transactions_path(month: month_param(@report.month), category_id: row.category.id), class: "hover:underline" %>
-          <% else %>
-            <%= link_to "Sem categoria", transactions_path(uncategorized: 1, month: month_param(@report.month)), class: "hover:underline" %>
-          <% end %>
+          <%= link_to row.category&.name || "Sem categoria", spending_transactions_path(row.category, @report.month), class: "hover:underline" %>
         </td>
         <td class="px-4 py-3 text-right tabular-nums"><%= money(row.spent_cents) %></td>
       </tr>

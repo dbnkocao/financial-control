@@ -303,15 +303,15 @@ T7
 
 **Done when**:
 
-- [ ] Request spec: cabeçalhos de mês em ordem cronológica, cada um linkando para `/reports/aaaa-mm` (REP-12, REP-16)
-- [ ] Request spec: linhas por nome e "Sem categoria" por último, com valores exatos por célula. Categoria `transfer` não aparece (REP-13)
-- [ ] Request spec: com 3 meses, o total de cada coluna é igual ao total mostrado em `/reports/aaaa-mm` daquele mês (REP-14)
-- [ ] Request spec: célula de categoria linka para `/transactions?month=aaaa-mm&category_id=<id>`, e célula "Sem categoria" para `/transactions?uncategorized=1&month=aaaa-mm` (REP-15)
-- [ ] Request spec: com 2 meses de dado, só 2 colunas (REP-20)
-- [ ] Request spec: usuário sem transação vê `data-component="empty-state"` com o link para `/imports/new` (REP-17); com transação só de outro usuário, também (L-008)
-- [ ] Request spec: o `nav` tem "Relatórios" apontando para `/reports`, com `aria-current="page"` em `/reports` e `/reports/aaaa-mm` (REP-23)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
-- [ ] Test count: 8+ exemplos novos, nenhum removido
+- [x] Request spec: cabeçalhos de mês em ordem cronológica, cada um linkando para `/reports/aaaa-mm` (REP-12, REP-16)
+- [x] Request spec: linhas por nome e "Sem categoria" por último, com valores exatos por célula. Categoria `transfer` não aparece (REP-13)
+- [x] Request spec: com 3 meses, o total de cada coluna é igual ao total mostrado em `/reports/aaaa-mm` daquele mês (REP-14)
+- [x] Request spec: célula de categoria linka para `/transactions?month=aaaa-mm&category_id=<id>`, e célula "Sem categoria" para `/transactions?uncategorized=1&month=aaaa-mm` (REP-15)
+- [x] Request spec: com 2 meses de dado, só 2 colunas (REP-20)
+- [x] Request spec: usuário sem transação vê `data-component="empty-state"` com o link para `/imports/new` (REP-17); com transação só de outro usuário, também (L-008)
+- [x] Request spec: o `nav` tem "Relatórios" apontando para `/reports`, com `aria-current="page"` em `/reports` e `/reports/aaaa-mm` (REP-23)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
+- [x] Test count: 8+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

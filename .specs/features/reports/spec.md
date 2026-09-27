@@ -83,6 +83,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 4. WHEN o usuário clica numa célula THEN o sistema SHALL abrir `/transactions?month=aaaa-mm&category_id=<id>` (ou `uncategorized=1&month=aaaa-mm` para "Sem categoria").
 5. WHEN o usuário clica no cabeçalho de um mês THEN o sistema SHALL abrir `/reports/aaaa-mm`.
 6. WHILE o usuário não tem nenhuma transação, WHEN ele abre `/reports` THEN o sistema SHALL mostrar o estado vazio com link para `/imports/new`.
+7. The system SHALL mostrar no `nav` o link "Relatórios" para `/reports`, marcado com `aria-current="page"` em `/reports` e em `/reports/aaaa-mm`.
 
 **Independent Test**: com transações em 3 meses, abrir `/reports` e conferir que o total de cada coluna bate com o relatório do mês.
 
@@ -142,8 +143,9 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | REP-20 | Edge Cases - menos de 12 meses | T3, T6 | Pending |
 | REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Pending |
 | REP-22 | P1: Mês - AC 12 | T4 | Pending |
+| REP-23 | P1: Histórico - AC 7 | T6 | Pending |
 
-**Coverage:** 22 total, 22 mapped to tasks, 0 unmapped (REP-23 entra no T6)
+**Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
 
 ---
 

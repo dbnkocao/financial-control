@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   resources :imports, only: %i[ index new create show destroy ]
   resources :transactions, only: %i[ index update ]
   resources :category_rules, only: %i[ index create edit update destroy ]
-  resources :reports, only: %i[ show ], param: :month, constraints: { month: /\d{4}-(0[1-9]|1[0-2])/ }
+  resources :reports, only: %i[ index show ], param: :month, constraints: { month: /\d{4}-(0[1-9]|1[0-2])/ }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

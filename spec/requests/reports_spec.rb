@@ -137,4 +137,100 @@ RSpec.describe "Reports", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
   end
+
+  describe "GET /reports" do
+    def months_in_header = css_select("thead th").drop(1).map { |cell| cell.text.strip }
+
+    before do
+      transaction(-10000, category: transport, reference_month: Date.new(2026, 7, 1))
+      transaction(3000, category: transport, reference_month: Date.new(2026, 7, 1))
+      transaction(-4000, category: groceries, reference_month: Date.new(2026, 8, 1))
+      transaction(-2500, reference_month: Date.new(2026, 8, 1))
+      transaction(3000, category: groceries, reference_month: Date.new(2026, 9, 1))
+      transaction(-300000, category: create(:category, user: user, name: "Transferência", kind: "transfer"), reference_month: Date.new(2026, 9, 1))
+    end
+
+    it "shows months in chronological order, each linking to its monthly report" do
+      get reports_path
+
+      expect(response).to have_http_status(:ok)
+      expect(months_in_header).to eq([ "07/2026", "08/2026", "09/2026" ])
+      %w[2026-07 2026-08 2026-09].each do |segment|
+        assert_select "thead th a[href=?]", report_path(segment)
+      end
+    end
+
+    it "lists categories by name, then uncategorized, with each cell's spending and a total per month" do
+      get reports_path
+
+      expect(rows).to eq([
+        [ "Mercado", "", "R$ 40,00", "-R$ 30,00" ],
+        [ "Transporte", "R$ 70,00", "", "" ],
+        [ "Sem categoria", "", "R$ 25,00", "" ],
+        [ "Total", "R$ 70,00", "R$ 65,00", "-R$ 30,00" ]
+      ])
+    end
+
+    it "matches each month's total with the monthly report" do
+      get reports_path
+      history_totals = rows.last.drop(1)
+
+      monthly_totals = %w[2026-07 2026-08 2026-09].map do |segment|
+        get report_path(segment)
+        rows.last.last
+      end
+
+      expect(history_totals).to eq(monthly_totals)
+    end
+
+    it "links category cells to the month's category transactions and uncategorized cells to the month's queue" do
+      get reports_path
+
+      assert_select "tbody tr:nth-child(1) td a[href=?]", transactions_path(month: "2026-08", category_id: groceries.id), text: "R$ 40,00"
+      assert_select "tbody tr:nth-child(2) td a[href=?]", transactions_path(month: "2026-07", category_id: transport.id), text: "R$ 70,00"
+      assert_select "tbody tr:nth-child(3) td a[href=?]", transactions_path(uncategorized: 1, month: "2026-08"), text: "R$ 25,00"
+    end
+
+    it "shows only the months with data when there are fewer than 12" do
+      get reports_path
+
+      expect(months_in_header.size).to eq(3)
+    end
+
+    it "redirects a visitor without a session to the login page" do
+      delete session_path
+
+      get reports_path
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "GET /reports without transactions" do
+    it "shows the empty state with a link to import, even when another user has transactions" do
+      create(:transaction, reference_month: month)
+
+      get reports_path
+
+      assert_select "[data-component=empty-state]" do
+        assert_select "*", text: /Nenhuma transação importada/
+        assert_select "a[href=?]", new_import_path
+      end
+      assert_select "table", count: 0
+    end
+  end
+
+  describe "navigation" do
+    it "links Relatórios to the history and marks it current on the history and monthly pages" do
+      get accounts_path
+      assert_select "nav a[href=?]:not([aria-current])", reports_path, text: "Relatórios"
+
+      get reports_path
+      assert_select "nav a[href=?][aria-current=page]", reports_path, text: "Relatórios"
+
+      get report_path("2026-08")
+      assert_select "nav a[href=?][aria-current=page]", reports_path, text: "Relatórios"
+    end
+  end
 end

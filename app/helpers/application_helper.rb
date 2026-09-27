@@ -21,4 +21,12 @@ module ApplicationHelper
   end
 
   def month_param(month) = month.strftime("%Y-%m")
+
+  def spending_transactions_path(category, month)
+    if category
+      transactions_path(month: month_param(month), category_id: category.id)
+    else
+      transactions_path(uncategorized: 1, month: month_param(month))
+    end
+  end
 end
