@@ -25,7 +25,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
   - `rows`: categorias `expense` com gasto em algum desses meses, por nome, e "Sem categoria" por último quando houver.
   - `cell_cents(category, month)` e `total_cents(month)`. Células usam o mesmo `spending`, então o total de cada coluna bate com `MonthlyReport` (REP-14).
 - **Rotas.**
-  - `root "reports#latest"` redireciona com 302 para o mês inicial (REP-01).
+  - `root "latest_reports#show"` redireciona com 302 para o mês inicial (REP-01). É um controller próprio porque a skill `rails-dev` não aceita ação fora das sete do CRUD.
   - `get "reports" => "reports#index"` mostra o histórico.
   - `get "reports/:month" => "reports#show"`, com a restrição `month: /\d{4}-(0[1-9]|1[0-2])/`. Um segmento fora do formato não casa com a rota e responde 404 (REP-10).
 - **Links.**
@@ -254,7 +254,7 @@ T7
 
 ### T5: `GET /` abre o relatório
 
-**What**: `root "reports#latest"`, no lugar do `redirect("/accounts")` provisório. `ReportsController#latest` redireciona com 302 para `report_path(MonthlyReport.initial_month_for(Current.user).strftime("%Y-%m"))`. `spec/requests/root_spec.rb` é reescrito para o novo comportamento.
+**What**: `root "latest_reports#show"`, no lugar do `redirect("/accounts")` provisório. `LatestReportsController#show` redireciona com 302 para `report_path(month_param(MonthlyReport.initial_month_for(Current.user)))`. `spec/requests/root_spec.rb` é reescrito para o novo comportamento.
 **Where**: `config/routes.rb` (modify)
 **Depends on**: T4
 **Reuses**: `MonthlyReport.initial_month_for`
@@ -267,13 +267,13 @@ T7
 
 **Done when**:
 
-- [ ] Request spec: com transação no mês corrente, `GET /` → 302 para `/reports/<mês corrente>` (REP-01)
-- [ ] Request spec: sem transação no mês corrente, → 302 para o mês mais recente com dado do usuário. Outro usuário com dado mais recente não interfere (REP-01, L-008)
-- [ ] Request spec: sem nenhuma transação, → 302 para `/reports/<mês corrente>` (REP-01)
-- [ ] Request spec: sem sessão, `GET /` redireciona para `/session/new`
-- [ ] Request spec: o link "Ver relatório" do estado "Tudo categorizado" chega ao relatório (CATZ-02, seguindo o redirect)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 5+ exemplos, com os exemplos antigos de `root_spec.rb` substituídos pelo novo comportamento
+- [x] Request spec: com transação no mês corrente, `GET /` → 302 para `/reports/<mês corrente>` (REP-01)
+- [x] Request spec: sem transação no mês corrente, → 302 para o mês mais recente com dado do usuário. Outro usuário com dado mais recente não interfere (REP-01, L-008)
+- [x] Request spec: sem nenhuma transação, → 302 para `/reports/<mês corrente>` (REP-01)
+- [x] Request spec: sem sessão, `GET /` redireciona para `/session/new`
+- [x] Request spec: o link "Ver relatório" do estado "Tudo categorizado" chega ao relatório (CATZ-02, seguindo o redirect)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 5+ exemplos, com os exemplos antigos de `root_spec.rb` substituídos pelo novo comportamento
 
 **Tests**: integration
 **Gate**: full
