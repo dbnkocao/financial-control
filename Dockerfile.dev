@@ -2,8 +2,14 @@ FROM ruby:4.0.7-slim
 
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
-      build-essential curl git libpq-dev libyaml-dev pkg-config postgresql-client poppler-utils && \
+      build-essential curl git libpq-dev libyaml-dev pkg-config postgresql-client poppler-utils nodejs npm && \
     rm -rf /var/lib/apt/lists/*
+
+# Must match Playwright::COMPATIBLE_PLAYWRIGHT_VERSION of the playwright-ruby-client gem.
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npm install -g playwright@1.63.0 && \
+    playwright install --with-deps chromium && \
+    rm -rf /var/lib/apt/lists/* /root/.npm
 
 ARG UID=1000
 ARG GID=1000

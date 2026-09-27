@@ -331,8 +331,8 @@ T7
   - cadastro;
   - conta "Cartão XP" (`xp_card`);
   - importação de `spec/fixtures/files/xp_card.pdf` com `perform_enqueued_jobs`;
-  - na fila "Sem categoria", uma transação categorizada como "Mercado";
-  - abertura de `/reports/2026-09`, mês do vencimento 09/09/2026.
+  - na fila "Sem categoria", a parcela "CURSO EXEMPLO - Parcela 2/5" (R$ 150,00) categorizada como "Educação". Só parcela cai no mês de vencimento (AD-002); "SUPERMERCADO EXEMPLO", de 03/08, cai em 2026-08;
+  - abertura de `/reports/2026-09`, mês do vencimento 09/09/2026, e de `/reports/2026-08`, onde fica o pagamento de fatura.
 - AD-011 registrada em `.specs/STATE.md`, e o Independent Test da jornada atualizado na spec.
 
 **Where**: `spec/system/main_journey_spec.rb`
@@ -347,10 +347,10 @@ T7
 
 **Done when**:
 
-- [ ] System spec: depois da jornada, `/reports/2026-09` mostra "Mercado" com o valor exato da transação categorizada, e a linha de pagamento de fatura não aparece (REP-18)
-- [ ] O Chromium roda headless dentro do container `web` sem passo manual depois de `docker compose build web`
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
-- [ ] Test count: 1 system spec novo, nenhum removido
+- [x] System spec: depois da jornada, `/reports/2026-09` mostra "Educação" com `R$ 150,00`, e `/reports/2026-08`, mês do pagamento de fatura, não mostra linha "Transferência" (REP-18)
+- [x] O Chromium roda headless dentro do container `web` sem passo manual depois de `docker compose build web`
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`
+- [x] Test count: 1 system spec novo, nenhum removido
 
 **Tests**: e2e
 **Gate**: build

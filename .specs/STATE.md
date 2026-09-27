@@ -84,6 +84,14 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-25
 - **Status**: active
 
+### AD-011
+- **Decision**: A jornada Playwright é um RSpec system spec em `spec/system`, com `capybara-playwright-driver` e Chromium headless. Ela roda no container `web` com `docker compose run --rm web bundle exec rspec spec/system`. `Dockerfile.dev` instala Node e `playwright@1.63.0`, a versão de `Playwright::COMPATIBLE_PLAYWRIGHT_VERSION` do gem.
+- **Reason**: um runner só (RSpec), o banco de teste com limpeza transacional e o importador rodando via `perform_enqueued_jobs`, sem servidor separado nem `package.json`.
+- **Trade-off**: a imagem de desenvolvimento cresce com Node e Chromium; subir o gem `playwright-ruby-client` exige subir a versão do `playwright` no `Dockerfile.dev` junto.
+- **Scope**: reports, deploy
+- **Date**: 2026-09-26
+- **Status**: active
+
 ## Handoff
 
 - **Updated**: 2026-09-26

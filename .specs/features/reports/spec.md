@@ -99,7 +99,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 
 1. WHEN um visitante se cadastra, cria a conta "Cartão XP", importa a fatura XP anonimizada, categoriza uma transação sem categoria e abre o relatório do mês de vencimento THEN o sistema SHALL mostrar a categoria escolhida com o valor daquela transação no relatório.
 
-**Independent Test**: `npx playwright test` verde com o fixture anonimizado.
+**Independent Test**: `docker compose run --rm web bundle exec rspec spec/system` verde com o fixture anonimizado (AD-011). A transação categorizada é a parcela "CURSO EXEMPLO - Parcela 2/5", porque só parcela cai no mês de vencimento (AD-002); compra à vista cai no mês de `occurred_on`.
 
 ---
 

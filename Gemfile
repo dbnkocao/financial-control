@@ -68,3 +68,8 @@ end
 gem "rails-i18n", "~> 8.1"
 
 gem "tailwindcss-rails", "~> 4.6"
+
+group :test do
+  gem "capybara", "~> 3.40"
+  gem "capybara-playwright-driver", "~> 0.5"
+end
