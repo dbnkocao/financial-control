@@ -23,7 +23,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 - **Histórico** é o service `ReportHistory.new(user)`:
   - `months`: os últimos 12 `reference_month` com qualquer transação do usuário, em ordem cronológica.
   - `rows`: categorias `expense` com gasto em algum desses meses, por nome, e "Sem categoria" por último quando houver.
-  - `cell_cents(row, month)` e `total_cents(month)`. Células usam o mesmo `spending`, então o total de cada coluna bate com `MonthlyReport` (REP-14).
+  - `cell_cents(category, month)` e `total_cents(month)`. Células usam o mesmo `spending`, então o total de cada coluna bate com `MonthlyReport` (REP-14).
 - **Rotas.**
   - `root "reports#latest"` redireciona com 302 para o mês inicial (REP-01).
   - `get "reports" => "reports#index"` mostra o histórico.
@@ -187,7 +187,7 @@ T7
 **What**: `ReportHistory.new(user)`: `months`, `rows`, `cell_cents(row, month)` e `total_cents(month)`, como em "Decisões desta slice". Célula sem gasto devolve `nil`, e a view mostra vazio.
 **Where**: `app/services/report_history.rb`
 **Depends on**: T2
-**Reuses**: `Transaction.spending`; o `Row` de `MonthlyReport`
+**Reuses**: `Transaction.spending`. As linhas são as próprias categorias, com `nil` para "Sem categoria"; o `Row` de `MonthlyReport` não serve, porque o histórico não tem um gasto único por linha
 **Requirement**: REP-12, REP-13, REP-14, REP-20, REP-21
 
 **Tools**:
@@ -197,14 +197,14 @@ T7
 
 **Done when**:
 
-- [ ] Service spec: com dado em 13 meses, `months` traz os 12 mais recentes em ordem cronológica e deixa o mais antigo fora (REP-12, L-019)
-- [ ] Service spec: com dado em 3 meses, `months` traz só os 3 (REP-20)
-- [ ] Service spec: mês só com transferência conta como mês com dado (Assumption "Mês com dado")
-- [ ] Service spec: `rows` traz as categorias `expense` com gasto em algum mês da janela, por nome, e "Sem categoria" por último só quando houver. Categoria com gasto só fora da janela não aparece (REP-13)
-- [ ] Service spec: `cell_cents` segue o sinal de REP-06 e REP-19, e `total_cents(month)` é igual a `MonthlyReport.new(user, month).total_cents` em cada mês de um cenário com 3 meses (REP-14)
-- [ ] Service spec: categoria que muda para `transfer` some das linhas (REP-21); transações de outros usuários ficam fora (L-008)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 7+ exemplos novos, nenhum removido
+- [x] Service spec: com dado em 13 meses, `months` traz os 12 mais recentes em ordem cronológica e deixa o mais antigo fora (REP-12, L-019)
+- [x] Service spec: com dado em 3 meses, `months` traz só os 3 (REP-20)
+- [x] Service spec: mês só com transferência conta como mês com dado (Assumption "Mês com dado")
+- [x] Service spec: `rows` traz as categorias `expense` com gasto em algum mês da janela, por nome, e "Sem categoria" por último só quando houver. Categoria com gasto só fora da janela não aparece (REP-13)
+- [x] Service spec: `cell_cents` segue o sinal de REP-06 e REP-19, e `total_cents(month)` é igual a `MonthlyReport.new(user, month).total_cents` em cada mês de um cenário com 3 meses (REP-14)
+- [x] Service spec: categoria que muda para `transfer` some das linhas (REP-21); transações de outros usuários ficam fora (L-008)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 7+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build
