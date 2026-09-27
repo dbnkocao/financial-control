@@ -132,10 +132,10 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-08 | P1: Fila - AC 8 | T5 | In Tasks |
 | CATZ-09 | P1: Fila - AC 9 | T2, T4 | In Tasks |
 | CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | In Tasks |
-| CATZ-11 | P1: Criar regra - AC 2 | T3 | In Tasks |
+| CATZ-11 | P1: Criar regra - AC 2 | T3 | Implementing |
 | CATZ-12 | P1: Criar regra - AC 3 | T6 | In Tasks |
-| CATZ-13 | P1: Criar regra - AC 4 | T3 | In Tasks |
-| CATZ-14 | P1: Criar regra - AC 5 | T3 | In Tasks |
+| CATZ-13 | P1: Criar regra - AC 4 | T3 | Implementing |
+| CATZ-14 | P1: Criar regra - AC 5 | T3 | Implementing |
 | CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | In Tasks |
 | CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | In Tasks |
 | CATZ-17 | P1: Criar regra - AC 8 | T6 | In Tasks |
@@ -143,7 +143,7 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | In Tasks |
 | CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | In Tasks |
 | CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | In Tasks |
-| CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | In Tasks |
+| CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | Implementing |
 | CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1 | Implementing |
 
 **Coverage:** 23 total, 23 mapped to tasks, 0 unmapped

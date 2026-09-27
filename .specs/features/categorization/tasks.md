@@ -185,14 +185,14 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Service spec: grava a regra, e as transações sem categoria do usuário cuja descrição contém o `pattern` recebem a categoria e `rule`; `categorized_count` é o número delas (CATZ-10, CATZ-11)
-- [ ] Service spec: transações já categorizadas, `rule` ou `manual`, não mudam (CATZ-13)
-- [ ] Service spec: `pattern` "FULANO DE TAL" categoriza "Transferência enviada pelo Pix - FULANO DE TAL - ..." (CATZ-14)
-- [ ] Service spec: com uma regra "Pix - FULANO DE TAL" já existente para outra categoria, criar "FULANO" aplica a regra mais longa (CATZ-22)
-- [ ] Service spec: transações de outro usuário com a mesma descrição não mudam
-- [ ] Service spec: `pattern` inválido → `false`, nenhuma regra gravada e nenhuma transação mudada
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Service spec: grava a regra, e as transações sem categoria do usuário cuja descrição contém o `pattern` recebem a categoria e `rule`; `categorized_count` é o número delas (CATZ-10, CATZ-11)
+- [x] Service spec: transações já categorizadas, `rule` ou `manual`, não mudam (CATZ-13)
+- [x] Service spec: `pattern` "FULANO DE TAL" categoriza "Transferência enviada pelo Pix - FULANO DE TAL - ..." (CATZ-14)
+- [x] Service spec: com uma regra "Pix - FULANO DE TAL" já existente para outra categoria, criar "FULANO" aplica a regra mais longa (CATZ-22)
+- [x] Service spec: transações de outro usuário com a mesma descrição não mudam
+- [x] Service spec: `pattern` inválido → `false`, nenhuma regra gravada e nenhuma transação mudada
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build
