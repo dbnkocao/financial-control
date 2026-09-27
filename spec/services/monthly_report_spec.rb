@@ -52,6 +52,20 @@ RSpec.describe MonthlyReport do
       expect(summary(described_class.new(user, month))).to eq([ [ "Mercado", 4000 ], [ nil, 49000 ] ])
     end
 
+    it "leaves out a category and the uncategorized row when their net spending is zero" do
+      transaction(-4000, category: groceries)
+      transaction(4000, category: groceries)
+      transaction(-1500)
+      transaction(1500)
+      transaction(-1000, category: transport)
+
+      report = described_class.new(user, month)
+
+      expect(summary(report)).to eq([ [ "Transporte", 1000 ] ])
+      expect(report.total_cents).to eq(1000)
+      expect(report.uncategorized_count).to eq(2)
+    end
+
     it "orders by spending descending and breaks ties by name" do
       zoo = create(:category, user: user, name: "Zoológico")
       transaction(-1000, category: zoo)

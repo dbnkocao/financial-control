@@ -67,6 +67,21 @@ RSpec.describe ReportHistory do
       expect(described_class.new(user).rows).to eq([ groceries ])
     end
 
+    it "leaves out a row whose net spending is zero in every month, keeping one that nets zero only across months" do
+      transaction(-100, category: groceries, reference_month: month(8))
+      transaction(100, category: groceries, reference_month: month(8))
+      transaction(-500, reference_month: month(9))
+      transaction(500, reference_month: month(9))
+      transaction(-100, category: transport, reference_month: month(8))
+      transaction(100, category: transport, reference_month: month(9))
+
+      history = described_class.new(user)
+
+      expect(history.rows).to eq([ transport ])
+      expect(history.months).to eq([ month(8), month(9) ])
+      expect(history.cell_cents(transport, month(9))).to eq(-100)
+    end
+
     it "drops a category that changes from expense to transfer" do
       transaction(-100, category: groceries, reference_month: month(9))
       transaction(-100, category: transport, reference_month: month(9))

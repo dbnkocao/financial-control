@@ -30,7 +30,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | Mês inicial de `GET /` | mês corrente; se não tiver transação, o mês mais recente com transação, mesmo que seja posterior ao corrente; se o usuário não tiver nenhuma, o mês corrente (estado vazio) | default do design (open item 2); mês futuro confirmado por Daniel em 2026-09-26 | y |
 | Como o gasto é exibido | gasto = −(soma de `amount_cents`) por categoria, então saída aparece positiva e estorno abate; saldo negativo (mais estorno que compra) aparece como `-R$ 12,00` | AD-001 guarda saída negativa; leitor espera gasto positivo | n |
 | Soma de "Sem categoria" | considera o sinal de todas as transações sem categoria (entrada sem categoria abate) | Key decision 5 manda contar tudo que está sem categoria; o aviso empurra a categorizar | n |
-| Categoria `expense` sem transação no mês | não aparece na tabela do mês | tabela curta; zero não responde a pergunta | n |
+| Categoria `expense` sem transação no mês, ou com gasto líquido zero | não aparece na tabela do mês; no histórico, a linha some quando o gasto líquido é zero em todos os meses da janela. Vale também para "Sem categoria", mas o aviso continua contando as transações | tabela curta; zero não responde a pergunta; confirmado por Daniel em 2026-09-26 | y |
 | Ordem das linhas no mês | gasto decrescente, empate por nome; "Sem categoria" sempre por último. Ordem por nome, aqui e no histórico, é a de `order(:name)` no PostgreSQL (collation do banco, igual a `/categories`) | o maior gasto primeiro responde "onde gasto" | n |
 | "Mês com dado" no histórico | mês com ao menos uma transação do usuário, de qualquer categoria | o design não define; qualquer importação marca o mês | n |
 | Ordem no histórico | meses em ordem cronológica nas colunas; categorias por nome nas linhas, "Sem categoria" por último | leitura da esquerda para a direita | n |
@@ -109,6 +109,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 - WHEN o usuário tem menos de 12 meses com dado THEN o sistema SHALL mostrar só os meses existentes no histórico.
 - WHEN uma categoria muda de `expense` para `transfer` THEN o sistema SHALL deixar de mostrá-la em todos os meses na próxima leitura.
 - WHILE o mês corrente não tem transação, WHEN o mês mais recente com transação é posterior ao corrente THEN `GET /` SHALL redirecionar (302) para esse mês.
+- WHEN o gasto líquido de uma categoria (ou de "Sem categoria") é zero no mês THEN o sistema SHALL omitir a linha em `/reports/aaaa-mm`; WHEN é zero em todos os meses do histórico THEN o sistema SHALL omitir a linha em `/reports`.
 
 ## Implicit-Requirement Sweep
 
@@ -146,8 +147,9 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | REP-22 | P1: Mês - AC 12 | T4 | Verified |
 | REP-23 | P1: Histórico - AC 7 | T6 | Verified |
 | REP-24 | Edge Cases - mês inicial futuro | T5 | Verified |
+| REP-25 | Edge Cases - gasto líquido zero | T2, T3, T4, T6 | Verified |
 
-**Coverage:** 24 total, 24 mapped to tasks, 0 unmapped
+**Coverage:** 25 total, 25 mapped to tasks, 0 unmapped
 
 ---
 

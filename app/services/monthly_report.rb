@@ -32,7 +32,8 @@ class MonthlyReport
     def transactions = @user.transactions.in_reference_month(month)
 
     def spent_by_category_id
-      @spent_by_category_id ||= transactions.spending.group(:category_id).sum(:amount_cents).transform_values(&:-@)
+      @spent_by_category_id ||= transactions.spending.group(:category_id).sum(:amount_cents)
+        .transform_values(&:-@).reject { |_, cents| cents.zero? }
     end
 
     # Categories come name-ordered from the database, so the index keeps that order on spending ties.

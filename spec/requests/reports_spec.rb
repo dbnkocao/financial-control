@@ -63,6 +63,16 @@ RSpec.describe "Reports", type: :request do
       ])
     end
 
+    it "hides categories whose net spending in the month is zero" do
+      transaction(-4000, category: groceries)
+      transaction(4000, category: groceries)
+      transaction(-1000, category: transport)
+
+      get report_path("2026-08")
+
+      expect(rows).to eq([ [ "Transporte", "R$ 10,00" ], [ "Total", "R$ 10,00" ] ])
+    end
+
     it "warns about one uncategorized transaction in the singular, linking to the month's queue" do
       transaction(-50000)
 
@@ -189,6 +199,16 @@ RSpec.describe "Reports", type: :request do
       assert_select "tbody tr:nth-child(1) td a[href=?]", transactions_path(month: "2026-08", category_id: groceries.id), text: "R$ 40,00"
       assert_select "tbody tr:nth-child(2) td a[href=?]", transactions_path(month: "2026-07", category_id: transport.id), text: "R$ 70,00"
       assert_select "tbody tr:nth-child(3) td a[href=?]", transactions_path(uncategorized: 1, month: "2026-08"), text: "R$ 25,00"
+    end
+
+    it "hides a category whose net spending is zero in every month" do
+      zeroed = create(:category, user: user, name: "Lazer")
+      transaction(-900, category: zeroed, reference_month: Date.new(2026, 8, 1))
+      transaction(900, category: zeroed, reference_month: Date.new(2026, 8, 1))
+
+      get reports_path
+
+      expect(rows.map(&:first)).to eq([ "Mercado", "Transporte", "Sem categoria", "Total" ])
     end
 
     it "shows only the months with data when there are fewer than 12" do

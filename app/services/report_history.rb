@@ -24,7 +24,7 @@ class ReportHistory
         .group(:category_id, :reference_month).sum(:amount_cents).transform_values(&:-@)
     end
 
-    def category_ids = spent.keys.map(&:first)
+    def category_ids = spent.reject { |_, cents| cents.zero? }.keys.map(&:first).uniq
 
     def category_rows = @user.categories.where(id: category_ids.compact).order(:name).to_a
 
