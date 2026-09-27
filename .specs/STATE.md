@@ -86,3 +86,9 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 
 ## Handoff
 
+- **Updated**: 2026-09-26
+- **Done**: slices authentication, accounts, layout, categories, imports e categorization com Verifier PASS (categorization em `b723008`: 24/24 ACs, 17/17 mutações mortas). Nada foi enviado ao remoto.
+- **Next step**: slice reports, fase de tarefas (`/tlc-spec-driven tasks`). Inclui a jornada Playwright REP-18 e `GET /` passando a ser o relatório (hoje redireciona para `/accounts`; o link "Tudo categorizado" de CATZ-02 já aponta para `/`).
+- **Pending decisions (Daniel)**:
+  1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".
+  2. **Valores reais no histórico do git**: amostras reais foram trocadas nas fixtures (`2fa81e6`) e nos docs (`83c5c71`), mas continuam em commits antigos. Remover exige reescrever o histórico, antes do primeiro push e só com pedido explícito.
