@@ -149,14 +149,14 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Model spec: `uncategorized` devolve só as transações com `category_id` nulo (CATZ-01)
-- [ ] Model spec: `recent_first` ordena por `occurred_on` desc (CATZ-01)
-- [ ] Model spec: `in_reference_month(Date.new(2026, 8, 1))` devolve só o `reference_month` de agosto de 2026 (CATZ-03)
-- [ ] Model spec: `in_category(id)` devolve só as transações dessa categoria (CATZ-04)
-- [ ] Model spec: `month_from_param("2026-08")` devolve 2026-08-01; "2026-13", "agosto" e nil devolvem nil (CATZ-09)
-- [ ] Model spec: `categorize_manually` grava a categoria e `manual` numa transação sem categoria, e também numa transação `rule`, sobrescrevendo (CATZ-05, CATZ-07)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Model spec: `uncategorized` devolve só as transações com `category_id` nulo (CATZ-01)
+- [x] Model spec: `recent_first` ordena por `occurred_on` desc (CATZ-01)
+- [x] Model spec: `in_reference_month(Date.new(2026, 8, 1))` devolve só o `reference_month` de agosto de 2026 (CATZ-03)
+- [x] Model spec: `in_category(id)` devolve só as transações dessa categoria (CATZ-04)
+- [x] Model spec: `month_from_param("2026-08")` devolve 2026-08-01; "2026-13", "agosto" e nil devolvem nil (CATZ-09)
+- [x] Model spec: `categorize_manually` grava a categoria e `manual` numa transação sem categoria, e também numa transação `rule`, sobrescrevendo (CATZ-05, CATZ-07)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

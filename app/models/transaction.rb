@@ -4,4 +4,19 @@ class Transaction < ApplicationRecord
   belongs_to :category, optional: true
 
   enum :category_source, { rule: "rule", manual: "manual" }
+
+  scope :uncategorized, -> { where(category_id: nil) }
+  scope :in_reference_month, ->(month) { where(reference_month: month) }
+  scope :in_category, ->(category_id) { where(category_id: category_id) }
+  scope :recent_first, -> { order(occurred_on: :desc, id: :desc) }
+
+  def self.month_from_param(value)
+    if value.to_s.match?(/\A\d{4}-(0[1-9]|1[0-2])\z/)
+      Date.strptime(value, "%Y-%m")
+    end
+  end
+
+  def categorize_manually(category)
+    update!(category: category, category_source: :manual)
+  end
 end

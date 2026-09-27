@@ -65,4 +65,68 @@ RSpec.describe Transaction, type: :model do
       }.to change(Transaction, :count).by(1)
     end
   end
+
+  describe "filters" do
+    let(:category) { create(:category) }
+
+    it "uncategorized returns only transactions without a category" do
+      without = create(:transaction)
+      create(:transaction, category: category, category_source: "manual")
+
+      expect(Transaction.uncategorized).to contain_exactly(without)
+    end
+
+    it "recent_first orders by occurred_on descending" do
+      older = create(:transaction, occurred_on: Date.new(2026, 8, 1))
+      newer = create(:transaction, occurred_on: Date.new(2026, 8, 20))
+      middle = create(:transaction, occurred_on: Date.new(2026, 8, 10))
+
+      expect(Transaction.recent_first).to eq([ newer, middle, older ])
+    end
+
+    it "in_reference_month returns only that reference month" do
+      august = create(:transaction, reference_month: Date.new(2026, 8, 1))
+      create(:transaction, reference_month: Date.new(2026, 9, 1))
+
+      expect(Transaction.in_reference_month(Date.new(2026, 8, 1))).to contain_exactly(august)
+    end
+
+    it "in_category returns only that category's transactions" do
+      mine = create(:transaction, category: category, category_source: "rule")
+      create(:transaction, category: create(:category), category_source: "rule")
+      create(:transaction)
+
+      expect(Transaction.in_category(category.id)).to contain_exactly(mine)
+    end
+  end
+
+  describe ".month_from_param" do
+    it "reads aaaa-mm as the first day of the month" do
+      expect(Transaction.month_from_param("2026-08")).to eq(Date.new(2026, 8, 1))
+    end
+
+    it "returns nil for anything else" do
+      expect([ "2026-13", "2026-8", "agosto", "", nil ].map { |value| Transaction.month_from_param(value) }).to all(be_nil)
+    end
+  end
+
+  describe "#categorize_manually" do
+    let(:category) { create(:category) }
+
+    it "sets the category with manual source on an uncategorized transaction" do
+      transaction = create(:transaction)
+
+      transaction.categorize_manually(category)
+
+      expect(transaction.reload.slice(:category_id, :category_source)).to eq("category_id" => category.id, "category_source" => "manual")
+    end
+
+    it "overwrites a rule categorization with manual" do
+      transaction = create(:transaction, category: create(:category), category_source: "rule")
+
+      transaction.categorize_manually(category)
+
+      expect(transaction.reload.slice(:category_id, :category_source)).to eq("category_id" => category.id, "category_source" => "manual")
+    end
+  end
 end
