@@ -27,7 +27,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Visualização | tabelas no mês e no histórico, sem gráfico | default do design (open item 1) | n |
-| Mês inicial de `GET /` | mês corrente; se não tiver transação, o mês mais recente com transação; se o usuário não tiver nenhuma, o mês corrente (estado vazio) | default do design (open item 2) | n |
+| Mês inicial de `GET /` | mês corrente; se não tiver transação, o mês mais recente com transação, mesmo que seja posterior ao corrente; se o usuário não tiver nenhuma, o mês corrente (estado vazio) | default do design (open item 2); mês futuro confirmado por Daniel em 2026-09-26 | y |
 | Como o gasto é exibido | gasto = −(soma de `amount_cents`) por categoria, então saída aparece positiva e estorno abate; saldo negativo (mais estorno que compra) aparece como `-R$ 12,00` | AD-001 guarda saída negativa; leitor espera gasto positivo | n |
 | Soma de "Sem categoria" | considera o sinal de todas as transações sem categoria (entrada sem categoria abate) | Key decision 5 manda contar tudo que está sem categoria; o aviso empurra a categorizar | n |
 | Categoria `expense` sem transação no mês | não aparece na tabela do mês | tabela curta; zero não responde a pergunta | n |
@@ -108,6 +108,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 - WHEN a única transação de uma categoria `expense` no mês é um estorno THEN o sistema SHALL mostrá-la com gasto negativo (`-R$ 30,00`) e abater do total.
 - WHEN o usuário tem menos de 12 meses com dado THEN o sistema SHALL mostrar só os meses existentes no histórico.
 - WHEN uma categoria muda de `expense` para `transfer` THEN o sistema SHALL deixar de mostrá-la em todos os meses na próxima leitura.
+- WHILE o mês corrente não tem transação, WHEN o mês mais recente com transação é posterior ao corrente THEN `GET /` SHALL redirecionar (302) para esse mês.
 
 ## Implicit-Requirement Sweep
 
@@ -144,8 +145,9 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Verified |
 | REP-22 | P1: Mês - AC 12 | T4 | Verified |
 | REP-23 | P1: Histórico - AC 7 | T6 | Verified |
+| REP-24 | Edge Cases - mês inicial futuro | T5 | Verified |
 
-**Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
+**Coverage:** 24 total, 24 mapped to tasks, 0 unmapped
 
 ---
 

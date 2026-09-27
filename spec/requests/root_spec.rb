@@ -35,6 +35,16 @@ RSpec.describe "Root", type: :request do
     expect(response).to redirect_to("/reports/2026-06")
   end
 
+  it "redirects to a month after the current one when it is the most recent with data" do
+    transaction(Date.new(2026, 8, 1))
+    transaction(Date.new(2026, 11, 1))
+
+    get root_path
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to("/reports/2026-11")
+  end
+
   it "redirects to the current month when the user has no transaction" do
     create(:transaction, reference_month: Date.new(2026, 7, 1))
 
