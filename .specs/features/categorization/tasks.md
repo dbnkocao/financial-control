@@ -294,12 +294,12 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `POST /category_rules` válido grava a regra do usuário da sessão, com outros usuários antes e depois (CATZ-10)
-- [ ] Request spec: via Turbo Stream, a resposta tem "Regra criada, 2 transações categorizadas", com o N certo, e remove as linhas categorizadas (CATZ-12)
-- [ ] Request spec: `pattern` repetido → 422 com "Padrão já está em uso"; vazio → 422 com "Padrão não pode ficar em branco"; nada gravado (CATZ-15, CATZ-16)
-- [ ] Request spec: `category_id` de outro usuário → 404, nada gravado (CATZ-17)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 5+ exemplos novos, nenhum removido
+- [x] Request spec: `POST /category_rules` válido grava a regra do usuário da sessão, com outros usuários antes e depois (CATZ-10)
+- [x] Request spec: via Turbo Stream, a resposta tem "Regra criada, 2 transações categorizadas", com o N certo, e remove as linhas categorizadas (CATZ-12)
+- [x] Request spec: `pattern` repetido → 422 com "Padrão já está em uso"; vazio → 422 com "Padrão não pode ficar em branco"; nada gravado (CATZ-15, CATZ-16)
+- [x] Request spec: `category_id` de outro usuário → 404, nada gravado (CATZ-17)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 5+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

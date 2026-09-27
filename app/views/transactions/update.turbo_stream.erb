@@ -1,6 +1,7 @@
 <% if @queue %>
   <%= turbo_stream.remove @transaction %>
-  <%= turbo_stream.update "rule_offer", partial: "category_rules/offer", locals: { transaction: @transaction, categories: @categories } %>
+  <%= turbo_stream.update "rule_offer", partial: "category_rules/offer",
+        locals: { rule: @rule_offer, categories: @categories, description: @transaction.description } %>
 <% else %>
   <%= turbo_stream.replace @transaction, partial: "transactions/transaction", locals: { transaction: @transaction, categories: @categories, queue: false } %>
 <% end %>

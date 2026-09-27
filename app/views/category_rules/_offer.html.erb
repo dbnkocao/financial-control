@@ -1,9 +1,5 @@
 <%= card_tag do %>
-  <p class="mb-4 font-medium">Criar regra para '<%= transaction.description %>'?</p>
+  <p class="mb-4 font-medium">Criar regra para '<%= description %>'?</p>
 
-  <%= form_with model: CategoryRule.new(pattern: transaction.description, category_id: transaction.category_id), url: category_rules_path, class: "space-y-4" do |form| %>
-    <%= field_tag form, :pattern, required: true %>
-    <%= field_tag form, :category_id, choices: categories.map { |category| [ category.name, category.id ] }, required: true %>
-    <%= form.submit "Criar regra", class: button_classes(:primary) %>
-  <% end %>
+  <%= render "category_rules/form", rule: rule, categories: categories, submit: "Criar regra" %>
 <% end %>

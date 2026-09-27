@@ -1,11 +1,13 @@
 class CategoryRuleCreation
-  attr_reader :rule, :categorized_count
+  attr_reader :rule, :categorized
 
   def initialize(user, pattern:, category:)
     @user = user
     @rule = user.category_rules.new(pattern: pattern, category: category)
-    @categorized_count = 0
+    @categorized = []
   end
+
+  def categorized_count = categorized.size
 
   def save
     ActiveRecord::Base.transaction do
@@ -26,7 +28,7 @@ class CategoryRuleCreation
       @user.transactions.uncategorized.find_each do |transaction|
         if transaction.description.downcase.include?(pattern)
           transaction.update!(category_id: matcher.category_id_for(transaction.description), category_source: :rule)
-          @categorized_count += 1
+          @categorized << transaction
         end
       end
     end

@@ -11,6 +11,7 @@ class TransactionsController < ApplicationController
     @transaction.categorize_manually(Current.user.categories.find(params.expect(transaction: [ :category_id ])[:category_id]))
     @queue = params[:queue] == "1"
     @categories = Current.user.categories.ordered
+    @rule_offer = CategoryRule.new(pattern: @transaction.description, category_id: @transaction.category_id)
 
     respond_to do |format|
       format.turbo_stream

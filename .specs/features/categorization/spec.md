@@ -131,14 +131,14 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-07 | P1: Fila - AC 7 | T2, T5 | Implementing |
 | CATZ-08 | P1: Fila - AC 8 | T5 | Implementing |
 | CATZ-09 | P1: Fila - AC 9 | T2, T4 | Implementing |
-| CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | In Tasks |
+| CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | Implementing |
 | CATZ-11 | P1: Criar regra - AC 2 | T3 | Implementing |
-| CATZ-12 | P1: Criar regra - AC 3 | T6 | In Tasks |
+| CATZ-12 | P1: Criar regra - AC 3 | T6 | Implementing |
 | CATZ-13 | P1: Criar regra - AC 4 | T3 | Implementing |
 | CATZ-14 | P1: Criar regra - AC 5 | T3 | Implementing |
-| CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | In Tasks |
-| CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | In Tasks |
-| CATZ-17 | P1: Criar regra - AC 8 | T6 | In Tasks |
+| CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | Implementing |
+| CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | Implementing |
+| CATZ-17 | P1: Criar regra - AC 8 | T6 | Implementing |
 | CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | In Tasks |
 | CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | In Tasks |
 | CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | In Tasks |
