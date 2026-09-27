@@ -110,4 +110,67 @@ RSpec.describe "Transactions", type: :request do
     expect(response).to have_http_status(:found)
     expect(response).to redirect_to(new_session_path)
   end
+
+  describe "PATCH /transactions/:id" do
+    let(:groceries) { create(:category, user: user, name: "Mercado") }
+
+    def categorize(transaction, category, **extra)
+      patch transaction_path(transaction), params: { transaction: { category_id: category.id }, **extra }, as: :turbo_stream
+    end
+
+    def stream(action, target)
+      Nokogiri::HTML.fragment(response.body).at_css("turbo-stream[action='#{action}'][target='#{target}']")
+    end
+
+    it "saves the category with manual source" do
+      pending_one = transaction(description: "PADARIA MODELO")
+
+      categorize(pending_one, groceries)
+
+      expect(pending_one.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
+    end
+
+    it "removes the row from the queue and offers a rule prefilled with the whole description" do
+      pending_one = transaction(description: "Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO")
+
+      categorize(pending_one, groceries, queue: "1")
+
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(stream("remove", "transaction_#{pending_one.id}")).to be_present
+      offer = stream("update", "rule_offer").at_css("template")
+      expect(offer.text).to include("Criar regra para 'Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO'?")
+      expect(offer.at_css("form[action='#{category_rules_path}'] input[name='category_rule[pattern]']")["value"])
+        .to eq("Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO")
+      expect(offer.at_css("select[name='category_rule[category_id]'] option[selected]")["value"]).to eq(groceries.id.to_s)
+    end
+
+    it "overwrites a rule category outside the queue and replaces the row" do
+      by_rule = transaction(description: "MERCADO", category: create(:category, user: user), category_source: "rule")
+
+      categorize(by_rule, groceries)
+
+      expect(by_rule.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
+      expect(stream("replace", "transaction_#{by_rule.id}")).to be_present
+      expect(stream("remove", "transaction_#{by_rule.id}")).to be_nil
+    end
+
+    it "responds 404 for another user's transaction and changes nothing" do
+      foreign_account = create(:account)
+      foreign = create(:transaction, import: create(:import, account: foreign_account), account: foreign_account)
+
+      categorize(foreign, groceries)
+
+      expect(response).to have_http_status(:not_found)
+      expect(foreign.reload.category_id).to be_nil
+    end
+
+    it "responds 404 for another user's category and changes nothing" do
+      pending_one = transaction
+
+      categorize(pending_one, create(:category))
+
+      expect(response).to have_http_status(:not_found)
+      expect(pending_one.reload.category_id).to be_nil
+    end
+  end
 end

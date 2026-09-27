@@ -126,10 +126,10 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-02 | P1: Fila - AC 2 | T4 | Implementing |
 | CATZ-03 | P1: Fila - AC 3 | T2, T4 | Implementing |
 | CATZ-04 | P1: Fila - AC 4 | T2, T4 | Implementing |
-| CATZ-05 | P1: Fila - AC 5 | T2, T5 | In Tasks |
-| CATZ-06 | P1: Fila - AC 6 | T5 | In Tasks |
-| CATZ-07 | P1: Fila - AC 7 | T2, T5 | In Tasks |
-| CATZ-08 | P1: Fila - AC 8 | T5 | In Tasks |
+| CATZ-05 | P1: Fila - AC 5 | T2, T5 | Implementing |
+| CATZ-06 | P1: Fila - AC 6 | T5 | Implementing |
+| CATZ-07 | P1: Fila - AC 7 | T2, T5 | Implementing |
+| CATZ-08 | P1: Fila - AC 8 | T5 | Implementing |
 | CATZ-09 | P1: Fila - AC 9 | T2, T4 | Implementing |
 | CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | In Tasks |
 | CATZ-11 | P1: Criar regra - AC 2 | T3 | Implementing |

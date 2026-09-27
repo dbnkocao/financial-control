@@ -5,4 +5,16 @@ class TransactionsController < ApplicationController
       .filtered(uncategorized: @queue, month: Transaction.month_from_param(params[:month]), category_id: params[:category_id])
     @categories = Current.user.categories.ordered
   end
+
+  def update
+    @transaction = Current.user.transactions.find(params[:id])
+    @transaction.categorize_manually(Current.user.categories.find(params.expect(transaction: [ :category_id ])[:category_id]))
+    @queue = params[:queue] == "1"
+    @categories = Current.user.categories.ordered
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to transactions_path(uncategorized: (1 if @queue)), status: :see_other }
+    end
+  end
 end

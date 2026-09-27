@@ -259,12 +259,12 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `PATCH /transactions/:id` grava a categoria e `manual` (CATZ-05)
-- [ ] Request spec: com `queue=1`, a resposta Turbo Stream remove `#transaction_<id>` e tem a oferta "Criar regra para '<descrição>'?" com `category_rule[pattern]` igual à descrição inteira e a categoria escolhida selecionada (CATZ-06)
-- [ ] Request spec: numa transação `rule`, sem `queue`, a categoria é sobrescrita, a origem vira `manual` e a resposta substitui `#transaction_<id>` (CATZ-07)
-- [ ] Request spec: transação de outro usuário, ou `category_id` de outro usuário → 404, nada muda (CATZ-08)
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
-- [ ] Test count: 5+ exemplos novos, nenhum removido
+- [x] Request spec: `PATCH /transactions/:id` grava a categoria e `manual` (CATZ-05)
+- [x] Request spec: com `queue=1`, a resposta Turbo Stream remove `#transaction_<id>` e tem a oferta "Criar regra para '<descrição>'?" com `category_rule[pattern]` igual à descrição inteira e a categoria escolhida selecionada (CATZ-06)
+- [x] Request spec: numa transação `rule`, sem `queue`, a categoria é sobrescrita, a origem vira `manual` e a resposta substitui `#transaction_<id>` (CATZ-07)
+- [x] Request spec: transação de outro usuário, ou `category_id` de outro usuário → 404, nada muda (CATZ-08)
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
+- [x] Test count: 5+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build
@@ -276,7 +276,7 @@ T6 → T7
 ### T6: Criar regra pela oferta
 
 **What**:
-- `resources :category_rules, only: %i[ index create edit update destroy ]`, com só o `create` nesta tarefa.
+- `CategoryRulesController#create`; a rota `resources :category_rules, only: %i[ create ]` já nasceu no T5, porque a oferta aponta para ela. O T7 amplia para `index edit update destroy`.
 - `CategoryRulesController#create` busca a categoria por `Current.user.categories.find` e usa o `CategoryRuleCreation`.
 - Sucesso via Turbo Stream: troca a oferta por "Regra criada, N transações categorizadas" e remove da fila as linhas categorizadas.
 - Sucesso sem Turbo: redirect 303 para `/transactions?uncategorized=1` com o mesmo aviso.

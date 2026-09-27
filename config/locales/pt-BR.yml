@@ -23,6 +23,7 @@ pt-BR:
       category_rule:
         pattern: "Padrão"
         category: "Categoria"
+        category_id: "Categoria"
       account:
         name: "Nome"
         kind: "Tipo"
