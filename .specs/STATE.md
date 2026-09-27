@@ -95,10 +95,8 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 ## Handoff
 
 - **Updated**: 2026-09-26
-- **Done**: as 6 slices de 6 (authentication, accounts, layout, categories, imports, categorization, reports) com Verifier PASS. Reports em `c419fc6`: 23/23 ACs e 23/23 mutações mortas. Nada foi enviado ao remoto.
-- **Next step**: definir com Daniel as decisões pendentes abaixo; depois, deploy e CI (hoje `.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
+- **Done**: as 6 slices de 6 (authentication, accounts, layout, categories, imports, categorization, reports) com Verifier PASS. Reports em `17aa4fa`: 25/25 ACs; mês inicial futuro (REP-24) e linhas com gasto líquido zero ocultas (REP-25) decididos por Daniel em 2026-09-26. Nada foi enviado ao remoto.
+- **Next step**: CI e deploy (hoje `.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
 - **Pending decisions (Daniel)**:
   1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".
   2. **Valores reais no histórico do git**: amostras reais foram trocadas nas fixtures (`2fa81e6`) e nos docs (`83c5c71`), mas continuam em commits antigos. Remover exige reescrever o histórico, antes do primeiro push e só com pedido explícito.
-  3. **Mês inicial no futuro (REP-01, G1)**: `GET /` sem dado no mês corrente vai para `maximum(:reference_month)`, que pode ser um mês futuro (parcela no vencimento, AD-002).
-  4. **Categoria com gasto líquido zero no histórico (REP-13, G2)**: compra e estorno que se anulam na janela ainda geram uma linha com `R$ 0,00`.

@@ -4,12 +4,12 @@
 
 **Verdict**: PASS
 **Date**: 2026-09-26
-**Round**: rodada 0 (primeira verificação)
-**Spec**: `.specs/features/reports/spec.md` (REP-01..REP-23; REP-22 = Mês AC 12, REP-23 = Histórico AC 7)
-**Diff range**: `a28184e..c419fc6`. São 7 commits (T1..T7): `9a6c32d`, `33237b4`, `1989d83`, `0ec14eb`, `931b244`, `8ae461b`, `c419fc6`. Eles mexem em 24 arquivos, com +1328 e −30 linhas.
+**Round**: rodada 0 (primeira verificação) + follow-up REP-24/REP-25 (ver seção no fim)
+**Spec**: `.specs/features/reports/spec.md` (REP-01..REP-25; REP-22 = Mês AC 12, REP-23 = Histórico AC 7, REP-24/REP-25 = Edge Cases decididos depois)
+**Diff range**: `a28184e..c419fc6` (rodada 0). São 7 commits (T1..T7): `9a6c32d`, `33237b4`, `1989d83`, `0ec14eb`, `931b244`, `8ae461b`, `c419fc6`. Eles mexem em 24 arquivos, com +1328 e −30 linhas. Follow-up: `bf09faf..17aa4fa` (`aa5ee45`, `17aa4fa`).
 **Verifier**: sub-agente independente (autor ≠ verificador), evidence-or-zero
 
-O gate de build está verde, com 339 exemplos e nenhuma falha. As 23 exigências têm evidência `file:line` com asserção que bate com o resultado da spec. O sensor injetou 23 mutações de comportamento num worktree descartável e todas morreram. Há dois spec-precision gaps menores, sobre cenários que nenhum AC cobre; eles não bloqueiam o PASS, mas geram lição.
+O gate de build está verde, com 344 exemplos e nenhuma falha em `17aa4fa`. As 25 exigências têm evidência `file:line` com asserção que bate com o resultado da spec. Na rodada 0 o sensor matou 23/23 mutações; no follow-up, 8/8. Os dois spec-precision gaps da rodada 0 (G1, G2) foram decididos pelo dono da spec e viraram REP-24 e REP-25.
 
 ---
 
@@ -94,8 +94,8 @@ Assumptions também cobertas: ordem por gasto com empate por nome (`spec/service
 
 ### Spec-precision gaps
 
-- **G1 (REP-01, menor)**: "o mês mais recente com transação" não diz se inclui mês futuro. Pela AD-002, uma parcela cai no mês de vencimento da fatura, então o usuário pode ter `reference_month` depois do mês corrente. `app/services/monthly_report.rb:12` usa `maximum(:reference_month)`, que devolve o mês futuro. Os testes (`spec/services/monthly_report_spec.rb:139`, `spec/requests/root_spec.rb:26`) só usam meses passados. O comportamento é plausível, mas não está na spec nem tem teste.
-- **G2 (REP-13, menor)**: o mês diz "categoria `expense` com transações" (REP-02) e o histórico diz "com gasto em algum desses meses" (REP-13). Uma categoria cujo gasto líquido na janela é zero (compra e estorno iguais) aparece no histórico com `R$ 0,00`, porque `app/services/report_history.rb:27` usa as chaves do `group`, não o valor. A spec não diz se "com gasto" significa "com transação" ou "gasto ≠ 0", e nenhum teste fixa isso.
+- **G1 (REP-01, menor; resolvido por REP-24 no follow-up)**: "o mês mais recente com transação" não diz se inclui mês futuro. Pela AD-002, uma parcela cai no mês de vencimento da fatura, então o usuário pode ter `reference_month` depois do mês corrente. `app/services/monthly_report.rb:12` usa `maximum(:reference_month)`, que devolve o mês futuro. Os testes (`spec/services/monthly_report_spec.rb:139`, `spec/requests/root_spec.rb:26`) só usam meses passados. O comportamento é plausível, mas não está na spec nem tem teste.
+- **G2 (REP-13, menor; resolvido por REP-25 no follow-up)**: o mês diz "categoria `expense` com transações" (REP-02) e o histórico diz "com gasto em algum desses meses" (REP-13). Uma categoria cujo gasto líquido na janela é zero (compra e estorno iguais) aparece no histórico com `R$ 0,00`, porque `app/services/report_history.rb:27` usa as chaves do `group`, não o valor. A spec não diz se "com gasto" significa "com transação" ou "gasto ≠ 0", e nenhum teste fixa isso.
 
 ---
 
@@ -183,6 +183,97 @@ Nenhum bloqueante. Sugestões para os gaps de precisão (decisão do dono da spe
 
 **Overall**: ✅ Ready
 
-**Spec-anchored check**: 23/23 ACs batem com a spec; 2 spec-precision gaps menores (G1, G2)
-**Sensor**: 23/23 mutações mortas
-**Gate**: 339 passed, 0 failed, 0 skipped (+51 desde `a28184e`)
+**Spec-anchored check**: 23/23 ACs batem com a spec na rodada 0; 2 spec-precision gaps menores (G1, G2), resolvidos no follow-up por REP-24 e REP-25
+**Sensor**: 23/23 mutações mortas (rodada 0)
+**Gate**: 339 passed, 0 failed, 0 skipped em `c419fc6` (+51 desde `a28184e`)
+
+**Estado atual (REP-01..REP-25, em `17aa4fa`)**: ✅ Ready. 25/25 com evidência, gate 344/0, sensor do follow-up 8/8.
+
+---
+
+## Follow-up: REP-24 / REP-25
+
+**Verdict**: PASS
+**Date**: 2026-09-26
+**Diff range**: `bf09faf..17aa4fa`. São 2 commits: `aa5ee45` (teste e spec de REP-24) e `17aa4fa` (REP-25). Eles mexem em 7 arquivos, com +69 e −5 linhas: `app/services/monthly_report.rb`, `app/services/report_history.rb`, `.specs/features/reports/spec.md`, `spec/requests/reports_spec.rb`, `spec/requests/root_spec.rb`, `spec/services/monthly_report_spec.rb` e `spec/services/report_history_spec.rb`. `bf09faf` só mexe em `.specs/STATE.md`.
+**Verifier**: sub-agente independente (autor ≠ verificador), evidence-or-zero
+
+### Gate Check
+
+- **Gate command**: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"`, rodado no tree real em `17aa4fa`
+- **Exit code**: 0
+- **RuboCop**: `122 files inspected, no offenses detected`
+- **Brakeman**: `Security Warnings: 0`, "No warnings found"
+- **RSpec**: `344 examples, 0 failures`, 0 pending, com o system spec incluído
+- **Test count**: 339 em `bf09faf` (igual a `c419fc6`, porque o delta entre eles é só docs) → 344 em `17aa4fa`. **Delta**: +5, todos novos. O diff só acrescenta linhas de teste; nenhum `it` foi removido e nenhuma asserção existente mudou.
+- **Regressão REP-01..REP-23**: todos os exemplos citados nas tabelas da rodada 0 continuam passando. Os números de linha dessas tabelas se referem a `c419fc6`; em `17aa4fa` os exemplos de `spec/requests/reports_spec.rb` depois da linha 63, de `spec/requests/root_spec.rb` depois da 35 e de `spec/services/*_spec.rb` depois do bloco novo estão deslocados em +10 a +15 linhas. O conteúdo não mudou.
+
+### Spec-Anchored Acceptance Criteria
+
+| Req | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
+| --- | --------- | -------------------- | ----------------------- | ------ |
+| REP-24 | WHILE o mês corrente não tem transação, WHEN o mês mais recente com transação é posterior ao corrente THEN `GET /` redireciona (302) para esse mês | 302 para `/reports/2026-11`, com hoje = 2026-09-26, dado em 2026-08 e 2026-11 e nada em 2026-09 | `spec/requests/root_spec.rb:38-45` - `expect(response).to have_http_status(:found)` + `expect(response).to redirect_to("/reports/2026-11")`. O `travel_to(Date.new(2026, 9, 26))` do `around` (`:14`) fixa o mês corrente. A implementação é `app/services/monthly_report.rb:12` (`maximum(:reference_month)`), sem mudança de código. | ✅ PASS |
+| REP-25 (mês, categoria) | gasto líquido zero de uma categoria no mês → linha omitida em `/reports/aaaa-mm` | Mercado (−40 +40) some; só Transporte `R$ 10,00` e Total `R$ 10,00` | `spec/requests/reports_spec.rb:66-73` - `expect(rows).to eq([ [ "Transporte", "R$ 10,00" ], [ "Total", "R$ 10,00" ] ])`; `spec/services/monthly_report_spec.rb:55-65` - `expect(summary(report)).to eq([ [ "Transporte", 1000 ] ])` e `expect(report.total_cents).to eq(1000)` | ✅ PASS |
+| REP-25 (mês, "Sem categoria") | gasto líquido zero de "Sem categoria" → linha omitida, mas o aviso continua contando as transações | sem linha `nil`; `uncategorized_count` = 2 | `spec/services/monthly_report_spec.rb:55-66` - `summary(report) eq([ [ "Transporte", 1000 ] ])` (sem `nil`) e `expect(report.uncategorized_count).to eq(2)`. O aviso da view usa `@report.uncategorized_count.positive?` (`app/views/reports/show.html.erb:10`), que não depende das linhas. | ✅ PASS |
+| REP-25 (histórico, zero em todos os meses) | linha omitida em `/reports` quando o gasto líquido é zero em todos os meses da janela | Mercado (zero em 08) e "Sem categoria" (zero em 09) somem; na página, "Lazer" (zero em 08) some | `spec/services/report_history_spec.rb:70-81` - `expect(history.rows).to eq([ transport ])` e `expect(history.months).to eq([ month(8), month(9) ])` (os meses continuam, porque "mês com dado" não depende do gasto); `spec/requests/reports_spec.rb:204-211` - `expect(rows.map(&:first)).to eq([ "Mercado", "Transporte", "Sem categoria", "Total" ])` | ✅ PASS |
+| REP-25 (histórico, não zero em algum mês) | linha que não é zero em algum mês fica, mesmo que some zero na janela | Transporte (+100 em 08, −100 em 09) fica; célula de 09 = −100 | `spec/services/report_history_spec.rb:79-80` - `history.rows eq([ transport ])` e `expect(history.cell_cents(transport, month(9))).to eq(-100)` | ✅ PASS |
+
+**Status**: ✅ 2/2 exigências novas (5 facetas) com evidência que bate com o resultado da spec. Nenhum spec-precision gap novo.
+
+### Discrimination Sensor
+
+Worktree descartável (`git worktree add --detach`) em `17aa4fa` no scratchpad. Os testes rodaram com `docker compose run --rm -v <worktree>:/app web bundle exec rspec spec/services/monthly_report_spec.rb spec/services/report_history_spec.rb spec/requests/reports_spec.rb spec/requests/root_spec.rb` (52 exemplos). Cada mutação foi revertida com `git checkout -- .` antes da seguinte.
+
+| Mutation | File:line | Description | Killed? |
+| -------- | --------- | ----------- | ------- |
+| F1 | `app/services/monthly_report.rb:36` | remove o `.reject { \|_, cents\| cents.zero? }` | ✅ Killed (2: `monthly_report_spec.rb:55`, `reports_spec.rb:66`) |
+| F2 | `app/services/monthly_report.rb:36` | rejeita zero só na linha "Sem categoria" (categorias zeradas ficam) | ✅ Killed (2: `monthly_report_spec.rb:55`, `reports_spec.rb:66`) |
+| F3 | `app/services/monthly_report.rb:36` | rejeita zero só nas categorias ("Sem categoria" zerada fica) | ✅ Killed (1: `monthly_report_spec.rb:55`) |
+| F4 | `app/services/report_history.rb:27` | rejeita a linha pela soma da janela em vez de "zero em todos os meses" | ✅ Killed (1: `report_history_spec.rb:70`) |
+| F5 | `app/services/report_history.rb:27` | remove o `reject` do histórico | ✅ Killed (2: `report_history_spec.rb:70`, `reports_spec.rb:204`) |
+| F6 | `app/services/report_history.rb:27` | rejeita zero só nas categorias ("Sem categoria" zerada fica no histórico) | ✅ Killed (1: `report_history_spec.rb:70`) |
+| F7 | `app/services/monthly_report.rb:12` | `initial_month_for` limitado ao mês corrente (`[max, current].min`) | ✅ Killed (1: `root_spec.rb:38`) |
+| F8 | `app/services/monthly_report.rb:27` | `uncategorized_count` vira 0 quando a linha "Sem categoria" some (aviso deixaria de contar) | ✅ Killed (1: `monthly_report_spec.rb:55`) |
+
+**Sensor depth**: expandido (8 mutações, cobrindo os dois lados de cada `reject` novo, a regra "todos os meses" contra "soma da janela", o mês futuro e o aviso)
+**Sensor verdict**: 8/8 killed - PASS
+**Isolation**: `git status --porcelain` do tree real vazio antes e depois; worktree removido com `git worktree remove --force` e `git worktree prune`; `git worktree list` mostra só o tree real.
+
+### Code Quality
+
+| Principle | Status |
+| --------- | ------ |
+| Minimum code | ✅ Um `reject` em cada service; REP-24 sem mudança de código |
+| Surgical changes | ✅ Só os dois services, a spec e os specs |
+| No scope creep | ✅ |
+| Matches patterns | ✅ Mesmo estilo dos services (`transform_values`, endless method) |
+| Spec-anchored outcome check | ✅ Linhas exatas, totais exatos, status e path exatos |
+| Per-layer Coverage Expectation met | ✅ Service e request para REP-25 nos dois relatórios; request para REP-24 |
+| Every test maps to a spec requirement | ✅ Os 5 exemplos novos mapeiam para REP-24 ou REP-25 |
+| Documented guidelines followed: `~/.claude/rules/principles.md`, skill `rails-dev` com exceções da memória | ✅ |
+
+### Edge Cases
+
+- [x] Mês inicial posterior ao corrente → 302 para ele (REP-24)
+- [x] Categoria ou "Sem categoria" com gasto líquido zero no mês → linha omitida, aviso mantém a contagem (REP-25)
+- [x] Linha zerada em todos os meses do histórico → omitida; linha que zera só na soma da janela → mantida (REP-25)
+
+### Observações sem bloqueio
+
+- **O1**: o aviso de "Sem categoria" com a linha omitida só é verificado no service (`spec/services/monthly_report_spec.rb:66`). Não há request spec que mostre o aviso na página sem a linha. A view (`app/views/reports/show.html.erb:10`) lê `uncategorized_count` direto, e F8 foi morta, então o risco é baixo.
+- **O2**: uma linha mantida no histórico mostra `R$ 0,00` (com link) no mês em que zera, porque `app/views/reports/index.html.erb:16` só esconde célula `nil`. A spec não define essa célula, e o comportamento é o mesmo de antes do follow-up. Não é gap de REP-25.
+
+### Requirement Traceability Update
+
+| Requirement | Previous Status | New Status |
+| ----------- | --------------- | ---------- |
+| REP-24 | Verified (marcado pelo autor) | ✅ Verified (independente) |
+| REP-25 | Verified (marcado pelo autor) | ✅ Verified (independente) |
+| REP-01..REP-23 | ✅ Verified | ✅ Verified (sem regressão, gate 344/0) |
+
+### Summary
+
+**Overall**: ✅ Ready
+**Spec-anchored check**: 2/2 exigências novas batem com a spec; nenhum spec-precision gap
+**Sensor**: 8/8 mutações mortas
+**Gate**: 344 passed, 0 failed, 0 skipped (+5 desde `bf09faf`)
