@@ -329,13 +329,13 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `/category_rules` lista só as regras do usuário, ordenadas por `pattern`, com o nome da categoria (CATZ-18)
-- [ ] Request spec: `PATCH /category_rules/:id` válido grava o `pattern` e a categoria, redireciona 302 para `/category_rules`, e as transações categorizadas pela regra não mudam (CATZ-19)
-- [ ] Request spec: `DELETE /category_rules/:id` apaga a regra, as transações dela continuam na categoria, e o redirect é 303 para `/category_rules` (CATZ-20)
-- [ ] Request spec: `edit`, `update` e `destroy` de regra de outro usuário → 404 (CATZ-21)
-- [ ] Request spec: `/categories` tem o botão "Regras" para `/category_rules`
-- [ ] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Request spec: `/category_rules` lista só as regras do usuário, ordenadas por `pattern`, com o nome da categoria (CATZ-18)
+- [x] Request spec: `PATCH /category_rules/:id` válido grava o `pattern` e a categoria, redireciona 302 para `/category_rules`, e as transações categorizadas pela regra não mudam (CATZ-19)
+- [x] Request spec: `DELETE /category_rules/:id` apaga a regra, as transações dela continuam na categoria, e o redirect é 303 para `/category_rules` (CATZ-20)
+- [x] Request spec: `edit`, `update` e `destroy` de regra de outro usuário → 404 (CATZ-21)
+- [x] Request spec: `/categories` tem o botão "Regras" para `/category_rules`
+- [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
+- [x] Test count: 6+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: build

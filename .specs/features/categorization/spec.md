@@ -36,6 +36,7 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | `/transactions` sem parâmetros | lista todas as transações do usuário | filtros são opcionais no design | n |
 | Categorias oferecidas no seletor | todas as do usuário, de qualquer `kind` | pagamento e receita também precisam de categoria | n |
 | Matcher de regra | o mesmo objeto usado pela importação (IMP-31/32) | uma só representação da regra de casamento | n |
+| Status do redirect depois de apagar | 303 `see_other`, não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; mesmo critério de AUTH-08, ACCT-10, CAT-10 e IMP-39; corrigido no Execute do T7 | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -96,7 +97,7 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 
 1. The system SHALL listar em `/category_rules` só as regras do usuário, ordenadas por `pattern`, com o nome da categoria.
 2. WHEN o usuário envia `PATCH /category_rules/:id` com `pattern` e `category_id` válidos THEN o sistema SHALL gravar e redirecionar (302) para `/category_rules`, sem alterar transação nenhuma.
-3. WHEN o usuário apaga uma regra THEN o sistema SHALL manter a categoria das transações categorizadas por ela e redirecionar (302) para `/category_rules`.
+3. WHEN o usuário apaga uma regra THEN o sistema SHALL manter a categoria das transações categorizadas por ela e redirecionar (303) para `/category_rules`.
 4. IF `:id` pertence a outro usuário em `edit`, `update` ou `destroy` THEN o sistema SHALL responder 404.
 
 **Independent Test**: apagar a regra "Pagamento de fatura" e ver as transações dela continuarem em Transferência.
@@ -139,10 +140,10 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | Implementing |
 | CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | Implementing |
 | CATZ-17 | P1: Criar regra - AC 8 | T6 | Implementing |
-| CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | In Tasks |
-| CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | In Tasks |
-| CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | In Tasks |
-| CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | In Tasks |
+| CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | Implementing |
+| CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | Implementing |
+| CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | Implementing |
+| CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | Implementing |
 | CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | Implementing |
 | CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1 | Implementing |
 

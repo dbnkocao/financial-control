@@ -1,0 +1,7 @@
+<% content_for :title, "Editar regra" %>
+
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Editar regra</h1>
+
+  <%= render "category_rules/form", rule: @rule, categories: @categories, submit: "Salvar" %>
+<% end %>
