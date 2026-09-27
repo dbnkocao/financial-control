@@ -56,13 +56,14 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 2. WHEN o usuário abre `/reports/aaaa-mm` THEN o sistema SHALL mostrar uma linha por categoria `expense` com transações naquele `reference_month`, com o gasto = −(soma de `amount_cents`) formatado `R$ 1.234,56`.
 3. The system SHALL excluir do relatório as transações de categorias `transfer` e `income`.
 4. WHEN o mês tem transações sem categoria THEN o sistema SHALL mostrar a linha "Sem categoria" com o gasto delas e SHALL incluí-lo no total.
-5. WHEN o mês tem transações sem categoria THEN o sistema SHALL mostrar o aviso "<N> transações sem categoria" com link para `/transactions?uncategorized=1&month=aaaa-mm`.
+5. WHEN o mês tem transações sem categoria THEN o sistema SHALL mostrar o aviso "1 transação sem categoria" (uma) ou "<N> transações sem categoria" (mais de uma) com link para `/transactions?uncategorized=1&month=aaaa-mm`.
 6. WHEN uma categoria `expense` tem compra de R$ 100,00 e estorno de R$ 30,00 no mês THEN o sistema SHALL mostrar R$ 70,00 nela.
 7. The system SHALL mostrar o total do mês como a soma das linhas exibidas.
 8. WHILE o mês não tem nenhuma transação do usuário, WHEN ele abre `/reports/aaaa-mm` THEN o sistema SHALL mostrar o estado vazio com link para `/imports/new`.
 9. WHEN o usuário clica numa categoria THEN o sistema SHALL abrir `/transactions?month=aaaa-mm&category_id=<id>`.
 10. IF o segmento de mês não está no formato `aaaa-mm` ou tem mês fora de 01-12 THEN o sistema SHALL responder 404.
 11. The system SHALL somar só transações das contas do usuário da sessão.
+12. WHEN o usuário clica na linha "Sem categoria" THEN o sistema SHALL abrir `/transactions?uncategorized=1&month=aaaa-mm`.
 
 **Independent Test**: importar a fatura anonimizada, categorizar uma compra em Mercado e ver Mercado com o valor em `/reports/aaaa-mm`, sem a linha de pagamento de fatura.
 
@@ -140,8 +141,9 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | REP-19 | Edge Cases - só estorno na categoria | T2, T4 | Pending |
 | REP-20 | Edge Cases - menos de 12 meses | T3, T6 | Pending |
 | REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Pending |
+| REP-22 | P1: Mês - AC 12 | T4 | Pending |
 
-**Coverage:** 21 total, 21 mapped to tasks, 0 unmapped (REP-22 e REP-23 entram nos T4 e T6)
+**Coverage:** 22 total, 22 mapped to tasks, 0 unmapped (REP-23 entra no T6)
 
 ---
 

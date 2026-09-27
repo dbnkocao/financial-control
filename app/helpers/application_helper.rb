@@ -19,4 +19,6 @@ module ApplicationHelper
   def money(cents)
     number_to_currency(cents.to_d / 100)
   end
+
+  def month_param(month) = month.strftime("%Y-%m")
 end

@@ -10,6 +10,10 @@ pt-BR:
       processing: "Processando"
       completed: "Concluído"
       failed: "Falhou"
+  reports:
+    uncategorized_warning:
+      one: "1 transação sem categoria"
+      other: "%{count} transações sem categoria"
   categories:
     kinds:
       expense: "Despesa"

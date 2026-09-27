@@ -184,7 +184,7 @@ T7
 
 ### T3: Service `ReportHistory`
 
-**What**: `ReportHistory.new(user)`: `months`, `rows`, `cell_cents(row, month)` e `total_cents(month)`, como em "Decisões desta slice". Célula sem gasto devolve `nil`, e a view mostra vazio.
+**What**: `ReportHistory.new(user)`: `months`, `rows`, `cell_cents(category, month)` e `total_cents(month)`, como em "Decisões desta slice". Célula sem gasto devolve `nil`, e a view mostra vazio.
 **Where**: `app/services/report_history.rb`
 **Depends on**: T2
 **Reuses**: `Transaction.spending`. As linhas são as próprias categorias, com `nil` para "Sem categoria"; o `Row` de `MonthlyReport` não serve, porque o histórico não tem um gasto único por linha
@@ -234,16 +234,16 @@ T7
 
 **Done when**:
 
-- [ ] Request spec: linhas com nome e valor exatos (`R$ 1.234,56`) e total exato. Categorias `transfer` e `income` do mês não aparecem nem entram no total (REP-02, REP-03, REP-07)
-- [ ] Request spec: compra de R$ 100,00 e estorno de R$ 30,00 → `R$ 70,00`; categoria só com estorno → `-R$ 30,00` (REP-06, REP-19)
-- [ ] Request spec: linha "Sem categoria" por último e somada no total (REP-04)
-- [ ] Request spec: aviso "1 transação sem categoria" e "3 transações sem categoria", cada um com link para `/transactions?uncategorized=1&month=aaaa-mm`. Sem transação sem categoria, nem aviso nem linha (REP-05, L-015)
-- [ ] Request spec: linha de categoria linka para `/transactions?month=aaaa-mm&category_id=<id>` (REP-09); a linha "Sem categoria" linka para `/transactions?uncategorized=1&month=aaaa-mm` (REP-22)
-- [ ] Request spec: mês sem transação mostra `data-component="empty-state"` com o texto e o link para `/imports/new` (REP-08, L-011)
-- [ ] Request spec: `/reports/2026-13`, `/reports/2026-00`, `/reports/2026-9` e `/reports/abc` → 404 (REP-10)
-- [ ] Request spec: transações de outro usuário no mesmo mês não aparecem (REP-11); sem sessão, redireciona para `/session/new`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 12+ exemplos novos, nenhum removido
+- [x] Request spec: linhas com nome e valor exatos (`R$ 1.234,56`) e total exato. Categorias `transfer` e `income` do mês não aparecem nem entram no total (REP-02, REP-03, REP-07)
+- [x] Request spec: compra de R$ 100,00 e estorno de R$ 30,00 → `R$ 70,00`; categoria só com estorno → `-R$ 30,00` (REP-06, REP-19)
+- [x] Request spec: linha "Sem categoria" por último e somada no total (REP-04)
+- [x] Request spec: aviso "1 transação sem categoria" e "3 transações sem categoria", cada um com link para `/transactions?uncategorized=1&month=aaaa-mm`. Sem transação sem categoria, nem aviso nem linha (REP-05, L-015)
+- [x] Request spec: linha de categoria linka para `/transactions?month=aaaa-mm&category_id=<id>` (REP-09); a linha "Sem categoria" linka para `/transactions?uncategorized=1&month=aaaa-mm` (REP-22)
+- [x] Request spec: mês sem transação mostra `data-component="empty-state"` com o texto e o link para `/imports/new` (REP-08, L-011)
+- [x] Request spec: `/reports/2026-13`, `/reports/2026-00`, `/reports/2026-9` e `/reports/abc` → 404 (REP-10)
+- [x] Request spec: transações de outro usuário no mesmo mês não aparecem (REP-11); sem sessão, redireciona para `/session/new`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 12+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full
