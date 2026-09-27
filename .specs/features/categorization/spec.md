@@ -37,6 +37,8 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | Categorias oferecidas no seletor | todas as do usuário, de qualquer `kind` | pagamento e receita também precisam de categoria | n |
 | Matcher de regra | o mesmo objeto usado pela importação (IMP-31/32) | uma só representação da regra de casamento | n |
 | Status do redirect depois de apagar | 303 `see_other`, não 302 | redirect depois de `DELETE` precisa de 303 para o navegador/Turbo seguir com `GET`; mesmo critério de AUTH-08, ACCT-10, CAT-10 e IMP-39; corrigido no Execute do T7 | n |
+| Categorizar sem Turbo (HTML) | redireciona com 303 para a fila (`uncategorized=1`) ou para a lista completa | fallback do formulário quando Turbo não está ativo; definido no T5, testado na rodada de correção do Verifier | n |
+| Link "relatório" antes da slice reports | aponta para `/`, que vira o relatório na slice reports | a URL fica estável entre as slices | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -52,8 +54,8 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 
 **Acceptance Criteria**:
 
-1. WHEN o usuário abre `/transactions?uncategorized=1` THEN o sistema SHALL listar só as transações dele com `category_id` nulo, por `occurred_on` decrescente, com data `dd/mm/aaaa`, descrição, conta e valor `R$ 1.234,56`.
-2. WHILE o usuário não tem transação sem categoria, WHEN ele abre `/transactions?uncategorized=1` THEN o sistema SHALL mostrar "Tudo categorizado" com link para o relatório.
+1. WHEN o usuário abre `/transactions?uncategorized=1` THEN o sistema SHALL listar só as transações dele com `category_id` nulo, por `occurred_on` decrescente, com data `dd/mm/aaaa`, descrição, conta e valor `R$ 1.234,56` (negativo como `-R$ 65,00`).
+2. WHILE o usuário não tem transação sem categoria, WHEN ele abre `/transactions?uncategorized=1` THEN o sistema SHALL mostrar "Tudo categorizado" com link para o relatório (`/`).
 3. WHEN `month=aaaa-mm` é informado THEN o sistema SHALL listar só as transações com `reference_month` naquele mês.
 4. WHEN `category_id` é informado THEN o sistema SHALL listar só as transações daquela categoria.
 5. WHEN o usuário envia `PATCH /transactions/:id` com `category_id` próprio THEN o sistema SHALL gravar a categoria com `category_source` `manual`.
@@ -99,6 +101,7 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 2. WHEN o usuário envia `PATCH /category_rules/:id` com `pattern` e `category_id` válidos THEN o sistema SHALL gravar e redirecionar (302) para `/category_rules`, sem alterar transação nenhuma.
 3. WHEN o usuário apaga uma regra THEN o sistema SHALL manter a categoria das transações categorizadas por ela e redirecionar (303) para `/category_rules`.
 4. IF `:id` pertence a outro usuário em `edit`, `update` ou `destroy` THEN o sistema SHALL responder 404.
+5. IF `category_id` de `PATCH /category_rules/:id` pertence a outro usuário THEN o sistema SHALL responder 404 e SHALL não alterar a regra.
 
 **Independent Test**: apagar a regra "Pagamento de fatura" e ver as transações dela continuarem em Transferência.
 
@@ -112,7 +115,7 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 ## Implicit-Requirement Sweep
 
 - Input validation: Regra AC 6-7; Fila AC 9.
-- Auth boundaries: Fila AC 8; Regra AC 8; Gerenciar AC 1, 4 (AD-005).
+- Auth boundaries: Fila AC 8; Regra AC 8; Gerenciar AC 1, 4, 5 (AD-005).
 - Idempotency / duplicates: Regra AC 6; Regra AC 4 (reaplicar não muda o categorizado).
 - State-transition integrity: `category_source` só vai de nulo → `rule`/`manual` e de `rule` → `manual` (Fila AC 5, 7; Regra AC 2, 4).
 - Remaining dimensions (concorrência, dependência externa, observabilidade, ciclo de vida) N/A for this scope - operações síncronas de um usuário sobre dados já importados.
@@ -145,7 +148,8 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 | CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | Implementing |
 | CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | Implementing |
 | CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | Implementing |
-| CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1 | Implementing |
+| CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1, T3 | Implementing |
+| CATZ-24 | P2: Gerenciar regras - AC 5 | T7 | Implementing |
 
 **Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
 

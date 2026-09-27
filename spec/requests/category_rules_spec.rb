@@ -105,6 +105,15 @@ RSpec.describe "Category rules", type: :request do
       expect(categorized.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "rule")
       expect(pending_one.reload.category_id).to be_nil
     end
+
+    it "responds 404 for another user's category and changes nothing" do
+      rule = create(:category_rule, user: user, category: groceries, pattern: "SUPERMERCADO")
+
+      patch category_rule_path(rule), params: { category_rule: { pattern: "PADARIA", category_id: create(:category).id } }
+
+      expect(response).to have_http_status(:not_found)
+      expect(rule.reload.slice(:pattern, :category_id)).to eq("pattern" => "SUPERMERCADO", "category_id" => groceries.id)
+    end
   end
 
   describe "editing" do

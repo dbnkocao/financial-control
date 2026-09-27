@@ -83,4 +83,31 @@ RSpec.describe CategoryRuleCreation do
     expect(pending.reload.category_id).to be_nil
     expect(creation.categorized_count).to eq(0)
   end
+
+  it "matches the pattern with its surrounding spaces" do
+    spaced = transaction("Pix - FULANO - BANCO EXEMPLO")
+    glued = transaction("LOJA FULANOTECH")
+
+    creation = described_class.new(user, pattern: " FULANO ", category: transfer)
+    creation.save
+
+    expect(spaced.reload.category_id).to eq(transfer.id)
+    expect(glued.reload.category_id).to be_nil
+    expect(creation.categorized_count).to eq(1)
+  end
+
+  it "rolls back the rule and every categorization when applying it fails" do
+    first = transaction("SUPERMERCADO EXEMPLO 03/08")
+    second = transaction("SUPERMERCADO EXEMPLO 10/08")
+    matcher = instance_double(CategoryMatcher)
+    allow(CategoryMatcher).to receive(:for).and_return(matcher)
+    allow(matcher).to receive(:category_id_for).and_return(groceries.id)
+    allow(matcher).to receive(:category_id_for).with(second.description).and_raise(ActiveRecord::StatementInvalid)
+
+    creation = described_class.new(user, pattern: "SUPERMERCADO", category: groceries)
+
+    expect { creation.save }.to raise_error(ActiveRecord::StatementInvalid)
+    expect(CategoryRule.where(user: user)).to be_empty
+    expect([ first, second ].map { |t| t.reload.category_id }).to eq([ nil, nil ])
+  end
 end

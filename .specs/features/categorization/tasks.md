@@ -176,7 +176,7 @@ T6 → T7
 **Where**: `app/services/category_rule_creation.rb`
 **Depends on**: T2
 **Reuses**: `CategoryMatcher` (`app/services/category_matcher.rb`); scopes do T2
-**Requirement**: CATZ-10, CATZ-11, CATZ-13, CATZ-14, CATZ-22
+**Requirement**: CATZ-10, CATZ-11, CATZ-13, CATZ-14, CATZ-22, CATZ-23
 
 **Tools**:
 
@@ -191,6 +191,8 @@ T6 → T7
 - [x] Service spec: com uma regra "Pix - FULANO DE TAL" já existente para outra categoria, criar "FULANO" aplica a regra mais longa (CATZ-22)
 - [x] Service spec: transações de outro usuário com a mesma descrição não mudam
 - [x] Service spec: `pattern` inválido → `false`, nenhuma regra gravada e nenhuma transação mudada
+- [x] Service spec (correção do Verifier): " FULANO " casa com os espaços e não casa com "FULANOTECH" (CATZ-23)
+- [x] Service spec (correção do Verifier): falha ao aplicar desfaz a regra e as categorizações já feitas
 - [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 1)
 - [x] Test count: 6+ exemplos novos, nenhum removido
 
@@ -262,6 +264,8 @@ T6 → T7
 - [x] Request spec: `PATCH /transactions/:id` grava a categoria e `manual` (CATZ-05)
 - [x] Request spec: com `queue=1`, a resposta Turbo Stream remove `#transaction_<id>` e tem a oferta "Criar regra para '<descrição>'?" com `category_rule[pattern]` igual à descrição inteira e a categoria escolhida selecionada (CATZ-06)
 - [x] Request spec: numa transação `rule`, sem `queue`, a categoria é sobrescrita, a origem vira `manual` e a resposta substitui `#transaction_<id>` (CATZ-07)
+- [x] Request spec (correção do Verifier): a linha substituída tem a descrição e a categoria nova selecionada, sem `queue` (CATZ-07)
+- [x] Request spec (correção do Verifier): sem Turbo, redirect 303 para a fila ou para a lista completa
 - [x] Request spec: transação de outro usuário, ou `category_id` de outro usuário → 404, nada muda (CATZ-08)
 - [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 2)
 - [x] Test count: 5+ exemplos novos, nenhum removido
@@ -320,7 +324,7 @@ T6 → T7
 **Where**: `app/controllers/category_rules_controller.rb` (modify)
 **Depends on**: T6
 **Reuses**: `table_tag`, `field_tag`, `action_button_tag`, `link_button_tag`
-**Requirement**: CATZ-18, CATZ-19, CATZ-20, CATZ-21
+**Requirement**: CATZ-18, CATZ-19, CATZ-20, CATZ-21, CATZ-24
 
 **Tools**:
 
@@ -333,6 +337,7 @@ T6 → T7
 - [x] Request spec: `PATCH /category_rules/:id` válido grava o `pattern` e a categoria, redireciona 302 para `/category_rules`, e as transações categorizadas pela regra não mudam (CATZ-19)
 - [x] Request spec: `DELETE /category_rules/:id` apaga a regra, as transações dela continuam na categoria, e o redirect é 303 para `/category_rules` (CATZ-20)
 - [x] Request spec: `edit`, `update` e `destroy` de regra de outro usuário → 404 (CATZ-21)
+- [x] Request spec (correção do Verifier): `update` com `category_id` de outro usuário → 404, regra não muda (CATZ-24)
 - [x] Request spec: `/categories` tem o botão "Regras" para `/category_rules`
 - [x] Gate check passes: `docker compose run --rm web bash -c "bundle exec rubocop && bin/brakeman --no-pager -q && bundle exec rspec"` (fim da Phase 3)
 - [x] Test count: 6+ exemplos novos, nenhum removido

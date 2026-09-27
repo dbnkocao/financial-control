@@ -150,8 +150,29 @@ RSpec.describe "Transactions", type: :request do
       categorize(by_rule, groceries)
 
       expect(by_rule.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
-      expect(stream("replace", "transaction_#{by_rule.id}")).to be_present
+      row = stream("replace", "transaction_#{by_rule.id}").at_css("template tr#transaction_#{by_rule.id}")
+      expect(row.css("td").first(2).map { |cell| cell.text.strip }).to eq([ by_rule.occurred_on.strftime("%d/%m/%Y"), "MERCADO" ])
+      expect(row.at_css("select[name='transaction[category_id]'] option[selected]")["value"]).to eq(groceries.id.to_s)
+      expect(row.at_css("input[name='queue']")).to be_nil
       expect(stream("remove", "transaction_#{by_rule.id}")).to be_nil
+    end
+
+    it "redirects with 303 back to the queue without Turbo" do
+      pending_one = transaction
+
+      patch transaction_path(pending_one), params: { transaction: { category_id: groceries.id }, queue: "1" }
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(transactions_path(uncategorized: 1))
+    end
+
+    it "redirects with 303 back to the full list without Turbo outside the queue" do
+      pending_one = transaction
+
+      patch transaction_path(pending_one), params: { transaction: { category_id: groceries.id } }
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(transactions_path)
     end
 
     it "responds 404 for another user's transaction and changes nothing" do
