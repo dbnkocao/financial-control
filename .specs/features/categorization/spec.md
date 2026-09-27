@@ -122,15 +122,15 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CATZ-01 | P1: Fila - AC 1 | T2, T4 | In Tasks |
-| CATZ-02 | P1: Fila - AC 2 | T4 | In Tasks |
-| CATZ-03 | P1: Fila - AC 3 | T2, T4 | In Tasks |
-| CATZ-04 | P1: Fila - AC 4 | T2, T4 | In Tasks |
+| CATZ-01 | P1: Fila - AC 1 | T2, T4 | Implementing |
+| CATZ-02 | P1: Fila - AC 2 | T4 | Implementing |
+| CATZ-03 | P1: Fila - AC 3 | T2, T4 | Implementing |
+| CATZ-04 | P1: Fila - AC 4 | T2, T4 | Implementing |
 | CATZ-05 | P1: Fila - AC 5 | T2, T5 | In Tasks |
 | CATZ-06 | P1: Fila - AC 6 | T5 | In Tasks |
 | CATZ-07 | P1: Fila - AC 7 | T2, T5 | In Tasks |
 | CATZ-08 | P1: Fila - AC 8 | T5 | In Tasks |
-| CATZ-09 | P1: Fila - AC 9 | T2, T4 | In Tasks |
+| CATZ-09 | P1: Fila - AC 9 | T2, T4 | Implementing |
 | CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | In Tasks |
 | CATZ-11 | P1: Criar regra - AC 2 | T3 | Implementing |
 | CATZ-12 | P1: Criar regra - AC 3 | T6 | In Tasks |

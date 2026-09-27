@@ -223,14 +223,14 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: `/transactions?uncategorized=1` lista só as transações sem categoria do usuário, com outros usuários antes e depois, em ordem de data desc, com data `dd/mm/aaaa`, descrição, conta e `R$ 1.234,56` (CATZ-01)
-- [ ] Request spec: sem nenhuma transação sem categoria → "Tudo categorizado" com link para `/` e sem tabela (CATZ-02)
-- [ ] Request spec: `month=2026-08` filtra pelo `reference_month`; `category_id` filtra pela categoria (CATZ-03, CATZ-04)
-- [ ] Request spec: `month=2026-13` → lista sem o filtro de mês (CATZ-09)
-- [ ] Request spec: o seletor de categoria de cada linha tem os nomes das categorias do usuário, de qualquer `kind`, e nenhuma categoria de outro usuário
-- [ ] Request spec: sem sessão → 302 para `/session/new`; o `nav` tem "Transações" com `aria-current`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 7+ exemplos novos, nenhum removido
+- [x] Request spec: `/transactions?uncategorized=1` lista só as transações sem categoria do usuário, com outros usuários antes e depois, em ordem de data desc, com data `dd/mm/aaaa`, descrição, conta e `R$ 1.234,56` (CATZ-01)
+- [x] Request spec: sem nenhuma transação sem categoria → "Tudo categorizado" com link para `/` e sem tabela (CATZ-02)
+- [x] Request spec: `month=2026-08` filtra pelo `reference_month`; `category_id` filtra pela categoria (CATZ-03, CATZ-04)
+- [x] Request spec: `month=2026-13` → lista sem o filtro de mês (CATZ-09)
+- [x] Request spec: o seletor de categoria de cada linha tem os nomes das categorias do usuário, de qualquer `kind`, e nenhuma categoria de outro usuário
+- [x] Request spec: sem sessão → 302 para `/session/new`; o `nav` tem "Transações" com `aria-current`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec`
+- [x] Test count: 7+ exemplos novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

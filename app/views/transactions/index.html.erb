@@ -1,0 +1,25 @@
+<% content_for :title, @queue ? "Sem categoria" : "Transações" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold"><%= @queue ? "Sem categoria" : "Transações" %></h1>
+  <div class="flex flex-wrap gap-2">
+    <%= link_button_tag "Todas", transactions_path, variant: :secondary %>
+    <%= link_button_tag "Sem categoria", transactions_path(uncategorized: 1), variant: :secondary %>
+  </div>
+</div>
+
+<div id="rule_offer"></div>
+
+<% if @transactions.any? %>
+  <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria" ] do %>
+    <%= render partial: "transactions/transaction", collection: @transactions, locals: { categories: @categories, queue: @queue } %>
+  <% end %>
+<% elsif @queue %>
+  <%= empty_state_tag "Tudo categorizado" do %>
+    <%= link_button_tag "Ver relatório", root_path %>
+  <% end %>
+<% else %>
+  <%= empty_state_tag "Nenhuma transação encontrada" do %>
+    <%= link_button_tag "Importar arquivo", new_import_path %>
+  <% end %>
+<% end %>

@@ -1,0 +1,16 @@
+<tr id="<%= dom_id transaction %>">
+  <td class="px-4 py-3 text-gray-600"><%= transaction.occurred_on.strftime("%d/%m/%Y") %></td>
+  <td class="px-4 py-3 font-medium"><%= transaction.description %></td>
+  <td class="px-4 py-3 text-gray-600"><%= transaction.account.name %></td>
+  <td class="px-4 py-3 text-right tabular-nums"><%= money(transaction.amount_cents) %></td>
+  <td class="px-4 py-3">
+    <%= form_with model: transaction, class: "flex flex-wrap gap-2" do |form| %>
+      <%= hidden_field_tag :queue, "1" if queue %>
+      <%= form.label :category_id, "Categoria", for: dom_id(transaction, :category), class: "sr-only" %>
+      <%= form.select :category_id, categories.map { |category| [ category.name, category.id ] },
+            { prompt: "Escolha a categoria", selected: transaction.category_id },
+            id: dom_id(transaction, :category), class: "rounded-md border border-gray-300 px-2 py-1 text-sm" %>
+      <%= form.submit "Salvar", class: button_classes(:secondary) %>
+    <% end %>
+  </td>
+</tr>

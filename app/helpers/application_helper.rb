@@ -15,4 +15,8 @@ module ApplicationHelper
       aria: { current: ("page" if current) },
       class: class_names("text-sm font-medium", current ? "text-emerald-800 underline underline-offset-4" : "text-gray-600 hover:text-gray-900")
   end
+
+  def money(cents)
+    number_to_currency(cents.to_d / 100)
+  end
 end
