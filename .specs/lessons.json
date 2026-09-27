@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 25,
+  "next_id": 27,
   "lessons": [
     {
       "id": "L-001",
@@ -448,6 +448,42 @@
       ],
       "created": "2026-09-27T00:46:25Z",
       "last_seen": "2026-09-27T00:46:25Z"
+    },
+    {
+      "id": "L-025",
+      "key": "spec_precision_gap::when an acceptance criterion picks the latest or most recent dated record state whether dates after today count",
+      "text": "When an acceptance criterion picks the latest or most recent dated record, state whether dates after today count",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "reports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G1 / REP-01 app/services/monthly_report.rb:12 (spec)"
+      ],
+      "created": "2026-09-27T01:26:07Z",
+      "last_seen": "2026-09-27T01:26:07Z"
+    },
+    {
+      "id": "L-026",
+      "key": "spec_precision_gap::when an acceptance criterion includes rows that have an amount state whether a net zero amount counts as having one",
+      "text": "When an acceptance criterion includes rows that have an amount, state whether a net zero amount counts as having one",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "reports"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G2 / REP-13 app/services/report_history.rb:27 (spec)"
+      ],
+      "created": "2026-09-27T01:26:07Z",
+      "last_seen": "2026-09-27T01:26:07Z"
     }
   ]
 }

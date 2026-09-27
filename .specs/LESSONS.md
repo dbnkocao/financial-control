@@ -156,6 +156,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: CATZ-02 spec/requests/transactions_spec.rb:49 (spec)
 - last seen: 2026-09-27T00:46:25Z
 
+### L-025 - When an acceptance criterion picks the latest or most recent dated record, state whether dates after today count
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: reports
+- evidence: validation.md G1 / REP-01 app/services/monthly_report.rb:12 (spec)
+- last seen: 2026-09-27T01:26:07Z
+
+### L-026 - When an acceptance criterion includes rows that have an amount, state whether a net zero amount counts as having one
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: reports
+- evidence: validation.md G2 / REP-13 app/services/report_history.rb:27 (spec)
+- last seen: 2026-09-27T01:26:07Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/reports/spec.md`
 **Design**: não há arquivo próprio. É leitura pura sobre `transactions` e `categories`, sem tabela nova. As decisões abaixo ficam nas tarefas.
-**Status**: In Progress
+**Status**: Done
 
 ### Decisões desta slice
 

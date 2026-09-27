@@ -121,29 +121,29 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| REP-01 | P1: Mês - AC 1 | T2, T5 | Pending |
-| REP-02 | P1: Mês - AC 2 | T2, T4 | Pending |
-| REP-03 | P1: Mês - AC 3 | T1, T4 | Pending |
-| REP-04 | P1: Mês - AC 4 | T1, T2, T4 | Pending |
-| REP-05 | P1: Mês - AC 5 | T4 | Pending |
-| REP-06 | P1: Mês - AC 6 | T2, T4 | Pending |
-| REP-07 | P1: Mês - AC 7 | T2, T4 | Pending |
-| REP-08 | P1: Mês - AC 8 | T2, T4 | Pending |
-| REP-09 | P1: Mês - AC 9 | T4 | Pending |
-| REP-10 | P1: Mês - AC 10 | T4 | Pending |
-| REP-11 | P1: Mês - AC 11 | T2, T4 | Pending |
-| REP-12 | P1: Histórico - AC 1 | T3, T6 | Pending |
-| REP-13 | P1: Histórico - AC 2 | T3, T6 | Pending |
-| REP-14 | P1: Histórico - AC 3 | T3, T6 | Pending |
-| REP-15 | P1: Histórico - AC 4 | T6 | Pending |
-| REP-16 | P1: Histórico - AC 5 | T6 | Pending |
-| REP-17 | P1: Histórico - AC 6 | T6 | Pending |
-| REP-18 | P1: Jornada ponta a ponta - AC 1 | T7 | Pending |
-| REP-19 | Edge Cases - só estorno na categoria | T2, T4 | Pending |
-| REP-20 | Edge Cases - menos de 12 meses | T3, T6 | Pending |
-| REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Pending |
-| REP-22 | P1: Mês - AC 12 | T4 | Pending |
-| REP-23 | P1: Histórico - AC 7 | T6 | Pending |
+| REP-01 | P1: Mês - AC 1 | T2, T5 | Verified |
+| REP-02 | P1: Mês - AC 2 | T2, T4 | Verified |
+| REP-03 | P1: Mês - AC 3 | T1, T4 | Verified |
+| REP-04 | P1: Mês - AC 4 | T1, T2, T4 | Verified |
+| REP-05 | P1: Mês - AC 5 | T4 | Verified |
+| REP-06 | P1: Mês - AC 6 | T2, T4 | Verified |
+| REP-07 | P1: Mês - AC 7 | T2, T4 | Verified |
+| REP-08 | P1: Mês - AC 8 | T2, T4 | Verified |
+| REP-09 | P1: Mês - AC 9 | T4 | Verified |
+| REP-10 | P1: Mês - AC 10 | T4 | Verified |
+| REP-11 | P1: Mês - AC 11 | T2, T4 | Verified |
+| REP-12 | P1: Histórico - AC 1 | T3, T6 | Verified |
+| REP-13 | P1: Histórico - AC 2 | T3, T6 | Verified |
+| REP-14 | P1: Histórico - AC 3 | T3, T6 | Verified |
+| REP-15 | P1: Histórico - AC 4 | T6 | Verified |
+| REP-16 | P1: Histórico - AC 5 | T6 | Verified |
+| REP-17 | P1: Histórico - AC 6 | T6 | Verified |
+| REP-18 | P1: Jornada ponta a ponta - AC 1 | T7 | Verified |
+| REP-19 | Edge Cases - só estorno na categoria | T2, T4 | Verified |
+| REP-20 | Edge Cases - menos de 12 meses | T3, T6 | Verified |
+| REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Verified |
+| REP-22 | P1: Mês - AC 12 | T4 | Verified |
+| REP-23 | P1: Histórico - AC 7 | T6 | Verified |
 
 **Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
 
