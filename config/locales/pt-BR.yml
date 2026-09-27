@@ -20,6 +20,9 @@ pt-BR:
       category:
         name: "Nome"
         kind: "Tipo"
+      category_rule:
+        pattern: "Padrão"
+        category: "Categoria"
       account:
         name: "Nome"
         kind: "Tipo"

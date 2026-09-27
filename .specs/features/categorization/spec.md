@@ -78,8 +78,8 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 3. WHEN a regra é criada via Turbo Stream THEN o sistema SHALL mostrar "Regra criada, N transações categorizadas", com N igual ao número de transações de AC 2.
 4. The system SHALL nunca alterar, ao aplicar regras, uma transação que já tem categoria.
 5. WHEN o `pattern` é o nome do destinatário de um Pix (ex.: "FULANO DE TAL") THEN o sistema SHALL categorizar as transações "Transferência enviada pelo Pix - FULANO DE TAL - ..." sem categoria, igual a qualquer regra.
-6. IF o `pattern` já existe em outra regra do usuário (sem diferenciar maiúsculas) THEN o sistema SHALL responder 422 com erro no campo padrão e SHALL não gravar.
-7. IF `pattern` está vazio THEN o sistema SHALL responder 422 com erro no campo padrão e SHALL não gravar.
+6. IF o `pattern` já existe em outra regra do usuário (sem diferenciar maiúsculas) THEN o sistema SHALL responder 422 com "Padrão já está em uso" no campo padrão e SHALL não gravar.
+7. IF `pattern` está vazio THEN o sistema SHALL responder 422 com "Padrão não pode ficar em branco" no campo padrão e SHALL não gravar.
 8. IF `category_id` pertence a outro usuário THEN o sistema SHALL responder 404 e SHALL não gravar.
 
 **Independent Test**: categorizar um Pix, aceitar a oferta com o nome do destinatário e ver as outras transações daquele Pix saírem da fila.
@@ -122,31 +122,31 @@ O que nenhuma regra casou chega como "Sem categoria". Sem uma fila rápida para 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CATZ-01 | P1: Fila - AC 1 | - | Pending |
-| CATZ-02 | P1: Fila - AC 2 | - | Pending |
-| CATZ-03 | P1: Fila - AC 3 | - | Pending |
-| CATZ-04 | P1: Fila - AC 4 | - | Pending |
-| CATZ-05 | P1: Fila - AC 5 | - | Pending |
-| CATZ-06 | P1: Fila - AC 6 | - | Pending |
-| CATZ-07 | P1: Fila - AC 7 | - | Pending |
-| CATZ-08 | P1: Fila - AC 8 | - | Pending |
-| CATZ-09 | P1: Fila - AC 9 | - | Pending |
-| CATZ-10 | P1: Criar regra - AC 1 | - | Pending |
-| CATZ-11 | P1: Criar regra - AC 2 | - | Pending |
-| CATZ-12 | P1: Criar regra - AC 3 | - | Pending |
-| CATZ-13 | P1: Criar regra - AC 4 | - | Pending |
-| CATZ-14 | P1: Criar regra - AC 5 | - | Pending |
-| CATZ-15 | P1: Criar regra - AC 6 | - | Pending |
-| CATZ-16 | P1: Criar regra - AC 7 | - | Pending |
-| CATZ-17 | P1: Criar regra - AC 8 | - | Pending |
-| CATZ-18 | P2: Gerenciar regras - AC 1 | - | Pending |
-| CATZ-19 | P2: Gerenciar regras - AC 2 | - | Pending |
-| CATZ-20 | P2: Gerenciar regras - AC 3 | - | Pending |
-| CATZ-21 | P2: Gerenciar regras - AC 4 | - | Pending |
-| CATZ-22 | Edge Cases - padrão mais longo na criação | - | Pending |
-| CATZ-23 | Edge Cases - padrão com espaços nas pontas | - | Pending |
+| CATZ-01 | P1: Fila - AC 1 | T2, T4 | In Tasks |
+| CATZ-02 | P1: Fila - AC 2 | T4 | In Tasks |
+| CATZ-03 | P1: Fila - AC 3 | T2, T4 | In Tasks |
+| CATZ-04 | P1: Fila - AC 4 | T2, T4 | In Tasks |
+| CATZ-05 | P1: Fila - AC 5 | T2, T5 | In Tasks |
+| CATZ-06 | P1: Fila - AC 6 | T5 | In Tasks |
+| CATZ-07 | P1: Fila - AC 7 | T2, T5 | In Tasks |
+| CATZ-08 | P1: Fila - AC 8 | T5 | In Tasks |
+| CATZ-09 | P1: Fila - AC 9 | T2, T4 | In Tasks |
+| CATZ-10 | P1: Criar regra - AC 1 | T3, T6 | In Tasks |
+| CATZ-11 | P1: Criar regra - AC 2 | T3 | In Tasks |
+| CATZ-12 | P1: Criar regra - AC 3 | T6 | In Tasks |
+| CATZ-13 | P1: Criar regra - AC 4 | T3 | In Tasks |
+| CATZ-14 | P1: Criar regra - AC 5 | T3 | In Tasks |
+| CATZ-15 | P1: Criar regra - AC 6 | T1, T6 | In Tasks |
+| CATZ-16 | P1: Criar regra - AC 7 | T1, T6 | In Tasks |
+| CATZ-17 | P1: Criar regra - AC 8 | T6 | In Tasks |
+| CATZ-18 | P2: Gerenciar regras - AC 1 | T7 | In Tasks |
+| CATZ-19 | P2: Gerenciar regras - AC 2 | T7 | In Tasks |
+| CATZ-20 | P2: Gerenciar regras - AC 3 | T7 | In Tasks |
+| CATZ-21 | P2: Gerenciar regras - AC 4 | T7 | In Tasks |
+| CATZ-22 | Edge Cases - padrão mais longo na criação | T3 | In Tasks |
+| CATZ-23 | Edge Cases - padrão com espaços nas pontas | T1 | Implementing |
 
-**Coverage:** 23 total, 0 mapped to tasks, 23 unmapped ⚠️
+**Coverage:** 23 total, 23 mapped to tasks, 0 unmapped
 
 ---
 
