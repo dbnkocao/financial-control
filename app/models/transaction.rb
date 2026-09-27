@@ -9,6 +9,7 @@ class Transaction < ApplicationRecord
   scope :in_reference_month, ->(month) { where(reference_month: month) }
   scope :in_category, ->(category_id) { where(category_id: category_id) }
   scope :recent_first, -> { order(occurred_on: :desc, id: :desc) }
+  scope :spending, -> { left_joins(:category).where(category_id: nil).or(where(categories: { kind: "expense" })) }
 
   def self.filtered(uncategorized:, month:, category_id:)
     relation = recent_first

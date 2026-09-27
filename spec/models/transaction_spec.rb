@@ -100,6 +100,39 @@ RSpec.describe Transaction, type: :model do
     end
   end
 
+  describe ".spending" do
+    it "includes expense and uncategorized transactions" do
+      expense = create(:transaction, category: create(:category, kind: "expense"), category_source: "rule")
+      uncategorized = create(:transaction)
+
+      expect(Transaction.spending).to contain_exactly(expense, uncategorized)
+    end
+
+    it "excludes transfer transactions" do
+      create(:transaction, category: create(:category, kind: "transfer"), category_source: "rule")
+      expense = create(:transaction, category: create(:category, kind: "expense"), category_source: "rule")
+
+      expect(Transaction.spending).to contain_exactly(expense)
+    end
+
+    it "excludes income transactions" do
+      create(:transaction, category: create(:category, kind: "income"), category_source: "rule")
+      expense = create(:transaction, category: create(:category, kind: "expense"), category_source: "rule")
+
+      expect(Transaction.spending).to contain_exactly(expense)
+    end
+
+    it "drops a category's transactions once it changes from expense to transfer" do
+      category = create(:category, kind: "expense")
+      create(:transaction, category: category, category_source: "rule")
+      uncategorized = create(:transaction)
+
+      category.update!(kind: "transfer")
+
+      expect(Transaction.spending).to contain_exactly(uncategorized)
+    end
+  end
+
   describe ".month_from_param" do
     it "reads aaaa-mm as the first day of the month" do
       expect(Transaction.month_from_param("2026-08")).to eq(Date.new(2026, 8, 1))

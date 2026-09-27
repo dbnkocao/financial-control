@@ -119,29 +119,29 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| REP-01 | P1: Mês - AC 1 | - | Pending |
-| REP-02 | P1: Mês - AC 2 | - | Pending |
-| REP-03 | P1: Mês - AC 3 | - | Pending |
-| REP-04 | P1: Mês - AC 4 | - | Pending |
-| REP-05 | P1: Mês - AC 5 | - | Pending |
-| REP-06 | P1: Mês - AC 6 | - | Pending |
-| REP-07 | P1: Mês - AC 7 | - | Pending |
-| REP-08 | P1: Mês - AC 8 | - | Pending |
-| REP-09 | P1: Mês - AC 9 | - | Pending |
-| REP-10 | P1: Mês - AC 10 | - | Pending |
-| REP-11 | P1: Mês - AC 11 | - | Pending |
-| REP-12 | P1: Histórico - AC 1 | - | Pending |
-| REP-13 | P1: Histórico - AC 2 | - | Pending |
-| REP-14 | P1: Histórico - AC 3 | - | Pending |
-| REP-15 | P1: Histórico - AC 4 | - | Pending |
-| REP-16 | P1: Histórico - AC 5 | - | Pending |
-| REP-17 | P1: Histórico - AC 6 | - | Pending |
-| REP-18 | P1: Jornada ponta a ponta - AC 1 | - | Pending |
-| REP-19 | Edge Cases - só estorno na categoria | - | Pending |
-| REP-20 | Edge Cases - menos de 12 meses | - | Pending |
-| REP-21 | Edge Cases - categoria muda de kind | - | Pending |
+| REP-01 | P1: Mês - AC 1 | T2, T5 | Pending |
+| REP-02 | P1: Mês - AC 2 | T2, T4 | Pending |
+| REP-03 | P1: Mês - AC 3 | T1, T4 | Pending |
+| REP-04 | P1: Mês - AC 4 | T1, T2, T4 | Pending |
+| REP-05 | P1: Mês - AC 5 | T4 | Pending |
+| REP-06 | P1: Mês - AC 6 | T2, T4 | Pending |
+| REP-07 | P1: Mês - AC 7 | T2, T4 | Pending |
+| REP-08 | P1: Mês - AC 8 | T2, T4 | Pending |
+| REP-09 | P1: Mês - AC 9 | T4 | Pending |
+| REP-10 | P1: Mês - AC 10 | T4 | Pending |
+| REP-11 | P1: Mês - AC 11 | T2, T4 | Pending |
+| REP-12 | P1: Histórico - AC 1 | T3, T6 | Pending |
+| REP-13 | P1: Histórico - AC 2 | T3, T6 | Pending |
+| REP-14 | P1: Histórico - AC 3 | T3, T6 | Pending |
+| REP-15 | P1: Histórico - AC 4 | T6 | Pending |
+| REP-16 | P1: Histórico - AC 5 | T6 | Pending |
+| REP-17 | P1: Histórico - AC 6 | T6 | Pending |
+| REP-18 | P1: Jornada ponta a ponta - AC 1 | T7 | Pending |
+| REP-19 | Edge Cases - só estorno na categoria | T2, T4 | Pending |
+| REP-20 | Edge Cases - menos de 12 meses | T3, T6 | Pending |
+| REP-21 | Edge Cases - categoria muda de kind | T1, T2, T3 | Pending |
 
-**Coverage:** 21 total, 0 mapped to tasks, 21 unmapped ⚠️
+**Coverage:** 21 total, 21 mapped to tasks, 0 unmapped (REP-22 e REP-23 entram nos T4 e T6)
 
 ---
 
