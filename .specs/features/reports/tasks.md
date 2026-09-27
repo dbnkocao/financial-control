@@ -163,17 +163,17 @@ T7
 
 **Done when**:
 
-- [ ] Service spec: uma linha por categoria `expense` com transação no mês, e `spent_cents` = −(soma). Categoria `expense` sem transação no mês não aparece (REP-02)
-- [ ] Service spec: compra de −10000 e estorno de +3000 na mesma categoria → 7000 (REP-06)
-- [ ] Service spec: só estorno de +3000 → −3000, abatido do total (REP-19)
-- [ ] Service spec: linha "Sem categoria" (`category` `nil`) com o gasto das transações sem categoria. Uma entrada sem categoria abate. A linha fica por último mesmo com o maior gasto, e `uncategorized_count` conta essas transações (REP-04)
-- [ ] Service spec: linhas em gasto decrescente, com empate desempatado por nome
-- [ ] Service spec: `total_cents` = soma das linhas, e transações `transfer` e `income` do mês ficam fora (REP-07)
-- [ ] Service spec: transações de outro mês ficam fora; transações de outros usuários (criados antes e depois) ficam fora do mesmo mês (REP-11, L-008)
-- [ ] Service spec: `empty?` é verdadeiro sem nenhuma transação no mês e falso quando o mês só tem transferência (REP-08)
-- [ ] Service spec: `initial_month_for` cobre os três ramos (mês corrente com dado; mais recente com dado, ignorando outro usuário; nenhum dado) (REP-01)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
-- [ ] Test count: 11+ exemplos novos, nenhum removido
+- [x] Service spec: uma linha por categoria `expense` com transação no mês, e `spent_cents` = −(soma). Categoria `expense` sem transação no mês não aparece (REP-02)
+- [x] Service spec: compra de −10000 e estorno de +3000 na mesma categoria → 7000 (REP-06)
+- [x] Service spec: só estorno de +3000 → −3000, abatido do total (REP-19)
+- [x] Service spec: linha "Sem categoria" (`category` `nil`) com o gasto das transações sem categoria. Uma entrada sem categoria abate. A linha fica por último mesmo com o maior gasto, e `uncategorized_count` conta essas transações (REP-04)
+- [x] Service spec: linhas em gasto decrescente, com empate desempatado por nome
+- [x] Service spec: `total_cents` = soma das linhas, e transações `transfer` e `income` do mês ficam fora (REP-07)
+- [x] Service spec: transações de outro mês ficam fora; transações de outros usuários (criados antes e depois) ficam fora do mesmo mês (REP-11, L-008)
+- [x] Service spec: `empty?` é verdadeiro sem nenhuma transação no mês e falso quando o mês só tem transferência (REP-08)
+- [x] Service spec: `initial_month_for` cobre os três ramos (mês corrente com dado; mais recente com dado, ignorando outro usuário; nenhum dado) (REP-01)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/services spec/jobs spec/helpers`
+- [x] Test count: 11+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick

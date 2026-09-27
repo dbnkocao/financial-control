@@ -31,7 +31,7 @@ Daniel quer responder "quanto gastei na categoria X no mês Y" só pelo app. O r
 | Como o gasto é exibido | gasto = −(soma de `amount_cents`) por categoria, então saída aparece positiva e estorno abate; saldo negativo (mais estorno que compra) aparece como `-R$ 12,00` | AD-001 guarda saída negativa; leitor espera gasto positivo | n |
 | Soma de "Sem categoria" | considera o sinal de todas as transações sem categoria (entrada sem categoria abate) | Key decision 5 manda contar tudo que está sem categoria; o aviso empurra a categorizar | n |
 | Categoria `expense` sem transação no mês | não aparece na tabela do mês | tabela curta; zero não responde a pergunta | n |
-| Ordem das linhas no mês | gasto decrescente; "Sem categoria" sempre por último | o maior gasto primeiro responde "onde gasto" | n |
+| Ordem das linhas no mês | gasto decrescente, empate por nome; "Sem categoria" sempre por último. Ordem por nome, aqui e no histórico, é a de `order(:name)` no PostgreSQL (collation do banco, igual a `/categories`) | o maior gasto primeiro responde "onde gasto" | n |
 | "Mês com dado" no histórico | mês com ao menos uma transação do usuário, de qualquer categoria | o design não define; qualquer importação marca o mês | n |
 | Ordem no histórico | meses em ordem cronológica nas colunas; categorias por nome nas linhas, "Sem categoria" por último | leitura da esquerda para a direita | n |
 | Navegação entre meses | cabeçalho de mês no histórico linka para `/reports/aaaa-mm` | usa a tabela existente, sem controle novo | n |
