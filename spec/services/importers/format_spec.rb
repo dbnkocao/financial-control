@@ -29,6 +29,18 @@ RSpec.describe Importers::Format do
     end
   end
 
+  describe ".month_number" do
+    it "reads a 1 or 2 digit numeric month as an integer" do
+      expect(described_class.month_number("9")).to eq(9)
+      expect(described_class.month_number("09")).to eq(9)
+      expect(described_class.month_number("12")).to eq(12)
+    end
+
+    it "reads a Portuguese month abbreviation the same way month_from_pt does" do
+      expect(described_class.month_number("SET")).to eq(9)
+    end
+  end
+
   describe ".reference_month" do
     it "uses the first day of the occurred_on month when there is no installment" do
       month = described_class.reference_month(

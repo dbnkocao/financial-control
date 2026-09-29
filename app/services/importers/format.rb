@@ -8,6 +8,8 @@ module Importers::Format
 
   def self.month_from_pt(abbreviation) = MONTHS.fetch(abbreviation)
 
+  def self.month_number(text) = text.match?(/\A\d{1,2}\z/) ? Integer(text, 10) : month_from_pt(text)
+
   def self.reference_month(occurred_on:, description:, statement_due_on: nil)
     if statement_due_on && description.match?(INSTALLMENT)
       statement_due_on.beginning_of_month

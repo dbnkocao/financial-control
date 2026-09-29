@@ -12,8 +12,11 @@ module Importers
     end
   end
 
-  # Constant names, not classes, so each importer loads only when its kind is used.
-  BY_KIND = { "nubank_checking" => :NubankChecking, "nubank_card" => :NubankCard, "xp_card" => :XpCard }.freeze
-
-  def self.for(kind) = const_get(BY_KIND.fetch(kind)).new
+  def self.for(import_format)
+    if import_format.csv?
+      Csv.new(import_format)
+    else
+      Pdf.new(import_format, pdf_text: PdfText)
+    end
+  end
 end

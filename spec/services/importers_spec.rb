@@ -2,18 +2,18 @@ require "rails_helper"
 
 RSpec.describe Importers do
   describe ".for" do
-    it "returns an instance of the importer registered for each account kind" do
-      checking = stub_const("Importers::NubankChecking", Class.new)
-      nubank_card = stub_const("Importers::NubankCard", Class.new)
-      xp_card = stub_const("Importers::XpCard", Class.new)
+    it "returns an Importers::Csv for a csv format" do
+      csv_class = stub_const("Importers::Csv", Class.new { def initialize(*); end })
+      import_format = build_stubbed(:import_format, :csv)
 
-      expect(described_class.for("nubank_checking")).to be_an_instance_of(checking)
-      expect(described_class.for("nubank_card")).to be_an_instance_of(nubank_card)
-      expect(described_class.for("xp_card")).to be_an_instance_of(xp_card)
+      expect(described_class.for(import_format)).to be_an_instance_of(csv_class)
     end
 
-    it "covers every account kind" do
-      expect(described_class::BY_KIND.keys).to match_array(Account.kinds.keys)
+    it "returns an Importers::Pdf for a pdf format" do
+      pdf_class = stub_const("Importers::Pdf", Class.new { def initialize(*, **); end })
+      import_format = build_stubbed(:import_format, :pdf)
+
+      expect(described_class.for(import_format)).to be_an_instance_of(pdf_class)
     end
   end
 

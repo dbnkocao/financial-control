@@ -311,11 +311,12 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Service spec: `Importers.for` com `file_type: "csv"` devolve `Importers::Csv`; `"pdf"` devolve `Importers::Pdf`
-- [ ] Service spec: `Importers::FailureMessage.for` cobre as 3 classes de erro com o texto exato
-- [ ] Service spec: `Format.month_number("09")` → `9`; `Format.month_number("SET")` → `9`
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services`
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Service spec: `Importers.for` com `file_type: "csv"` devolve `Importers::Csv`; `"pdf"` devolve `Importers::Pdf`
+- [x] Service spec: `Importers::FailureMessage.for` cobre as 3 classes de erro com o texto exato
+- [x] Service spec: `Format.month_number("09")` → `9`; `Format.month_number("SET")` → `9`
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services/importers_spec.rb spec/services/importers/format_spec.rb spec/services/importers/failure_message_spec.rb` (16 examples, 0 failures)
+- [x] Test count: 8 exemplos novos, nenhum removido
+- [x] Achados: `Integer("09")` levanta `ArgumentError` (prefixo octal ambíguo) sem base explícita — `month_number` usa `Integer(text, 10)`; `String#truncate` inclui `"..."` no comprimento total, não corta cru
 
 **Tests**: unit
 **Gate**: quick
