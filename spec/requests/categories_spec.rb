@@ -187,6 +187,17 @@ RSpec.describe "Categories", type: :request do
         .not_to change(Category, :count)
       expect(response).to have_http_status(:not_found)
     end
+
+    it "responds 422 when parent_id points to a subcategory" do
+      food = create(:category, user: user, name: "Alimentação")
+      market = create(:category, user: user, name: "Mercado", parent: food)
+
+      expect { create_category(name: "Feira", kind: "expense", parent_id: market.id) }
+        .not_to change(Category, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#parent_id_error"
+    end
   end
 
   describe "PATCH /categories/:id" do
@@ -261,6 +272,19 @@ RSpec.describe "Categories", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#parent_id_error"
+      expect(category.reload.parent_id).to be_nil
+    end
+
+    it "responds 404 when parent_id belongs to another user or does not exist" do
+      category = create(:category, user: user, name: "Mercado")
+      other_users_category = create(:category, name: "Alimentação")
+
+      patch category_path(category), params: { category: { parent_id: other_users_category.id } }
+      expect(response).to have_http_status(:not_found)
+      expect(category.reload.parent_id).to be_nil
+
+      patch category_path(category), params: { category: { parent_id: 0 } }
+      expect(response).to have_http_status(:not_found)
       expect(category.reload.parent_id).to be_nil
     end
 
