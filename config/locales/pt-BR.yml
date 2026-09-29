@@ -19,6 +19,7 @@ pt-BR:
       category:
         name: "Nome"
         kind: "Tipo"
+        parent_id: "Categoria-mãe"
       category_rule:
         pattern: "Padrão"
         category: "Categoria"

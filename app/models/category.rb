@@ -2,14 +2,22 @@ class Category < ApplicationRecord
   KINDS = %w[expense transfer income].freeze
 
   belongs_to :user
+  belongs_to :parent, class_name: "Category", optional: true
   has_many :category_rules, dependent: :destroy
   has_many :transactions
+  has_many :subcategories, class_name: "Category", foreign_key: :parent_id, dependent: :destroy, inverse_of: :parent
 
   validates :name, presence: true, uniqueness: { scope: :user_id, case_sensitive: false }
+  validate :parent_is_top_level
+  validate :parent_is_not_self
+  validate :cannot_become_subcategory_with_children
 
   enum :kind, KINDS.index_with(&:itself), validate: true
 
+  before_validation :inherit_kind_from_parent, if: -> { parent_id.present? }
+
   scope :ordered, -> { in_order_of(:kind, KINDS).order(:name) }
+  scope :top_level, -> { where(parent_id: nil) }
 
   normalizes :name, with: ->(name) { name.strip }
 
@@ -17,4 +25,22 @@ class Category < ApplicationRecord
   def self.kind_label_for(kind) = I18n.t(kind, scope: "categories.kinds")
 
   def kind_label = self.class.kind_label_for(kind)
+
+  private
+
+    def inherit_kind_from_parent
+      self.kind = parent.kind if parent
+    end
+
+    def parent_is_top_level
+      errors.add(:parent_id, "não pode ser uma subcategoria") if parent&.parent_id.present?
+    end
+
+    def parent_is_not_self
+      errors.add(:parent_id, "não pode ser a própria categoria") if parent_id.present? && parent_id == id
+    end
+
+    def cannot_become_subcategory_with_children
+      errors.add(:parent_id, "não pode virar subcategoria porque já tem subcategorias") if parent_id.present? && subcategories.exists?
+    end
 end

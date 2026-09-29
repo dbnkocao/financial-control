@@ -128,13 +128,13 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `belongs_to :parent`/`has_many :subcategories` funcionam (`dependent: :destroy`)
-- [ ] Criar subcategoria com `parent_id` de categoria top-level herda o `kind` da mãe, mesmo se um `kind` diferente for enviado
-- [ ] `parent_id` apontando para uma subcategoria é inválido (mensagem "não pode ser uma subcategoria")
-- [ ] `parent_id == id` é inválido (mensagem "não pode ser a própria categoria")
-- [ ] Categoria com subcategorias não pode ganhar `parent_id` (mensagem "não pode virar subcategoria porque já tem subcategorias")
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/models`
-- [ ] Contagem de exemplos aumenta (sem exclusão silenciosa) em `spec/models/category_spec.rb`
+- [x] `belongs_to :parent`/`has_many :subcategories` funcionam (`dependent: :destroy`)
+- [x] Criar subcategoria com `parent_id` de categoria top-level herda o `kind` da mãe, mesmo se um `kind` diferente for enviado
+- [x] `parent_id` apontando para uma subcategoria é inválido (mensagem "não pode ser uma subcategoria")
+- [x] `parent_id == id` é inválido (mensagem "não pode ser a própria categoria")
+- [x] Categoria com subcategorias não pode ganhar `parent_id` (mensagem "não pode virar subcategoria porque já tem subcategorias")
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/models`
+- [x] Contagem de exemplos aumenta (sem exclusão silenciosa) em `spec/models/category_spec.rb`
 
 **Tests**: unit
 **Gate**: quick
