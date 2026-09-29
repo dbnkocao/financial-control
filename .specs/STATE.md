@@ -102,8 +102,8 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 
 ## Handoff
 
-- **Updated**: 2026-09-26
-- **Done**: as 6 slices de 6 (authentication, accounts, layout, categories, imports, categorization, reports) com Verifier PASS. Reports em `17aa4fa`: 25/25 ACs; mês inicial futuro (REP-24) e linhas com gasto líquido zero ocultas (REP-25) decididos por Daniel em 2026-09-26. Nada foi enviado ao remoto.
+- **Updated**: 2026-09-29
+- **Done**: as 6 slices originais (authentication, accounts, layout, categories, imports, categorization, reports) mais a feature `import_formats` (T1-T11, Verifier PASS, `.specs/features/import_formats/validation.md`, 50/50 ACs). `Account#kind` e as 3 classes `Importers::NubankChecking/NubankCard/XpCard` não existem mais — substituídos por `ImportFormat` (cadastro por usuário) e `Importers::Csv`/`Importers::Pdf` (genéricos). AD-004 superseded by AD-012. 414 exemplos, 0 falhas; rubocop e brakeman limpos. Nada foi enviado ao remoto.
 - **Next step**: CI e deploy (hoje `.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
 - **Pending decisions (Daniel)**:
   1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".
