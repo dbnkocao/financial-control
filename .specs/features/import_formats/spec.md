@@ -225,10 +225,10 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-12 | P1: Cadastrar - AC 12 | Design | Pending |
 | FMT-13 | P1: Cadastrar - AC 13 | Design | Pending |
 | FMT-14 | P1: Cadastrar - AC 14 | Design | Pending |
-| FMT-15 | P1: Padrões no cadastro - AC 1 | Design | Pending |
-| FMT-16 | P1: Padrões no cadastro - AC 2 | Design | Pending |
-| FMT-17 | P1: Padrões no cadastro - AC 3 | Design | Pending |
-| FMT-18 | P1: Padrões no cadastro - AC 4 | Design | Pending |
+| FMT-15 | P1: Padrões no cadastro - AC 1 | T3 | Verified |
+| FMT-16 | P1: Padrões no cadastro - AC 2 | T3 | Verified |
+| FMT-17 | P1: Padrões no cadastro - AC 3 | T3 | Verified |
+| FMT-18 | P1: Padrões no cadastro - AC 4 | T3 | Verified |
 | FMT-19 | P1: Importar CSV - AC 1 | Design | Pending |
 | FMT-20 | P1: Importar CSV - AC 2 | Design | Pending |
 | FMT-21 | P1: Importar CSV - AC 3 | Design | Pending |
@@ -266,7 +266,7 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 50 total, 0 mapped to tasks, 50 unmapped ⚠️ (mapeamento acontece na fase Tasks)
+**Coverage:** 50 total, 18 mapped to tasks (T1-T3), 32 unmapped ⚠️ (mapeamento avança task a task no Execute)
 
 ---
 

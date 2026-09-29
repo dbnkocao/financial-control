@@ -80,4 +80,11 @@ RSpec.describe "Registrations", type: :request do
     expect(user.categories.count).to eq(13)
     expect(user.category_rules.count).to eq(4)
   end
+
+  it "gives the new user the default import formats" do
+    register
+
+    user = User.find_by!(email_address: "fulano@example.com")
+    expect(user.import_formats.pluck(:name)).to contain_exactly("Conta Nubank", "Cartão Nubank", "Cartão XP")
+  end
 end

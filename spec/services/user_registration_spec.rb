@@ -27,10 +27,11 @@ RSpec.describe UserRegistration do
     expect(user.errors[:email_address]).to be_present
   end
 
-  it "saves the user with the default categories and rules" do
+  it "saves the user with the default categories, rules and import formats" do
     expect(described_class.new(user).save).to be(true)
 
     expect(user.reload.categories.count).to eq(13)
     expect(user.category_rules.count).to eq(4)
+    expect(user.import_formats.pluck(:name)).to contain_exactly("Conta Nubank", "Cartão Nubank", "Cartão XP")
   end
 end

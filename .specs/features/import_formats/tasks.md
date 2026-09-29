@@ -170,11 +170,11 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Service spec: `create_for(user)` cria exatamente 3 `ImportFormat` com os nomes "Conta Nubank", "Cartão Nubank", "Cartão XP" (FMT-15)
-- [ ] Service spec: cada um dos 3 tem os campos exatos da AC 2-4 (`csv_header`, `line_pattern`, grupos, `amount_format`, `sign`, `printed_total_pattern`, `total_excluded_prefix`) (FMT-16/17/18)
-- [ ] Request spec (`user_registration_spec.rb` ou equivalente): cadastrar um usuário cria os 3 formatos na mesma transação
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services spec/requests`
-- [ ] Test count: 6+ exemplos novos, nenhum removido
+- [x] Service spec: `create_for(user)` cria exatamente 3 `ImportFormat` com os nomes "Conta Nubank", "Cartão Nubank", "Cartão XP" (FMT-15)
+- [x] Service spec: cada um dos 3 tem os campos exatos da AC 2-4 (`csv_header`, `line_pattern`, grupos, `amount_format`, `sign`, `printed_total_pattern`, `total_excluded_prefix`) (FMT-16/17/18)
+- [x] Request spec (`registrations_spec.rb`, `user_registration_spec.rb`): cadastrar um usuário cria os 3 formatos na mesma transação
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services spec/requests` (276 examples, 0 failures)
+- [x] Test count: 9 exemplos novos (`default_import_formats_spec.rb`), nenhum removido
 
 **Tests**: unit
 **Gate**: quick

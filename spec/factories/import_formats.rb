@@ -22,5 +22,20 @@ FactoryBot.define do
       amount_format { "decimal_comma" }
       sign { "negate" }
     end
+
+    trait :conta_nubank do
+      name { "Conta Nubank" }
+      DefaultImportFormats::DEFINITIONS.fetch("Conta Nubank").each { |field, value| add_attribute(field) { value } }
+    end
+
+    trait :cartao_nubank do
+      name { "Cartão Nubank" }
+      DefaultImportFormats::DEFINITIONS.fetch("Cartão Nubank").each { |field, value| add_attribute(field) { value } }
+    end
+
+    trait :cartao_xp do
+      name { "Cartão XP" }
+      DefaultImportFormats::DEFINITIONS.fetch("Cartão XP").each { |field, value| add_attribute(field) { value } }
+    end
   end
 end
