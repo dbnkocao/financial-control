@@ -32,6 +32,22 @@ services:
       db:
         condition: service_healthy
 
+  jobs:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bin/jobs
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: financial_control
+      DATABASE_PASSWORD: financial_control
+    volumes:
+      - .:/app
+      - bundle:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   bundle:
