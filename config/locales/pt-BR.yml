@@ -25,7 +25,7 @@ pt-BR:
         category_id: "Categoria"
       account:
         name: "Nome"
-        import_format: "Formato de importação"
+        import_format_id: "Formato de importação"
       user:
         email_address: "E-mail"
         password: "Senha"

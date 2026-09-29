@@ -1,5 +1,5 @@
 class Imports::Process
-  def initialize(import, importer: Importers.for(import.account.kind), matcher: CategoryMatcher.for(import.account.user))
+  def initialize(import, importer: Importers.for(import.account.import_format), matcher: CategoryMatcher.for(import.account.user))
     @import = import
     @importer = importer
     @matcher = matcher
@@ -19,10 +19,8 @@ class Imports::Process
       result = import.file.open { |file| importer.call(file.path) }
       import.update!(statement_due_on: result.statement_due_on)
       persist(result)
-    rescue Importers::UnrecognizedFile
-      import.mark_failed("Arquivo não reconhecido como #{import.account.kind_label}")
-    rescue Importers::UnreadableLine => error
-      import.mark_failed("Linha #{error.line_number} não pôde ser lida: #{error.text.truncate(80)}")
+    rescue Importers::UnrecognizedFile, Importers::UnreadableLine, Regexp::TimeoutError => error
+      import.mark_failed(Importers::FailureMessage.for(error, format_name: import.account.import_format.name))
     rescue StandardError => error
       Rails.logger.error("[Import #{import.id}] #{error.class}: #{error.message}")
       import.mark_failed("Erro inesperado ao processar o arquivo")

@@ -418,12 +418,13 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Config spec (ou spec de serviço): `Regexp.timeout` é `2` depois de carregar o initializer (FMT-34)
-- [ ] Service spec: `Imports::Process` com um importador falso que levanta `Regexp::TimeoutError` → `Import` `failed` com "Padrão do formato demorou demais para ler o arquivo", zero transações (FMT-35)
-- [ ] Service spec: mensagem de "Arquivo não reconhecido" usa `import_format.name` (não mais `kind_label`)
-- [ ] Service spec: `Imports::Process` sem `importer:` explícito resolve `Importers.for(import.account.import_format)` (FMT-42)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services`
-- [ ] Test count: mesmo total de `process_spec.rb` mais os casos novos, nenhum removido
+- [x] Config spec: `Regexp.timeout` é `2` depois de carregar o initializer (FMT-34)
+- [x] Service spec: `Imports::Process` com um importador falso que levanta `Regexp::TimeoutError` → `Import` `failed` com "Padrão do formato demorou demais para ler o arquivo", zero transações (FMT-35)
+- [x] Service spec: mensagem de "Arquivo não reconhecido" usa `import_format.name` (não mais `kind_label`) — já coberta pelos testes de `nubank_checking`/XP-em-conta-Nubank existentes
+- [x] Service spec/job spec: `Imports::Process`/`ImportJob` sem `importer:` explícito resolvem `Importers.for(import.account.import_format)` (FMT-42) — caminho feliz de `import_job_spec.rb` e da maioria dos testes de `process_spec.rb` passa por aqui
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec` (suíte inteira, incluindo `spec/system`) — 400 examples, 0 failures; `rubocop -a` e `brakeman` limpos
+- [x] Test count: 23 exemplos em `process_spec.rb` (22 + 1 novo de timeout) + 1 em `regexp_timeout_spec.rb`, nenhum removido
+- [x] Achado extra: `activerecord.attributes.account.import_format_id` faltava no locale (só existia `import_format`, sem `_id`) — o `form.label` de Rails procura o nome exato do atributo; sem a chave certa, o campo e a mensagem de erro caíam pro humanize em inglês. Corrigido, e é o que fez o system spec (Playwright) passar
 
 **Tests**: unit
 **Gate**: quick

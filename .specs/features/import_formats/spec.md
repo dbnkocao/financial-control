@@ -244,15 +244,15 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-31 | P1: Importar PDF - AC 8 | T9 | Verified |
 | FMT-32 | P1: Importar PDF - AC 9 | T9 | Verified |
 | FMT-33 | P1: Importar PDF - AC 10 | T9 | Verified |
-| FMT-34 | P1: Limite de tempo - AC 1 | Design | Pending |
-| FMT-35 | P1: Limite de tempo - AC 2 | Design | Pending |
+| FMT-34 | P1: Limite de tempo - AC 1 | T10 | Verified |
+| FMT-35 | P1: Limite de tempo - AC 2 | T10 | Verified |
 | FMT-36 | P1: Conta usa formato - AC 1 | T6 | Verified |
 | FMT-37 | P1: Conta usa formato - AC 2 | T6 | Verified |
 | FMT-38 | P1: Conta usa formato - AC 3 | T6 | Verified |
 | FMT-39 | P1: Conta usa formato - AC 4 | T6 | Verified |
 | FMT-40 | P1: Conta usa formato - AC 5 | T5 | Verified |
 | FMT-41 | P1: Conta usa formato - AC 6 | T6 | Verified |
-| FMT-42 | P1: Conta usa formato - AC 7 | Design | Pending |
+| FMT-42 | P1: Conta usa formato - AC 7 | T10 | Verified |
 | FMT-43 | P2: Prévia - AC 1 | Design | Pending |
 | FMT-44 | P2: Prévia - AC 2 | Design | Pending |
 | FMT-45 | P2: Prévia - AC 3 | Design | Pending |
@@ -266,7 +266,7 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 50 total, 43 mapped to tasks (T1-T9), 7 unmapped ⚠️ (mapeamento avança task a task no Execute)
+**Coverage:** 50 total, 46 mapped to tasks (T1-T10), 4 unmapped ⚠️ (mapeamento avança task a task no Execute)
 
 ---
 

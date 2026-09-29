@@ -3,7 +3,7 @@ require "turbo/broadcastable/test_helper"
 
 RSpec.describe Imports::Process do
   let(:user) { create(:user) }
-  let(:account) { create(:account, user:, kind: "nubank_checking") }
+  let(:account) { create(:account, user:, import_format: create(:import_format, :conta_nubank, user:)) }
 
   def import_with(fixture, account:)
     import = build(:import, account:)
@@ -27,7 +27,7 @@ RSpec.describe Imports::Process do
     it "completes the CSV fixture with one transaction per distinct line, passing through processing" do
       import = import_with("nubank_checking.csv", account:)
       statuses_while_reading = []
-      real_importer = Importers::NubankChecking.new
+      real_importer = Importers::Csv.new(account.import_format)
       importer = ->(path) do
         statuses_while_reading << Import.find(import.id).status
         real_importer.call(path)
@@ -91,7 +91,7 @@ RSpec.describe Imports::Process do
     end
 
     it "keeps both identical lines of a statement" do
-      card = create(:account, user:, kind: "nubank_card")
+      card = create(:account, user:, import_format: create(:import_format, :cartao_nubank, user:))
       import = import_with("nubank_card.pdf", account: card)
 
       described_class.new(import).call
@@ -139,7 +139,7 @@ RSpec.describe Imports::Process do
   end
 
   describe "a statement already imported" do
-    let(:card) { create(:account, user:, kind: "xp_card") }
+    let(:card) { create(:account, user:, import_format: create(:import_format, :cartao_xp, user:)) }
 
     it "fails the second import of the same statement without new transactions" do
       described_class.new(import_with("xp_card.pdf", account: card)).call
@@ -231,13 +231,24 @@ RSpec.describe Imports::Process do
 
   describe "a file that fails" do
     it "fails an XP statement sent to a Nubank card account" do
-      card = create(:account, user:, kind: "nubank_card")
+      card = create(:account, user:, import_format: create(:import_format, :cartao_nubank, user:))
       import = import_with("xp_card.pdf", account: card)
 
       described_class.new(import).call
 
       expect(import.reload).to be_failed
       expect(import.error_message).to eq("Arquivo não reconhecido como Cartão Nubank")
+      expect(Transaction.count).to eq(0)
+    end
+
+    it "fails when a format's pattern times out reading the file" do
+      import = create(:import, account:)
+      importer = ->(_path) { raise Regexp::TimeoutError, "regexp timeout" }
+
+      described_class.new(import, importer:).call
+
+      expect(import.reload).to be_failed
+      expect(import.error_message).to eq("Padrão do formato demorou demais para ler o arquivo")
       expect(Transaction.count).to eq(0)
     end
 

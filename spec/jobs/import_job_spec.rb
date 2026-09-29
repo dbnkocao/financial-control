@@ -4,7 +4,8 @@ RSpec.describe ImportJob, type: :job do
   include ActiveJob::TestHelper
 
   it "processes the import until it is completed" do
-    import = build(:import)
+    account = create(:account, import_format: create(:import_format, :conta_nubank))
+    import = build(:import, account:)
     import.file.attach(io: file_fixture("nubank_checking.csv").open, filename: "nubank_checking.csv")
     import.save!
 
