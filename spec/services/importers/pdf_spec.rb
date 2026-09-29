@@ -89,6 +89,21 @@ RSpec.describe Importers::Pdf do
 
       expect(result).to eq(import(text))
     end
+
+    it "leaves the mismatch nil when the format has no printed_total_pattern" do
+      format = build_stubbed(:import_format, :cartao_nubank, printed_total_pattern: nil)
+
+      result = described_class.new(format, pdf_text: ->(_path) { text }).call("fatura.pdf")
+
+      expect(result.printed_total_cents).to be_nil
+      expect(result.mismatch_cents).to be_nil
+    end
+
+    it "uses the first occurrence when the due date pattern matches more than once" do
+      duplicated = "Data de vencimento: 01 JAN 2020\n#{text}"
+
+      expect(import(duplicated).statement_due_on).to eq(Date.new(2020, 1, 1))
+    end
   end
 
   describe "Cartão XP" do

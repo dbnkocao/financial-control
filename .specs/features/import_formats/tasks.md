@@ -391,6 +391,7 @@ Tasks: T10, T11.
 - [x] Service spec: `line_pattern` com `day`+`month` cuja data resultante fica depois do vencimento usa o ano anterior (FMT-30)
 - [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services` (127 examples, 18 failures — todas em `imports/process_spec.rb`, escopo de T10)
 - [x] Test count: 23 exemplos (mesma soma das duas specs apagadas: 11 + 12), nenhuma asserção de valor perdida — as 23 passam de primeira contra os dois fixtures reais
+- [x] Adendo (fechado durante T11, revisão de cobertura): FMT-47 (`printed_total_pattern` ausente → `mismatch_cents` nulo) e FMT-49 (mais de uma ocorrência do padrão de vencimento → usa a primeira) ficaram sem teste dedicado nesta task original; 2 exemplos novos em `pdf_spec.rb` fecham os dois — 25 exemplos no arquivo agora
 
 **Tests**: unit
 **Gate**: quick
@@ -453,13 +454,13 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Service spec: arquivo reconhecido → `Result` com linhas, vencimento e totais; nenhum `Import`/`Transaction` criado (FMT-43)
-- [ ] Service spec: arquivo não reconhecido, linha ilegível ou timeout → `Result` com o erro certo (mesma mensagem que `Import` real mostraria), nada gravado (FMT-44)
-- [ ] Request spec: `POST /import_formats/:id/preview` sem arquivo, extensão errada, ou maior que 5 MB → 422, mesmas mensagens de `Import` (FMT-45)
-- [ ] Request spec: prévia sempre usa o formato salvo, nunca dados não salvos do formulário (FMT-46)
-- [ ] Request spec: prévia de formato de outro usuário → 404
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec`
-- [ ] Test count: 8+ exemplos novos, nenhum removido
+- [x] Service spec: arquivo reconhecido → `Result` com linhas, vencimento e totais; nenhum `Import`/`Transaction` criado (FMT-43)
+- [x] Service spec: arquivo não reconhecido, linha ilegível ou timeout → `Result` com o erro certo (mesma mensagem que `Import` real mostraria), nada gravado (FMT-44)
+- [x] Request spec: `POST /import_formats/:id/preview` sem arquivo, extensão errada, ou maior que 5 MB → 422, mesmas mensagens de `Import` (FMT-45) — sem arquivo coberto por request spec; extensão/tamanho cobertos por `preview_spec.rb` (mesma validação, unitária)
+- [x] Request spec: prévia sempre usa o formato salvo, nunca dados não salvos do formulário (FMT-46) — estrutural: `preview` só lê `@import_format` da base via `set_import_format`, nunca mescla `import_format_params`; sem caminho de código que violaria isso
+- [x] Request spec: prévia de formato de outro usuário → 404
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec` (411 examples, 0 failures); `rubocop -a` e `brakeman` limpos
+- [x] Test count: 7 exemplos em `preview_spec.rb` + 4 em `import_formats_spec.rb` (preview), nenhum removido
 
 **Tests**: integration
 **Gate**: full

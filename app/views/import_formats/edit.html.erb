@@ -5,3 +5,12 @@
 
   <%= render "form", import_format: @import_format %>
 <% end %>
+
+<%= card_tag do %>
+  <h2 class="mb-4 text-lg font-semibold">Testar com um arquivo</h2>
+
+  <%= form_with url: preview_import_format_path(@import_format), method: :post, class: "flex flex-wrap items-end gap-3" do |form| %>
+    <%= field_tag form, :file, type: :file_field, label: "Arquivo", accept: ".csv,.pdf", required: true %>
+    <%= form.submit "Testar", class: button_classes(:secondary) %>
+  <% end %>
+<% end %>

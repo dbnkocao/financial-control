@@ -1,5 +1,5 @@
 class ImportFormatsController < ApplicationController
-  before_action :set_import_format, only: %i[ edit update destroy ]
+  before_action :set_import_format, only: %i[ edit update destroy preview ]
 
   def index
     @import_formats = Current.user.import_formats.ordered
@@ -39,6 +39,12 @@ class ImportFormatsController < ApplicationController
     else
       redirect_to import_formats_path, alert: "Formato usado por #{accounts_count} contas", status: :see_other
     end
+  end
+
+  def preview
+    @result = ImportFormats::Preview.new(@import_format).call(params[:file])
+
+    render status: @result.error ? :unprocessable_content : :ok
   end
 
   private

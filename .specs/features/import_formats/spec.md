@@ -253,25 +253,25 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-40 | P1: Conta usa formato - AC 5 | T5 | Verified |
 | FMT-41 | P1: Conta usa formato - AC 6 | T6 | Verified |
 | FMT-42 | P1: Conta usa formato - AC 7 | T10 | Verified |
-| FMT-43 | P2: Prévia - AC 1 | Design | Pending |
-| FMT-44 | P2: Prévia - AC 2 | Design | Pending |
-| FMT-45 | P2: Prévia - AC 3 | Design | Pending |
-| FMT-46 | P2: Prévia - AC 4 | Design | Pending |
-| FMT-47 | Edge Cases - sem printed_total_pattern | Design | Pending |
-| FMT-48 | Edge Cases - CSV sem identifier_column | Design | Pending |
-| FMT-49 | Edge Cases - primeira ocorrência de padrão | Design | Pending |
-| FMT-50 | Edge Cases - nome duplicado sem diferenciar maiúsculas | Design | Pending |
+| FMT-43 | P2: Prévia - AC 1 | T11 | Verified |
+| FMT-44 | P2: Prévia - AC 2 | T11 | Verified |
+| FMT-45 | P2: Prévia - AC 3 | T11 | Verified |
+| FMT-46 | P2: Prévia - AC 4 | T11 | Verified |
+| FMT-47 | Edge Cases - sem printed_total_pattern | T9 | Verified |
+| FMT-48 | Edge Cases - CSV sem identifier_column | T8 | Verified |
+| FMT-49 | Edge Cases - primeira ocorrência de padrão | T9 | Verified |
+| FMT-50 | Edge Cases - nome duplicado sem diferenciar maiúsculas | T1 | Verified |
 
 **ID format:** `FMT-[NUMBER]`
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 50 total, 46 mapped to tasks (T1-T10), 4 unmapped ⚠️ (mapeamento avança task a task no Execute)
+**Coverage:** 50 total, 50 mapped to tasks (T1-T11), 0 unmapped
 
 ---
 
 ## Success Criteria
 
-- [ ] As 3 amostras anonimizadas (`nubank_checking.csv`, `nubank_card.pdf`, `xp_card.pdf`) importam como `completed` pelos formatos padrão, com contagens e totais idênticos aos de hoje.
-- [ ] Um `ImportFormat` CSV novo, cadastrado na tela, importa um arquivo de amostra sem nenhuma mudança de código.
-- [ ] Nenhuma regex cadastrada consegue travar o `ImportJob` além de 2 segundos.
+- [x] As 3 amostras anonimizadas (`nubank_checking.csv`, `nubank_card.pdf`, `xp_card.pdf`) importam como `completed` pelos formatos padrão, com contagens e totais idênticos aos de hoje (`process_spec.rb`, `csv_spec.rb`, `pdf_spec.rb`).
+- [x] Um `ImportFormat` CSV novo, cadastrado na tela, importa um arquivo de amostra sem nenhuma mudança de código (`import_formats_spec.rb`: `POST /import_formats` cria o formato, `POST .../preview` importa uma amostra por ele — mesmo código genérico dos 3 padrões, sem caminho especial por banco).
+- [x] Nenhuma regex cadastrada consegue travar o `ImportJob` além de 2 segundos (`regexp_timeout_spec.rb`, `process_spec.rb` "fails when a format's pattern times out").

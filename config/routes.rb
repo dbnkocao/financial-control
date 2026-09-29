@@ -4,7 +4,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token, only: %i[ new create edit update ]
 
   resources :accounts, only: %i[ index new create edit update destroy ]
-  resources :import_formats, only: %i[ index new create edit update destroy ]
+  resources :import_formats, only: %i[ index new create edit update destroy ] do
+    member { post :preview }
+  end
   resources :categories, only: %i[ index new create edit update destroy ]
   resources :imports, only: %i[ index new create show destroy ]
   resources :transactions, only: %i[ index update ]

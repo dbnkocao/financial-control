@@ -155,4 +155,44 @@ RSpec.describe "ImportFormats", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "POST /import_formats/:id/preview" do
+    it "shows the rows extracted from a recognized sample file, without creating anything" do
+      format = create(:import_format, :conta_nubank, user: user)
+
+      expect {
+        post preview_import_format_path(format), params: { file: fixture_file_upload("nubank_checking.csv", "text/csv") }
+      }.not_to change(Import, :count)
+
+      expect(response).to have_http_status(:ok)
+      expect(Transaction.count).to eq(0)
+      assert_select "table td", text: "Pagamento de fatura"
+    end
+
+    it "responds 422 when the sample file is not recognized" do
+      format = create(:import_format, :conta_nubank, user: user)
+
+      post preview_import_format_path(format), params: { file: fixture_file_upload("xp_card.pdf", "application/pdf") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "[role=alert]", text: /Arquivo não reconhecido como Conta Nubank/
+    end
+
+    it "responds 422 with the same message as a real import when no file is sent" do
+      format = create(:import_format, :conta_nubank, user: user)
+
+      post preview_import_format_path(format), params: {}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "[role=alert]", text: "Selecione um arquivo"
+    end
+
+    it "responds 404 for another user's format" do
+      format = create(:import_format, :conta_nubank)
+
+      post preview_import_format_path(format), params: { file: fixture_file_upload("nubank_checking.csv", "text/csv") }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

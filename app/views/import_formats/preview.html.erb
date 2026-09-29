@@ -1,0 +1,39 @@
+<% content_for :title, "Prévia de #{@import_format.name}" %>
+
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Prévia de <%= @import_format.name %></h1>
+
+  <% if @result.error %>
+    <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200"><%= @result.error %></p>
+  <% else %>
+    <div class="mb-4 space-y-1 text-sm text-gray-700">
+      <% if @result.statement_due_on %>
+        <p>Vencimento: <%= @result.statement_due_on.strftime("%d/%m/%Y") %></p>
+      <% end %>
+      <% if @result.printed_total_cents %>
+        <p>Total impresso: <%= money(@result.printed_total_cents) %></p>
+        <p>Total conferido: <%= money(@result.parsed_total_cents) %></p>
+        <% if @result.mismatch_cents %>
+          <p class="text-amber-800">Diferença de <%= money(@result.mismatch_cents) %></p>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @result.rows.any? %>
+      <%= table_tag headers: [ "Data", "Descrição", "Valor", "Mês de referência" ] do %>
+        <% @result.rows.each do |row| %>
+          <tr>
+            <td class="px-4 py-3 text-gray-600"><%= row.occurred_on.strftime("%d/%m/%Y") %></td>
+            <td class="px-4 py-3 font-medium"><%= row.description %></td>
+            <td class="px-4 py-3 text-gray-600"><%= money(row.amount_cents) %></td>
+            <td class="px-4 py-3 text-gray-600"><%= row.reference_month.strftime("%m/%Y") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= empty_state_tag("Nenhuma linha reconhecida no arquivo") {} %>
+    <% end %>
+  <% end %>
+
+  <%= link_to "Voltar", edit_import_format_path(@import_format), class: "mt-6 inline-block text-sm text-emerald-700 hover:underline" %>
+<% end %>
