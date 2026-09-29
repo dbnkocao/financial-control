@@ -174,6 +174,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: FMT-48 (importers)
 - last seen: 2026-09-29T12:34:42Z
 
+### L-028 - For every validation shared between create and update actions, write one request spec per action proving the HTTP-level outcome (status + unchanged record) - a model-level unit test alone does not evidence the controller's behavior.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: subcategories
+- evidence: SUB-03 (routes)
+- last seen: 2026-09-29T18:34:56Z
+
+### L-029 - When a cross-user 404 scoping pattern (Current.user.assoc.find) is reused across multiple controller actions, add a request spec for the 404 case on every action that reuses it, not only the first action it was introduced on.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: subcategories
+- evidence: SUB-28 (routes)
+- last seen: 2026-09-29T18:35:00Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -100,10 +100,18 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-28
 - **Status**: active
 
+### AD-013
+- **Decision**: Categorias ganham hierarquia de exatamente 1 nível (`Category belongs_to :parent, class_name: "Category"`, sem aninhar subcategoria de subcategoria). O `kind` de uma subcategoria é sempre herdado do pai — nunca escolhido de forma independente — e uma mudança de `kind` no pai é propagada às subcategorias na mesma request.
+- **Reason**: pedido explícito de Daniel ("Vamos criar a opção de subcategorias no sistema"), revertendo a linha "Subcategorias / hierarquia — não pedido" de `.specs/features/categories/spec.md:19`. As 4 decisões (1 nível, linha própria indentada no relatório, kind herdado, mãe continua usável diretamente) foram confirmadas por Daniel via AskUserQuestion, todas optando pela recomendação.
+- **Trade-off**: um usuário que queira 2+ níveis (ex.: Mercado → Supermercado → Hortifruti) não tem suporte; a validação de 1 nível bloqueia isso explicitamente, exigindo uma decisão nova (e possivelmente uma migração de dados) se o pedido aparecer depois.
+- **Scope**: categories, category_rules, transactions (seletor), reports (`MonthlyReport`, `ReportHistory`)
+- **Date**: 2026-09-29
+- **Status**: active
+
 ## Handoff
 
 - **Updated**: 2026-09-29
-- **Done**: as 6 slices originais (authentication, accounts, layout, categories, imports, categorization, reports) mais a feature `import_formats` (T1-T11, Verifier PASS, `.specs/features/import_formats/validation.md`, 50/50 ACs). `Account#kind` e as 3 classes `Importers::NubankChecking/NubankCard/XpCard` não existem mais — substituídos por `ImportFormat` (cadastro por usuário) e `Importers::Csv`/`Importers::Pdf` (genéricos). AD-004 superseded by AD-012. 414 exemplos, 0 falhas; rubocop e brakeman limpos. Nada foi enviado ao remoto.
+- **Done**: as 6 slices originais (authentication, accounts, layout, categories, imports, categorization, reports) mais `import_formats` (T1-T11, Verifier PASS, 50/50 ACs, AD-004 superseded by AD-012). Desde então, sem passar por `tlc-spec-driven` (mudanças pequenas, feitas direto): layout virou painel administrativo com menu lateral sempre visível (full-height, header só com logout); formatos de importação mostram campos csv/pdf condicionalmente (`visibility_controller.js`); Categorias/Regras viraram dropdown único na sidebar; toda listagem paginada com Kaminari. Depois disso, a feature `subcategories` (AD-013, hierarquia de 1 nível, `tlc-spec-driven` completo: Specify → Design → Tasks → Execute em 2 batches + Verifier) — T1-T13, Verifier PASS após 1 iteração de fix (2 exemplos de request spec faltando, sem mudança de produção), `.specs/features/subcategories/validation.md`, 30/30 ACs. 481 exemplos, 0 falhas; rubocop e brakeman limpos. Nada foi enviado ao remoto.
 - **Next step**: CI e deploy (hoje `.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
 - **Pending decisions (Daniel)**:
   1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".

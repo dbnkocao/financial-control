@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 28,
+  "next_id": 30,
   "lessons": [
     {
       "id": "L-001",
@@ -502,6 +502,42 @@
       ],
       "created": "2026-09-29T12:34:42Z",
       "last_seen": "2026-09-29T12:34:42Z"
+    },
+    {
+      "id": "L-028",
+      "key": "ac_gap::for every validation shared between create and update actions write one request spec per action proving the http level outcome status unchanged record a model level unit test alone does not evidence the controller s behavior",
+      "text": "For every validation shared between create and update actions, write one request spec per action proving the HTTP-level outcome (status + unchanged record) - a model-level unit test alone does not evidence the controller's behavior.",
+      "signal": "ac_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "subcategories"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SUB-03 (routes)"
+      ],
+      "created": "2026-09-29T18:34:56Z",
+      "last_seen": "2026-09-29T18:34:56Z"
+    },
+    {
+      "id": "L-029",
+      "key": "ac_gap::when a cross user 404 scoping pattern current user assoc find is reused across multiple controller actions add a request spec for the 404 case on every action that reuses it not only the first action it was introduced on",
+      "text": "When a cross-user 404 scoping pattern (Current.user.assoc.find) is reused across multiple controller actions, add a request spec for the 404 case on every action that reuses it, not only the first action it was introduced on.",
+      "signal": "ac_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "subcategories"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SUB-28 (routes)"
+      ],
+      "created": "2026-09-29T18:35:00Z",
+      "last_seen": "2026-09-29T18:35:00Z"
     }
   ]
 }
