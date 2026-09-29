@@ -96,6 +96,17 @@ RSpec.describe "Transactions", type: :request do
     expect(options).not_to include("Categoria alheia")
   end
 
+  it "lists subcategories grouped right after their parent, prefixed with — " do
+    groceries = create(:category, user: user, name: "Mercado")
+    create(:category, user: user, name: "Frutas", parent: groceries)
+    transaction
+
+    get transactions_path
+
+    options = css_select("tbody select option").map(&:text)
+    expect(options.index("Mercado") + 1).to eq(options.index("— Frutas"))
+  end
+
   it "marks the transactions link as the current page" do
     get transactions_path
 
@@ -128,6 +139,15 @@ RSpec.describe "Transactions", type: :request do
       categorize(pending_one, groceries)
 
       expect(pending_one.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
+    end
+
+    it "saves the chosen subcategory itself, never its parent" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      pending_one = transaction(description: "FEIRA")
+
+      categorize(pending_one, fruits)
+
+      expect(pending_one.reload.category_id).to eq(fruits.id)
     end
 
     it "removes the row from the queue and offers a rule prefilled with the whole description" do

@@ -4,14 +4,14 @@ class TransactionsController < ApplicationController
     @transactions = Current.user.transactions.includes(:account)
       .filtered(uncategorized: @queue, month: Transaction.month_from_param(params[:month]), category_id: params[:category_id])
       .page(params[:page])
-    @categories = Current.user.categories.ordered
+    @categories = Category.grouped_for(Current.user)
   end
 
   def update
     @transaction = Current.user.transactions.find(params[:id])
     @transaction.categorize_manually(Current.user.categories.find(params.expect(transaction: [ :category_id ])[:category_id]))
     @queue = params[:queue] == "1"
-    @categories = Current.user.categories.ordered
+    @categories = Category.grouped_for(Current.user)
     @rule_offer = CategoryRule.new(pattern: @transaction.description, category_id: @transaction.category_id)
 
     respond_to do |format|

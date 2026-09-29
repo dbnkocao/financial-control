@@ -308,10 +308,10 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] Select de categoria na fila/lista de transações lista top-level e subcategorias na ordem de `grouped_for`, subcategoria com "— " prefixado
-- [ ] Categorizar manualmente com uma subcategoria salva exatamente ela na transação
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/transactions_spec.rb`
-- [ ] Test count: `transactions_spec.rb` ganha pelo menos 2 exemplos novos
+- [x] Select de categoria na fila/lista de transações lista top-level e subcategorias na ordem de `grouped_for`, subcategoria com "— " prefixado
+- [x] Categorizar manualmente com uma subcategoria salva exatamente ela na transação
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/transactions_spec.rb`
+- [x] Test count: `transactions_spec.rb` ganha pelo menos 2 exemplos novos
 
 **Tests**: integration
 **Gate**: full
