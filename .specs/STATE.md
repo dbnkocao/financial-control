@@ -34,7 +34,7 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Trade-off**: `kind` de uma `Account` é imutável depois de criado.
 - **Scope**: accounts, imports
 - **Date**: 2026-09-24
-- **Status**: active
+- **Status**: superseded by AD-012
 
 ### AD-005
 - **Decision**: Todo dado pertence a um usuário e é acessado a partir do usuário da sessão (via `Account`, `Category`, `CategoryRule`); registro de outro usuário responde 404.
@@ -90,6 +90,14 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Trade-off**: a imagem de desenvolvimento cresce com Node e Chromium; subir o gem `playwright-ruby-client` exige subir a versão do `playwright` no `Dockerfile.dev` junto.
 - **Scope**: reports, deploy
 - **Date**: 2026-09-26
+- **Status**: active
+
+### AD-012
+- **Decision**: O importador é escolhido pelo `file_type` (`csv`/`pdf`) de um `ImportFormat` cadastrado pelo usuário, não por `Account#kind`. `Importers::Csv` e `Importers::Pdf` são genéricos, guiados por regex e colunas gravadas em `import_formats`; `Account` referencia um `ImportFormat` em vez de um enum fixo.
+- **Reason**: demonstrar, na banca da pós, que um formato de importação novo entra por cadastro sem código nem deploy (`.design/formatos-de-importacao.md`, confirmado por Daniel em 2026-09-28).
+- **Trade-off**: o comportamento continua um vocabulário fechado em código (`sign`, `amount_format`, grupos nomeados) — um formato que precise de lógica fora desse vocabulário ainda exige código novo; validação de regex e de grupos nomeados fica mais cara que validar um enum.
+- **Scope**: accounts, imports (importadores substituídos: `Importers::NubankChecking`, `NubankCard`, `XpCard` saem de existir)
+- **Date**: 2026-09-28
 - **Status**: active
 
 ## Handoff
