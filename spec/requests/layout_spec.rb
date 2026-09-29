@@ -44,12 +44,30 @@ RSpec.describe "Layout", type: :request do
       assert_select "nav a[aria-current]", count: 0
     end
 
-    it "marks Categorias as current on category_rules pages too" do
+    it "expands the Categorias dropdown and marks Regras as current on category_rules pages" do
       sign_in_as user
 
       get category_rules_path
 
+      assert_select "nav button[aria-expanded=true]", text: /Categorias/
+      assert_select "nav a[href=?][aria-current=page]", category_rules_path
+    end
+
+    it "expands the Categorias dropdown and marks it current on the categories page" do
+      sign_in_as user
+
+      get categories_path
+
+      assert_select "nav button[aria-expanded=true]", text: /Categorias/
       assert_select "nav a[href=?][aria-current=page]", categories_path
+    end
+
+    it "collapses the Categorias dropdown outside its section" do
+      sign_in_as user
+
+      get accounts_path
+
+      assert_select "nav button[aria-expanded=false]", text: /Categorias/
     end
   end
 

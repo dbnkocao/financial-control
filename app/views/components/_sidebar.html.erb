@@ -16,9 +16,24 @@
       <%= sidebar_link_tag "Contas", accounts_path, icon: "banknotes", sections: :accounts %>
       <%= sidebar_link_tag "Formatos", import_formats_path, icon: "document-text", sections: :import_formats %>
 
-      <%= sidebar_link_tag "Categorias", categories_path, icon: "tag", sections: [ :categories, :category_rules ] %>
-      <div class="ml-7 space-y-1">
-        <%= sidebar_link_tag "Regras", category_rules_path, sections: :category_rules, nested: true %>
+      <% categories_active = %w[categories category_rules].include?(controller_name) %>
+      <div data-controller="disclosure" data-disclosure-open-class="block" data-disclosure-closed-class="hidden"
+           data-disclosure-open-value="<%= categories_active %>">
+        <button type="button" data-action="disclosure#toggle" data-disclosure-target="trigger"
+                aria-expanded="<%= categories_active %>"
+                class="<%= class_names(
+                  "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium",
+                  categories_active ? "bg-emerald-50 text-emerald-800" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                ) %>">
+          <%= icon_tag "tag", class: "h-5 w-5 shrink-0" %>
+          <span class="flex-1">Categorias</span>
+          <%= icon_tag "chevron-down", class: class_names("h-4 w-4 shrink-0 transition-transform", ("rotate-180" if categories_active)) %>
+        </button>
+
+        <div data-disclosure-target="panel" class="<%= class_names("ml-7 space-y-1", (categories_active ? nil : "hidden")) %>">
+          <%= sidebar_link_tag "Categorias", categories_path, sections: :categories, nested: true %>
+          <%= sidebar_link_tag "Regras", category_rules_path, sections: :category_rules, nested: true %>
+        </div>
       </div>
 
       <%= sidebar_link_tag "Importações", imports_path, icon: "arrow-up-tray", sections: :imports %>
