@@ -285,10 +285,10 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] Select de categoria em regras (novo e editar) lista top-level e subcategorias na ordem de `grouped_for`, subcategoria com "— " prefixado
-- [ ] Escolher uma subcategoria salva exatamente ela na regra (nunca a mãe)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/category_rules_spec.rb`
-- [ ] Test count: `category_rules_spec.rb` ganha pelo menos 2 exemplos novos
+- [x] Select de categoria em regras (novo e editar) lista top-level e subcategorias na ordem de `grouped_for`, subcategoria com "— " prefixado
+- [x] Escolher uma subcategoria salva exatamente ela na regra (nunca a mãe)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/category_rules_spec.rb`
+- [x] Test count: `category_rules_spec.rb` ganha pelo menos 2 exemplos novos
 
 **Tests**: integration
 **Gate**: full

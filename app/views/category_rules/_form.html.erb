@@ -1,5 +1,5 @@
 <%= form_with model: rule, class: "space-y-4" do |form| %>
   <%= field_tag form, :pattern, required: true %>
-  <%= field_tag form, :category_id, choices: categories.map { |category| [ category.name, category.id ] }, required: true %>
+  <%= field_tag form, :category_id, choices: categories.map { |category| [ category.select_label, category.id ] }, required: true %>
   <%= form.submit submit, class: button_classes(:primary) %>
 <% end %>

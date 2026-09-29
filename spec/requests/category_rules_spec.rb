@@ -69,6 +69,14 @@ RSpec.describe "Category rules", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it "saves the chosen subcategory itself, never its parent" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+
+      create_rule(pattern: "FRUTARIA", category: fruits, format: :html)
+
+      expect(CategoryRule.last.category_id).to eq(fruits.id)
+    end
   end
 
   describe "GET /category_rules" do
@@ -133,6 +141,23 @@ RSpec.describe "Category rules", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#pattern_error", text: "Padrão não pode ficar em branco"
       expect(rule.reload.pattern).to eq("SUPERMERCADO")
+    end
+
+    it "lists top-level categories and their subcategories grouped, with the subcategory prefixed" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+
+      get edit_category_rule_path(rule)
+
+      options = css_select("select[name='category_rule[category_id]'] option").map(&:text)
+      expect(options).to eq([ "", "Mercado", "— Frutas" ])
+    end
+
+    it "saves the chosen subcategory itself, never its parent, on update" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+
+      patch category_rule_path(rule), params: { category_rule: { pattern: "SUPERMERCADO", category_id: fruits.id } }
+
+      expect(rule.reload.category_id).to eq(fruits.id)
     end
   end
 

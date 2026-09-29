@@ -6,7 +6,7 @@ class CategoryRulesController < ApplicationController
   end
 
   def create
-    @categories = Current.user.categories.ordered
+    @categories = Category.grouped_for(Current.user)
     @creation = CategoryRuleCreation.new(Current.user, pattern: rule_params[:pattern], category: Current.user.categories.find(rule_params[:category_id]))
 
     if @creation.save
@@ -23,14 +23,14 @@ class CategoryRulesController < ApplicationController
   end
 
   def edit
-    @categories = Current.user.categories.ordered
+    @categories = Category.grouped_for(Current.user)
   end
 
   def update
     if @rule.update(pattern: rule_params[:pattern], category: Current.user.categories.find(rule_params[:category_id]))
       redirect_to category_rules_path, notice: "Regra atualizada"
     else
-      @categories = Current.user.categories.ordered
+      @categories = Category.grouped_for(Current.user)
       render :edit, status: :unprocessable_content
     end
   end
