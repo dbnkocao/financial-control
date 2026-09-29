@@ -50,6 +50,72 @@ RSpec.describe "Categories", type: :request do
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(new_session_path)
     end
+
+    it "lists each top-level category immediately followed by its own subcategories, both ordered" do
+      food = create(:category, user: user, name: "Alimentação", kind: "expense")
+      create(:category, user: user, name: "Restaurante", parent: food, kind: "expense")
+      create(:category, user: user, name: "Mercado", parent: food, kind: "expense")
+      create(:category, user: user, name: "Transporte", kind: "expense")
+
+      get categories_path
+
+      names = css_select("tbody tr").map { |row| row.css("td").first.text.strip }
+      expect(names).to eq([ "Alimentação", "— Mercado", "— Restaurante", "Transporte" ])
+    end
+
+    it "prefixes the subcategory name with an em-dash and shows its own kind label" do
+      food = create(:category, user: user, name: "Alimentação", kind: "expense")
+      create(:category, user: user, name: "Mercado", parent: food, kind: "expense")
+
+      get categories_path
+
+      rows = css_select("tbody tr").map { |row| row.css("td").first(2).map { |cell| cell.text.strip } }
+      expect(rows).to eq([ [ "Alimentação", "Despesa" ], [ "— Mercado", "Despesa" ] ])
+    end
+
+    it "paginates by top-level category, never splitting a parent from its own subcategories across pages" do
+      19.times { |n| create(:category, user: user, name: format("Categoria %02d", n)) }
+      food = create(:category, user: user, name: "Alimentação")
+      create(:category, user: user, name: "Farmácia", parent: food)
+      create(:category, user: user, name: "Mercado", parent: food)
+      create(:category, user: user, name: "Restaurante", parent: food)
+      create(:category, user: user, name: "Transporte")
+
+      get categories_path
+
+      names = css_select("tbody tr").map { |row| row.css("td").first.text.strip }
+      expect(names).to include("Alimentação", "— Farmácia", "— Mercado", "— Restaurante")
+      expect(names).not_to include("Transporte")
+      expect(names.count).to eq(23)
+
+      get categories_path(page: 2)
+
+      names_page_2 = css_select("tbody tr").map { |row| row.css("td").first.text.strip }
+      expect(names_page_2).to eq([ "Transporte" ])
+    end
+
+    it "shows Editar and Apagar for a subcategory, with the same confirmation text as a childless category" do
+      food = create(:category, user: user, name: "Alimentação")
+      market = create(:category, user: user, name: "Mercado", parent: food)
+
+      get categories_path
+
+      assert_select "a[href=?][class=?]", edit_category_path(market), ApplicationController.helpers.button_classes(:secondary), text: "Editar"
+      assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(market),
+        "Apagar a categoria Mercado? As transações dela voltam para Sem categoria.",
+        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+    end
+
+    it "shows a cascade warning in the delete confirmation for a category that has subcategories" do
+      food = create(:category, user: user, name: "Alimentação")
+      create(:category, user: user, name: "Mercado", parent: food)
+
+      get categories_path
+
+      assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(food),
+        "Apagar a categoria Alimentação? As subcategorias dela também são apagadas, e as transações de todas voltam para Sem categoria.",
+        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+    end
   end
 
   describe "POST /categories" do

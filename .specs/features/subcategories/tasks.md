@@ -230,13 +230,13 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `/categories` lista top-level e, indentadas logo abaixo, as próprias subcategorias, ambas na ordem de `.ordered`
-- [ ] Nome da subcategoria vem prefixado "— " na coluna Nome
-- [ ] Paginação nunca separa uma mãe das próprias subcategorias entre páginas (20 grupos de topo por página, não 20 linhas soltas)
-- [ ] Editar/Apagar funcionam igual pra subcategoria
-- [ ] Texto de confirmação de apagar muda quando a categoria tem subcategorias (aviso de cascade) vs. quando não tem (texto atual inalterado)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
-- [ ] Test count: `categories_spec.rb` ganha pelo menos 5 exemplos novos (listagem indentada: 2, paginação por grupo: 1, confirmação: 2)
+- [x] `/categories` lista top-level e, indentadas logo abaixo, as próprias subcategorias, ambas na ordem de `.ordered`
+- [x] Nome da subcategoria vem prefixado "— " na coluna Nome
+- [x] Paginação nunca separa uma mãe das próprias subcategorias entre páginas (20 grupos de topo por página, não 20 linhas soltas)
+- [x] Editar/Apagar funcionam igual pra subcategoria
+- [x] Texto de confirmação de apagar muda quando a categoria tem subcategorias (aviso de cascade) vs. quando não tem (texto atual inalterado)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
+- [x] Test count: `categories_spec.rb` ganha pelo menos 5 exemplos novos (listagem indentada: 2, paginação por grupo: 1, confirmação: 2)
 
 **Tests**: integration
 **Gate**: full

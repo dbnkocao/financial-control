@@ -2,7 +2,7 @@ class CategoriesController < ApplicationController
   before_action :set_category, only: %i[ edit update destroy ]
 
   def index
-    @categories = Current.user.categories.ordered.page(params[:page])
+    @categories = Current.user.categories.top_level.ordered.includes(:subcategories).page(params[:page])
   end
 
   def new

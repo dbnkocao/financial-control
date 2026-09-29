@@ -22,4 +22,12 @@ module ApplicationHelper
       transactions_path(uncategorized: 1, month: month_param(month))
     end
   end
+
+  def category_delete_confirm(category)
+    if category.subcategories.any?
+      "Apagar a categoria #{category.name}? As subcategorias dela também são apagadas, e as transações de todas voltam para Sem categoria."
+    else
+      "Apagar a categoria #{category.name}? As transações dela voltam para Sem categoria."
+    end
+  end
 end
