@@ -16,10 +16,8 @@ RSpec.describe "Layout", type: :request do
       get accounts_path
 
       assert_select "[data-component=sidebar] a[href=?]", root_path, text: "Controle de Gastos"
-      assert_select "nav" do
-        assert_select "a[href=?]", accounts_path, text: "Contas"
-        assert_select "form[action=?] button", session_path, text: "Sair"
-      end
+      assert_select "nav a[href=?]", accounts_path, text: "Contas"
+      assert_select "header form[action=?] button", session_path, text: "Sair"
     end
 
     it "is hidden from a visitor" do

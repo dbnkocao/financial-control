@@ -3,7 +3,7 @@
        class="fixed inset-0 z-30 hidden bg-gray-900/50 lg:hidden"></div>
 
   <aside aria-label="Navegação principal" data-disclosure-target="panel"
-         class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-in-out lg:static lg:z-auto lg:translate-x-0">
+         class="fixed inset-y-0 left-0 z-40 flex h-full w-64 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-in-out lg:translate-x-0">
     <div class="flex items-center justify-between px-4 py-4">
       <%= link_to ApplicationHelper::APP_NAME, root_path, class: "text-lg font-bold text-emerald-800" %>
       <button type="button" data-action="disclosure#close" class="lg:hidden">
@@ -12,22 +12,18 @@
       </button>
     </div>
 
-    <nav aria-label="Principal" class="flex flex-1 flex-col justify-between overflow-y-auto px-2 pb-4">
-      <div class="space-y-1">
-        <%= sidebar_link_tag "Contas", accounts_path, icon: "banknotes", sections: :accounts %>
-        <%= sidebar_link_tag "Formatos", import_formats_path, icon: "document-text", sections: :import_formats %>
+    <nav aria-label="Principal" class="flex-1 space-y-1 overflow-y-auto px-2 pb-4">
+      <%= sidebar_link_tag "Contas", accounts_path, icon: "banknotes", sections: :accounts %>
+      <%= sidebar_link_tag "Formatos", import_formats_path, icon: "document-text", sections: :import_formats %>
 
-        <%= sidebar_link_tag "Categorias", categories_path, icon: "tag", sections: [ :categories, :category_rules ] %>
-        <div class="ml-7 space-y-1">
-          <%= sidebar_link_tag "Regras", category_rules_path, sections: :category_rules, nested: true %>
-        </div>
-
-        <%= sidebar_link_tag "Importações", imports_path, icon: "arrow-up-tray", sections: :imports %>
-        <%= sidebar_link_tag "Transações", transactions_path, icon: "arrows-right-left", sections: :transactions %>
-        <%= sidebar_link_tag "Relatórios", reports_path, icon: "chart-bar", sections: :reports %>
+      <%= sidebar_link_tag "Categorias", categories_path, icon: "tag", sections: [ :categories, :category_rules ] %>
+      <div class="ml-7 space-y-1">
+        <%= sidebar_link_tag "Regras", category_rules_path, sections: :category_rules, nested: true %>
       </div>
 
-      <%= action_button_tag "Sair", session_path, method: :delete, variant: :secondary %>
+      <%= sidebar_link_tag "Importações", imports_path, icon: "arrow-up-tray", sections: :imports %>
+      <%= sidebar_link_tag "Transações", transactions_path, icon: "arrows-right-left", sections: :transactions %>
+      <%= sidebar_link_tag "Relatórios", reports_path, icon: "chart-bar", sections: :reports %>
     </nav>
   </aside>
 </div>
