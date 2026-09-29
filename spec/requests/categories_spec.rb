@@ -390,5 +390,25 @@ RSpec.describe "Categories", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it "deletes a parent category along with its subcategories" do
+      parent = create(:category, user: user, name: "Alimentação")
+      subcategory = create(:category, user: user, name: "Mercado", parent: parent)
+
+      expect { delete category_path(parent) }.to change(Category, :count).by(-2)
+
+      expect(Category.exists?(subcategory.id)).to be false
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(categories_path)
+    end
+
+    it "leaves the parent intact when deleting only a subcategory" do
+      parent = create(:category, user: user, name: "Alimentação")
+      subcategory = create(:category, user: user, name: "Mercado", parent: parent)
+
+      expect { delete category_path(subcategory) }.to change(Category, :count).by(-1)
+
+      expect(Category.exists?(parent.id)).to be true
+    end
   end
 end

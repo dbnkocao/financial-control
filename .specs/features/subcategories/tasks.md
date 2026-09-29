@@ -258,12 +258,12 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] Apagar uma mãe com subcategorias apaga as subcategorias também e nullifica `category_id`/`category_source` das transações de ambas
-- [ ] Apagar uma subcategoria isolada só afeta as próprias transações, mãe e transações da mãe continuam intactas
-- [ ] `category_rules` da mãe e das subcategorias cascateadas são destruídas também (via `dependent: :destroy` já existente em `Category`)
-- [ ] Tudo dentro de uma única transação (rollback se algo falhar)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/category_removal_spec.rb spec/requests/categories_spec.rb`
-- [ ] Test count: `category_removal_spec.rb` novo com pelo menos 4 exemplos; `categories_spec.rb` ganha pelo menos 2 exemplos (DELETE em cascade)
+- [x] Apagar uma mãe com subcategorias apaga as subcategorias também e nullifica `category_id`/`category_source` das transações de ambas
+- [x] Apagar uma subcategoria isolada só afeta as próprias transações, mãe e transações da mãe continuam intactas
+- [x] `category_rules` da mãe e das subcategorias cascateadas são destruídas também (via `dependent: :destroy` já existente em `Category`)
+- [x] Tudo dentro de uma única transação (rollback se algo falhar)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/category_removal_spec.rb spec/requests/categories_spec.rb`
+- [x] Test count: `category_removal_spec.rb` novo com pelo menos 4 exemplos; `categories_spec.rb` ganha pelo menos 2 exemplos (DELETE em cascade)
 
 **Tests**: unit + integration
 **Gate**: full
