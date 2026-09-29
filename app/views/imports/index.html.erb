@@ -26,6 +26,7 @@
       </tr>
     <% end %>
   <% end %>
+  <%= pagination_tag(@imports) %>
 <% else %>
   <%= empty_state_tag "Nenhuma importação" do %>
     <%= link_button_tag "Importar arquivo", new_import_path %>

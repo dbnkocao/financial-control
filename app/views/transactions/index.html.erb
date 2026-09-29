@@ -14,6 +14,7 @@
   <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria" ] do %>
     <%= render partial: "transactions/transaction", collection: @transactions, locals: { categories: @categories, queue: @queue } %>
   <% end %>
+  <%= pagination_tag(@transactions) %>
 <% elsif @queue %>
   <%= empty_state_tag "Tudo categorizado" do %>
     <%= link_button_tag "Ver relatório", root_path %>

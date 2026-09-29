@@ -1,0 +1,18 @@
+<%# Link showing page number
+  - available local variables
+    page:          a page object for "this" page
+    url:           url to this page
+    current_page:  a page object for the currently displayed page
+    total_pages:   total number of pages
+    per_page:      number of items to fetch per page
+    remote:        data-remote
+-%>
+<%
+  classes = class_names(
+    "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm font-medium",
+    page.current? ? "bg-emerald-700 text-white" : "text-gray-700 hover:bg-gray-50"
+  )
+%>
+<%= link_to_unless page.current?, page, url, rel: page.rel, remote: remote, class: classes do |page_number| %>
+  <span class="<%= classes %>" aria-current="page"><%= page_number %></span>
+<% end %>

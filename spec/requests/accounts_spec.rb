@@ -35,6 +35,26 @@ RSpec.describe "Accounts", type: :request do
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(new_session_path)
     end
+
+    it "paginates the list at 20 per page" do
+      format = create(:import_format, :csv, user: user)
+      create_list(:account, 21, user: user, import_format: format)
+
+      get accounts_path
+      assert_select "tbody tr", count: 20
+      assert_select "nav[aria-label=?]", "Paginação"
+
+      get accounts_path(page: 2)
+      assert_select "tbody tr", count: 1
+    end
+
+    it "shows no pagination nav when everything fits on one page" do
+      create(:account, user: user)
+
+      get accounts_path
+
+      assert_select "nav[aria-label=?]", "Paginação", count: 0
+    end
   end
 
   describe "POST /accounts" do

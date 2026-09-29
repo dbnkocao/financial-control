@@ -2,7 +2,7 @@ class CategoryRulesController < ApplicationController
   before_action :set_rule, only: %i[ edit update destroy ]
 
   def index
-    @rules = Current.user.category_rules.includes(:category).by_pattern
+    @rules = Current.user.category_rules.includes(:category).by_pattern.page(params[:page])
   end
 
   def create

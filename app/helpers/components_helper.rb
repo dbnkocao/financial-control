@@ -39,6 +39,10 @@ module ComponentsHelper
     render layout: "components/empty_state", locals: { message: message }, &block
   end
 
+  def pagination_tag(collection)
+    paginate collection
+  end
+
   def button_classes(variant = :primary)
     "#{BUTTON_BASE} #{BUTTON_VARIANTS.fetch(variant)}"
   end

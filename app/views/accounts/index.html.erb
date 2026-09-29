@@ -23,6 +23,7 @@
       </tr>
     <% end %>
   <% end %>
+  <%= pagination_tag(@accounts) %>
 <% else %>
   <%= empty_state_tag "Nenhuma conta cadastrada" do %>
     <%= link_button_tag "Nova conta", new_account_path %>

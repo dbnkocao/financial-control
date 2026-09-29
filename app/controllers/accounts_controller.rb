@@ -2,7 +2,7 @@ class AccountsController < ApplicationController
   before_action :set_account, only: %i[ edit update destroy ]
 
   def index
-    @accounts = Current.user.accounts.includes(:import_format).alphabetically
+    @accounts = Current.user.accounts.includes(:import_format).alphabetically.page(params[:page])
   end
 
   def new

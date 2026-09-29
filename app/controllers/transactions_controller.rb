@@ -3,6 +3,7 @@ class TransactionsController < ApplicationController
     @queue = params[:uncategorized] == "1"
     @transactions = Current.user.transactions.includes(:account)
       .filtered(uncategorized: @queue, month: Transaction.month_from_param(params[:month]), category_id: params[:category_id])
+      .page(params[:page])
     @categories = Current.user.categories.ordered
   end
 

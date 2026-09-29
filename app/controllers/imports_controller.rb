@@ -2,7 +2,7 @@ class ImportsController < ApplicationController
   before_action :set_import, only: %i[ show destroy ]
 
   def index
-    @imports = Current.user.imports.includes(:account).newest_first
+    @imports = Current.user.imports.includes(:account).newest_first.page(params[:page])
   end
 
   def new

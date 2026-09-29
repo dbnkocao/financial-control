@@ -2,7 +2,7 @@ class ImportFormatsController < ApplicationController
   before_action :set_import_format, only: %i[ edit update destroy preview ]
 
   def index
-    @import_formats = Current.user.import_formats.ordered
+    @import_formats = Current.user.import_formats.ordered.page(params[:page])
   end
 
   def new

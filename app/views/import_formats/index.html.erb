@@ -23,6 +23,7 @@
       </tr>
     <% end %>
   <% end %>
+  <%= pagination_tag(@import_formats) %>
 <% else %>
   <%= empty_state_tag "Nenhum formato cadastrado" do %>
     <%= link_button_tag "Novo formato", new_import_format_path %>

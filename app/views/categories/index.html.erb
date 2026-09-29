@@ -26,6 +26,7 @@
       </tr>
     <% end %>
   <% end %>
+  <%= pagination_tag(@categories) %>
 <% else %>
   <%= empty_state_tag "Nenhuma categoria cadastrada" do %>
     <%= link_button_tag "Nova categoria", new_category_path %>
