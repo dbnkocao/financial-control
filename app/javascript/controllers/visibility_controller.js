@@ -16,7 +16,7 @@ export default class extends Controller {
 
     this.groupTargets.forEach((group) => {
       const showValue = group.dataset.visibilityShowValue
-      if (showValue) group.hidden = showValue !== value
+      if (showValue !== undefined) group.hidden = showValue !== value
     })
   }
 }

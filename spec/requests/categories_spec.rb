@@ -125,6 +125,22 @@ RSpec.describe "Categories", type: :request do
     end
   end
 
+  describe "GET /categories/new" do
+    it "shows the parent category field listing only the user's top-level categories" do
+      food = create(:category, user: user, name: "Alimentação")
+      create(:category, user: user, name: "Mercado", parent: food)
+      create(:category, name: "Categoria de outra pessoa")
+
+      get new_category_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "[data-component=field] [name=?]", "category[parent_id]"
+      options = css_select("select[name='category[parent_id]'] option").map { |option| [ option.text, option["value"] ] }
+      expect(options).to include([ "Alimentação", food.id.to_s ])
+      expect(options.map(&:first)).not_to include("Mercado", "Categoria de outra pessoa")
+    end
+  end
+
   describe "GET /categories/:id/edit" do
     it "shows the form with name and kind, linked from the list" do
       category = create(:category, user: user)
@@ -138,6 +154,18 @@ RSpec.describe "Categories", type: :request do
       assert_select "[data-component=field] [name=?]", "category[kind]"
       options = css_select("select[name='category[kind]'] option").map { |option| [ option.text, option["value"] ] }
       expect(options).to include([ "Despesa", "expense" ], [ "Transferência", "transfer" ], [ "Receita", "income" ])
+    end
+
+    it "shows the parent category field, excluding the category being edited, listing only top-level categories" do
+      category = create(:category, user: user, name: "Farmácia")
+      other_top_level = create(:category, user: user, name: "Alimentação")
+      subcategory_of_other = create(:category, user: user, name: "Mercado", parent: other_top_level)
+
+      get edit_category_path(category)
+
+      options = css_select("select[name='category[parent_id]'] option").map { |option| [ option.text, option["value"] ] }
+      expect(options).to include([ "Alimentação", other_top_level.id.to_s ])
+      expect(options.map(&:first)).not_to include("Farmácia", subcategory_of_other.name)
     end
 
     it "responds 404 for another user's category" do

@@ -180,11 +180,11 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `GET /categories/new` e `GET /categories/:id/edit` mostram o campo "Categoria-mãe", listando só categorias top-level do usuário (não outro usuário, não subcategorias)
-- [ ] Campo `kind` fica escondido quando uma mãe é escolhida (manual: abrir `/categories/new`, escolher uma mãe, ver o campo Tipo sumir)
-- [ ] Formatos existente (Formatos, csv/pdf) continua funcionando sem regressão (o ajuste do controller foi retrocompatível)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
-- [ ] Test count: `categories_spec.rb` ganha pelo menos 2 exemplos novos (campo presente em new e em edit, com as choices corretas)
+- [x] `GET /categories/new` e `GET /categories/:id/edit` mostram o campo "Categoria-mãe", listando só categorias top-level do usuário (não outro usuário, não subcategorias)
+- [x] Campo `kind` fica escondido quando uma mãe é escolhida (manual: abrir `/categories/new`, escolher uma mãe, ver o campo Tipo sumir)
+- [x] Formatos existente (Formatos, csv/pdf) continua funcionando sem regressão (o ajuste do controller foi retrocompatível)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
+- [x] Test count: `categories_spec.rb` ganha pelo menos 2 exemplos novos (campo presente em new e em edit, com as choices corretas)
 
 **Tests**: integration
 **Gate**: full

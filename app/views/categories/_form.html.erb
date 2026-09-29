@@ -1,6 +1,11 @@
-<%= form_with model: category, class: "space-y-4" do |form| %>
+<%= form_with model: category, class: "space-y-4", data: { controller: "visibility" } do |form| %>
   <%= field_tag form, :name, required: true, autofocus: true %>
-  <%= field_tag form, :kind, choices: Category.kind_options, required: true %>
+  <%= field_tag form, :parent_id, choices: Category.parent_options_for(Current.user, excluding: category),
+        data: { visibility_target: "select", action: "visibility#update" } %>
+
+  <div data-visibility-target="group" data-visibility-show-value="">
+    <%= field_tag form, :kind, choices: Category.kind_options, required: true %>
+  </div>
 
   <div class="flex flex-wrap items-center gap-3">
     <%= form.submit "Salvar", class: button_classes(:primary) %>
