@@ -10,6 +10,23 @@ module ComponentsHelper
     render "components/field", form: form, attribute: attribute, type: type, label: label, choices: choices, options: options
   end
 
+  def icon_tag(name, **options)
+    render "components/icon", name: name, **options
+  end
+
+  def sidebar_link_tag(text, url, sections:, icon: nil, nested: false)
+    current = Array(sections).map(&:to_s).include?(controller_name)
+    classes = class_names(
+      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
+      nested ? "pl-2" : nil,
+      current ? "bg-emerald-50 text-emerald-800" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+    )
+
+    link_to url, aria: { current: ("page" if current) }, class: classes do
+      safe_join([ (icon_tag(icon, class: "h-5 w-5 shrink-0") if icon), text ].compact)
+    end
+  end
+
   def card_tag(&block)
     render layout: "components/card", &block
   end

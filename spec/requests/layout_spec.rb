@@ -15,8 +15,8 @@ RSpec.describe "Layout", type: :request do
 
       get accounts_path
 
+      assert_select "[data-component=sidebar] a[href=?]", root_path, text: "Controle de Gastos"
       assert_select "nav" do
-        assert_select "a[href=?]", root_path, text: "Controle de Gastos"
         assert_select "a[href=?]", accounts_path, text: "Contas"
         assert_select "form[action=?] button", session_path, text: "Sair"
       end
@@ -44,6 +44,14 @@ RSpec.describe "Layout", type: :request do
       get new_registration_path
 
       assert_select "nav a[aria-current]", count: 0
+    end
+
+    it "marks Categorias as current on category_rules pages too" do
+      sign_in_as user
+
+      get category_rules_path
+
+      assert_select "nav a[href=?][aria-current=page]", categories_path
     end
   end
 

@@ -20,36 +20,47 @@
   </head>
 
   <body class="min-h-full text-gray-900 antialiased">
-    <header class="border-b border-gray-200 bg-white">
-      <% if authenticated? %>
-        <nav aria-label="Principal" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <%= link_to ApplicationHelper::APP_NAME, root_path, class: "text-lg font-bold text-emerald-800" %>
-            <%= nav_link_tag "Contas", accounts_path, section: :accounts %>
-            <%= nav_link_tag "Formatos", import_formats_path, section: :import_formats %>
-            <%= nav_link_tag "Categorias", categories_path, section: :categories %>
-            <%= nav_link_tag "Importações", imports_path, section: :imports %>
-            <%= nav_link_tag "Transações", transactions_path, section: :transactions %>
-            <%= nav_link_tag "Relatórios", reports_path, section: :reports %>
+    <% if authenticated? %>
+      <div class="flex min-h-full" data-controller="disclosure"
+           data-disclosure-open-class="translate-x-0" data-disclosure-closed-class="-translate-x-full">
+        <%= render "components/sidebar" %>
+
+        <div class="flex min-h-full flex-1 flex-col">
+          <div class="flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
+            <button type="button" data-action="disclosure#open">
+              <span class="sr-only">Abrir menu</span>
+              <%= icon_tag "bars-3", class: "h-6 w-6 text-gray-700" %>
+            </button>
+            <span class="text-lg font-bold text-emerald-800"><%= ApplicationHelper::APP_NAME %></span>
           </div>
-          <%= action_button_tag "Sair", session_path, method: :delete %>
-        </nav>
-      <% else %>
-        <div class="mx-auto max-w-5xl px-4 py-3">
-          <span class="text-lg font-bold text-emerald-800"><%= ApplicationHelper::APP_NAME %></span>
+
+          <main class="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8">
+            <% if notice %>
+              <p role="status" class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"><%= notice %></p>
+            <% end %>
+            <% if alert %>
+              <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200"><%= alert %></p>
+            <% end %>
+
+            <%= yield %>
+          </main>
         </div>
-      <% end %>
-    </header>
+      </div>
+    <% else %>
+      <div class="mx-auto max-w-5xl px-4 py-3">
+        <span class="text-lg font-bold text-emerald-800"><%= ApplicationHelper::APP_NAME %></span>
+      </div>
 
-    <main class="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <% if notice %>
-        <p role="status" class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"><%= notice %></p>
-      <% end %>
-      <% if alert %>
-        <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200"><%= alert %></p>
-      <% end %>
+      <main class="mx-auto max-w-5xl space-y-6 px-4 py-8">
+        <% if notice %>
+          <p role="status" class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"><%= notice %></p>
+        <% end %>
+        <% if alert %>
+          <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200"><%= alert %></p>
+        <% end %>
 
-      <%= yield %>
-    </main>
+        <%= yield %>
+      </main>
+    <% end %>
   </body>
 </html>
