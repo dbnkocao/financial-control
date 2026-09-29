@@ -1,0 +1,36 @@
+<%= form_with model: import_format, class: "space-y-4" do |form| %>
+  <%= field_tag form, :name, required: true, autofocus: true %>
+  <%= field_tag form, :file_type, choices: ImportFormat.file_types.keys, required: true %>
+
+  <fieldset class="space-y-4 border-t pt-4">
+    <legend class="text-sm font-semibold text-gray-700">Colunas do CSV</legend>
+    <%= field_tag form, :csv_header %>
+    <%= field_tag form, :date_column %>
+    <%= field_tag form, :amount_column %>
+    <%= field_tag form, :description_column %>
+    <%= field_tag form, :identifier_column %>
+  </fieldset>
+
+  <fieldset class="space-y-4 border-t pt-4">
+    <legend class="text-sm font-semibold text-gray-700">Padrões do PDF</legend>
+    <%= field_tag form, :identification_text %>
+    <%= field_tag form, :due_date_pattern, type: :text_area %>
+    <%= field_tag form, :section_pattern, type: :text_area %>
+    <%= field_tag form, :candidate_pattern, type: :text_area %>
+    <%= field_tag form, :line_pattern, type: :text_area %>
+    <%= field_tag form, :printed_total_pattern, type: :text_area %>
+    <%= field_tag form, :total_excluded_prefix %>
+  </fieldset>
+
+  <fieldset class="space-y-4 border-t pt-4">
+    <legend class="text-sm font-semibold text-gray-700">Opções</legend>
+    <%= field_tag form, :date_format %>
+    <%= field_tag form, :amount_format, choices: ImportFormat.amount_formats.keys, required: true %>
+    <%= field_tag form, :sign, choices: ImportFormat.signs.keys, required: true %>
+  </fieldset>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= form.submit "Salvar", class: button_classes(:primary) %>
+    <%= link_to "Voltar", import_formats_path, class: "text-sm text-emerald-700 hover:underline" %>
+  </div>
+<% end %>

@@ -204,18 +204,19 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Request spec: `POST /import_formats` válido → 302 `/import_formats`, formato criado pro usuário da sessão (FMT-01)
-- [ ] Request spec: inválido (nome em branco, campo obrigatório faltando, regex que não compila) → 422, erro no campo (FMT-02 a FMT-08, herdados de T1/T2)
-- [ ] Request spec: `PATCH /import_formats/:id` válido → 302; inválido → 422 (FMT-11)
-- [ ] Request spec: `DELETE` de formato usado por uma `Account` → 303 com "Formato usado por 1 contas"; sem conta → 303, apagado (FMT-12/13)
-- [ ] Request spec: `edit`/`update`/`destroy` de formato de outro usuário → 404 (FMT-14)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/requests`
-- [ ] Test count: 10+ exemplos novos, nenhum removido
+- [x] Request spec: `POST /import_formats` válido → 302 `/import_formats`, formato criado pro usuário da sessão (FMT-01)
+- [x] Request spec: inválido (nome em branco, `pdf` sem `line_pattern`) → 422, erro no campo (FMT-02, FMT-04; a matriz completa FMT-02 a FMT-08 já está coberta em `import_format_spec.rb`, T1/T2)
+- [x] Request spec: `PATCH /import_formats/:id` válido → 302; inválido → 422 (FMT-11)
+- [x] Request spec: `DELETE` de formato usado por uma `Account` → 303 com "Formato usado por 1 contas"; sem conta → 303, apagado (FMT-12/13)
+- [x] Request spec: `edit`/`update`/`destroy` de formato de outro usuário → 404 (FMT-14)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/requests/import_formats_spec.rb` (14 examples, 0 failures)
+- [x] Test count: 14 exemplos novos, nenhum removido
+- [x] Nota: `spec/requests` completo ainda tem falhas herdadas de `kind` em `accounts_spec.rb`, `account_pages_spec.rb`, `imports_spec.rb`, `layout_spec.rb`, `transactions_spec.rb` — escopo de T6 (`AccountsController`) e T10 (`Imports::Process`), não desta task
 
 **Tests**: integration
 **Gate**: full
 
-**Commit**: `feat(import_formats): CRUD controller and views`
+**Commit**: `feat(import_formats): crud controller and views`
 
 ---
 

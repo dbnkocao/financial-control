@@ -221,10 +221,10 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-08 | P1: Cadastrar - AC 8 | T2 | Verified |
 | FMT-09 | P1: Cadastrar - AC 9 | T1 | Verified |
 | FMT-10 | P1: Cadastrar - AC 10 | T1 | Verified |
-| FMT-11 | P1: Cadastrar - AC 11 | Design | Pending |
-| FMT-12 | P1: Cadastrar - AC 12 | Design | Pending |
-| FMT-13 | P1: Cadastrar - AC 13 | Design | Pending |
-| FMT-14 | P1: Cadastrar - AC 14 | Design | Pending |
+| FMT-11 | P1: Cadastrar - AC 11 | T4 | Verified |
+| FMT-12 | P1: Cadastrar - AC 12 | T4 | Verified |
+| FMT-13 | P1: Cadastrar - AC 13 | T4 | Verified |
+| FMT-14 | P1: Cadastrar - AC 14 | T4 | Verified |
 | FMT-15 | P1: Padrões no cadastro - AC 1 | T3 | Verified |
 | FMT-16 | P1: Padrões no cadastro - AC 2 | T3 | Verified |
 | FMT-17 | P1: Padrões no cadastro - AC 3 | T3 | Verified |
@@ -266,7 +266,7 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 50 total, 18 mapped to tasks (T1-T3), 32 unmapped ⚠️ (mapeamento avança task a task no Execute)
+**Coverage:** 50 total, 23 mapped to tasks (T1-T5), 27 unmapped ⚠️ (mapeamento avança task a task no Execute)
 
 ---
 
