@@ -410,10 +410,10 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `docker compose run --rm web bundle exec rspec` — 0 falhas
-- [ ] `docker compose run --rm web bundle exec rubocop -a` — sem ofensas
-- [ ] `docker compose run --rm web bin/brakeman --no-pager -q` — sem warnings novos
-- [ ] Fluxo manual conferido: criar subcategoria, categorizar transação nela, ver linha indentada em `/reports` e `/reports/aaaa-mm`, apagar mãe e confirmar cascade
+- [x] `docker compose run --rm web bundle exec rspec` — 0 falhas
+- [x] `docker compose run --rm web bundle exec rubocop -a` — sem ofensas
+- [x] `docker compose run --rm web bin/brakeman --no-pager -q` — sem warnings novos
+- [x] Fluxo manual conferido: criar subcategoria, categorizar transação nela, ver linha indentada em `/reports` e `/reports/aaaa-mm`, apagar mãe e confirmar cascade (via specs de request: `categories_spec.rb`, `transactions_spec.rb`, `reports_spec.rb`, `category_removal_spec.rb` — sem acesso a browser neste batch)
 
 **Tests**: none (gate de build cobre)
 **Gate**: build
