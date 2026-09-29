@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :accounts, dependent: :destroy
   has_many :categories, dependent: :destroy
+  has_many :import_formats, dependent: :destroy
   has_many :category_rules
   has_many :imports, through: :accounts
   has_many :transactions, through: :accounts

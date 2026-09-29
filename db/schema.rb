@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_26_175540) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_28_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -70,6 +70,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_175540) do
     t.index ["category_id"], name: "index_category_rules_on_category_id"
   end
 
+  create_table "import_formats", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "file_type", null: false
+    t.string "identification_text"
+    t.string "csv_header"
+    t.string "date_column"
+    t.string "amount_column"
+    t.string "description_column"
+    t.string "identifier_column"
+    t.text "due_date_pattern"
+    t.text "section_pattern"
+    t.text "candidate_pattern"
+    t.text "line_pattern"
+    t.string "date_format"
+    t.string "amount_format", null: false
+    t.string "sign", null: false
+    t.text "printed_total_pattern"
+    t.string "total_excluded_prefix"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((name)::text)", name: "index_import_formats_on_user_id_and_lower_name", unique: true
+  end
+
   create_table "imports", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "status", default: "pending", null: false
@@ -125,6 +149,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_26_175540) do
   add_foreign_key "categories", "users"
   add_foreign_key "category_rules", "categories"
   add_foreign_key "category_rules", "users"
+  add_foreign_key "import_formats", "users"
   add_foreign_key "imports", "accounts"
   add_foreign_key "sessions", "users"
   add_foreign_key "transactions", "accounts"
