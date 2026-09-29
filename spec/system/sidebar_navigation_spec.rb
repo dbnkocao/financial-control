@@ -6,11 +6,7 @@ RSpec.describe "Sidebar navigation", type: :system do
 
     Capybara.current_window.resize_to(390, 844)
 
-    visit new_session_path
-    fill_in "E-mail", with: user.email_address
-    fill_in "Senha", with: "senha-segura"
-    click_on "Entrar"
-    expect(page).to have_selector("[data-component=sidebar]")
+    sign_in_as user
 
     visit accounts_path
     expect(page).to have_selector("[data-disclosure-target='backdrop']", visible: :hidden)
