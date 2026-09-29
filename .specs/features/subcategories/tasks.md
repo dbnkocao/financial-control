@@ -204,13 +204,13 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `POST /categories` com `parent_id` válido salva com o `kind` do pai, ignora `kind` submetido, 302 para `/categories`
-- [ ] `POST /categories` com `parent_id` em branco continua top-level como hoje
-- [ ] `POST /categories` com `parent_id` de categoria de outro usuário ou inexistente responde 404
-- [ ] `PATCH /categories/:id` reparent: `parent_id` válido salva e atualiza `kind`; `parent_id == self` responde 422 "não pode ser a própria categoria"; categoria com subcategorias tentando ganhar `parent_id` responde 422; `parent_id` de subcategoria responde 422 "não pode ser uma subcategoria"
-- [ ] Mudança de `kind` numa categoria-mãe (direta, sem mexer em `parent_id`) cascade para todas as subcategorias na mesma request
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
-- [ ] Test count: `categories_spec.rb` ganha pelo menos 8 exemplos novos (create: 3, update/reparent: 5)
+- [x] `POST /categories` com `parent_id` válido salva com o `kind` do pai, ignora `kind` submetido, 302 para `/categories`
+- [x] `POST /categories` com `parent_id` em branco continua top-level como hoje
+- [x] `POST /categories` com `parent_id` de categoria de outro usuário ou inexistente responde 404
+- [x] `PATCH /categories/:id` reparent: `parent_id` válido salva e atualiza `kind`; `parent_id == self` responde 422 "não pode ser a própria categoria"; categoria com subcategorias tentando ganhar `parent_id` responde 422; `parent_id` de subcategoria responde 422 "não pode ser uma subcategoria"
+- [x] Mudança de `kind` numa categoria-mãe (direta, sem mexer em `parent_id`) cascade para todas as subcategorias na mesma request
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/categories_spec.rb`
+- [x] Test count: `categories_spec.rb` ganha pelo menos 8 exemplos novos (create: 3, update/reparent: 5)
 
 **Tests**: integration
 **Gate**: full

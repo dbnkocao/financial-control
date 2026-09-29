@@ -92,6 +92,35 @@ RSpec.describe "Categories", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#kind_error"
     end
+
+    it "saves the parent's kind and ignores the submitted kind when parent_id is given" do
+      food = create(:category, user: user, name: "Alimentação", kind: "income")
+
+      create_category(name: "Mercado", kind: "expense", parent_id: food.id)
+
+      category = Category.last
+      expect([ category.parent_id, category.kind ]).to eq([ food.id, "income" ])
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(categories_path)
+    end
+
+    it "creates a top-level category as today when parent_id is blank" do
+      create_category(name: "Farmácia", kind: "expense", parent_id: "")
+
+      expect(Category.last.parent_id).to be_nil
+    end
+
+    it "responds 404 when parent_id belongs to another user or does not exist" do
+      other_users_category = create(:category, name: "Alimentação")
+
+      expect { create_category(name: "Mercado", kind: "expense", parent_id: other_users_category.id) }
+        .not_to change(Category, :count)
+      expect(response).to have_http_status(:not_found)
+
+      expect { create_category(name: "Mercado", kind: "expense", parent_id: 0) }
+        .not_to change(Category, :count)
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "PATCH /categories/:id" do
@@ -122,6 +151,62 @@ RSpec.describe "Categories", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(category.reload.slice(:name, :kind)).to eq("name" => "Farmácia", "kind" => "expense")
+    end
+
+    it "reparents to a valid top-level category, adopts its kind and redirects to the list" do
+      food = create(:category, user: user, name: "Alimentação", kind: "income")
+      category = create(:category, user: user, name: "Mercado", kind: "expense")
+
+      patch category_path(category), params: { category: { parent_id: food.id } }
+
+      expect(category.reload.slice(:parent_id, :kind)).to eq("parent_id" => food.id, "kind" => "income")
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(categories_path)
+    end
+
+    it "responds 422 when parent_id is the category itself" do
+      category = create(:category, user: user, name: "Alimentação")
+
+      patch category_path(category), params: { category: { parent_id: category.id } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#parent_id_error"
+      expect(category.reload.parent_id).to be_nil
+    end
+
+    it "responds 422 when the category already has subcategories" do
+      parent = create(:category, user: user, name: "Alimentação")
+      create(:category, user: user, name: "Mercado", parent: parent)
+      other = create(:category, user: user, name: "Transporte")
+
+      patch category_path(parent), params: { category: { parent_id: other.id } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#parent_id_error"
+      expect(parent.reload.parent_id).to be_nil
+    end
+
+    it "responds 422 when parent_id points to a subcategory" do
+      food = create(:category, user: user, name: "Alimentação")
+      market = create(:category, user: user, name: "Mercado", parent: food)
+      category = create(:category, user: user, name: "Farmácia")
+
+      patch category_path(category), params: { category: { parent_id: market.id } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "#parent_id_error"
+      expect(category.reload.parent_id).to be_nil
+    end
+
+    it "cascades a kind change on a parent category to all its subcategories in the same request" do
+      food = create(:category, user: user, name: "Alimentação", kind: "expense")
+      market = create(:category, user: user, name: "Mercado", parent: food, kind: "expense")
+      restaurant = create(:category, user: user, name: "Restaurante", parent: food, kind: "expense")
+
+      patch category_path(food), params: { category: { kind: "income" } }
+
+      expect(response).to have_http_status(:found)
+      expect([ market.reload.kind, restaurant.reload.kind ]).to eq([ "income", "income" ])
     end
   end
 

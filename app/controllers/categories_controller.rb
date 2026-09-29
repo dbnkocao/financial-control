@@ -10,7 +10,8 @@ class CategoriesController < ApplicationController
   end
 
   def create
-    @category = Current.user.categories.new(category_params)
+    @category = Current.user.categories.new(category_params.except(:parent_id))
+    assign_parent(category_params[:parent_id])
 
     if @category.save
       redirect_to categories_path, notice: "Categoria criada"
@@ -23,7 +24,11 @@ class CategoriesController < ApplicationController
   end
 
   def update
-    if @category.update(category_params)
+    @category.assign_attributes(category_params.except(:parent_id))
+    assign_parent(category_params[:parent_id])
+
+    if @category.save
+      @category.subcategories.update_all(kind: @category.kind) if @category.saved_change_to_kind?
       redirect_to categories_path, notice: "Categoria atualizada"
     else
       render :edit, status: :unprocessable_content
@@ -41,6 +46,10 @@ class CategoriesController < ApplicationController
     end
 
     def category_params
-      params.expect(category: [ :name, :kind ])
+      params.expect(category: [ :name, :kind, :parent_id ])
+    end
+
+    def assign_parent(parent_id)
+      @category.parent = parent_id.present? ? Current.user.categories.find(parent_id) : nil
     end
 end
