@@ -10,7 +10,7 @@
   <%= table_tag headers: [ "Categoria", *@history.months.map { |month| link_to month.strftime("%m/%Y"), report_path(month_param(month)), class: "hover:underline" } ] do %>
     <% @history.rows.each do |category| %>
       <tr>
-        <td class="px-4 py-3 font-medium"><%= category ? category.name : "Sem categoria" %></td>
+        <td class="px-4 py-3 font-medium <%= "pl-8" if category&.subcategory? %>"><%= category ? category.select_label : "Sem categoria" %></td>
         <% @history.months.each do |month| %>
           <td class="px-4 py-3 text-right tabular-nums">
             <% if (cents = @history.cell_cents(category, month)) %>

@@ -17,10 +17,14 @@
   <%= table_tag headers: [ "Categoria", "Gasto" ] do %>
     <% @report.rows.each do |row| %>
       <tr>
-        <td class="px-4 py-3 font-medium">
-          <%= link_to row.category&.name || "Sem categoria", spending_transactions_path(row.category, @report.month), class: "hover:underline" %>
+        <td class="px-4 py-3 font-medium <%= "pl-8" if row.category&.subcategory? %>">
+          <% if row.spent_cents.nil? %>
+            <%= row.category.select_label %>
+          <% else %>
+            <%= link_to row.category&.select_label || "Sem categoria", spending_transactions_path(row.category, @report.month), class: "hover:underline" %>
+          <% end %>
         </td>
-        <td class="px-4 py-3 text-right tabular-nums"><%= money(row.spent_cents) %></td>
+        <td class="px-4 py-3 text-right tabular-nums"><%= money(row.spent_cents) unless row.spent_cents.nil? %></td>
       </tr>
     <% end %>
     <tr class="bg-gray-50 font-semibold">

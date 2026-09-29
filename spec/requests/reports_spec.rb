@@ -108,6 +108,35 @@ RSpec.describe "Reports", type: :request do
       assert_select "tbody tr:nth-child(2) a[href=?]", transactions_path(uncategorized: 1, month: "2026-08"), text: "Sem categoria"
     end
 
+    it "indents a subcategory row with a — prefixed name and links its value to its own transactions" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-4000, category: groceries)
+      transaction(-1500, category: fruits)
+
+      get report_path("2026-08")
+
+      expect(rows).to eq([
+        [ "Mercado", "R$ 40,00" ],
+        [ "— Frutas", "R$ 15,00" ],
+        [ "Total", "R$ 55,00" ]
+      ])
+      assert_select "tbody tr:nth-child(2) td.pl-8 a[href=?]", transactions_path(month: "2026-08", category_id: fruits.id), text: "— Frutas"
+    end
+
+    it "shows a stub parent row without a link and without a value when it has no direct spending" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-1500, category: fruits)
+
+      get report_path("2026-08")
+
+      expect(rows).to eq([
+        [ "Mercado", "" ],
+        [ "— Frutas", "R$ 15,00" ],
+        [ "Total", "R$ 15,00" ]
+      ])
+      assert_select "tbody tr:nth-child(1) td a", count: 0
+    end
+
     it "shows the empty state with a link to import when the month has no transaction" do
       transaction(-4000, category: groceries, reference_month: Date.new(2026, 9, 1))
 
@@ -209,6 +238,27 @@ RSpec.describe "Reports", type: :request do
       get reports_path
 
       expect(rows.map(&:first)).to eq([ "Mercado", "Transporte", "Sem categoria", "Total" ])
+    end
+
+    it "indents a subcategory row with a — prefixed name" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-100, category: fruits, reference_month: Date.new(2026, 8, 1))
+
+      get reports_path
+
+      assert_select "tbody tr td.pl-8", text: "— Frutas"
+    end
+
+    it "links a subcategory's month cell to its own transactions" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-100, category: fruits, reference_month: Date.new(2026, 8, 1))
+
+      get reports_path
+
+      row = css_select("tbody tr").find { |tr| tr.at_css("td.pl-8") }
+      link = row.at_css("a[href='#{transactions_path(month: "2026-08", category_id: fruits.id)}']")
+      expect(link).to be_present
+      expect(link.text.strip).to eq("R$ 1,00")
     end
 
     it "shows only the months with data when there are fewer than 12" do

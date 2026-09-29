@@ -384,11 +384,11 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `/reports/aaaa-mm`: subcategoria aparece indentada com "— " prefixado; linha stub da mãe aparece sem link e sem valor (não "R$ 0,00")
-- [ ] `/reports`: subcategoria aparece indentada com "— " prefixado em todas as colunas de mês
-- [ ] Clicar no valor de uma linha de subcategoria usa `spending_transactions_path` normalmente
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/reports_spec.rb`
-- [ ] Test count: `reports_spec.rb` ganha pelo menos 4 exemplos novos (show: 2, index: 2)
+- [x] `/reports/aaaa-mm`: subcategoria aparece indentada com "— " prefixado; linha stub da mãe aparece sem link e sem valor (não "R$ 0,00")
+- [x] `/reports`: subcategoria aparece indentada com "— " prefixado em todas as colunas de mês
+- [x] Clicar no valor de uma linha de subcategoria usa `spending_transactions_path` normalmente
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/requests/reports_spec.rb`
+- [x] Test count: `reports_spec.rb` ganha pelo menos 4 exemplos novos (show: 2, index: 2)
 
 **Tests**: integration
 **Gate**: full
