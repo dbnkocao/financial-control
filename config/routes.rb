@@ -14,6 +14,8 @@ Rails.application.routes.draw do
   resources :reports, only: %i[ index show ], param: :month, constraints: { month: /\d{4}-(0[1-9]|1[0-2])/ }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
+  mount MissionControl::Jobs::Engine, at: "/jobs" if Rails.env.development?
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
