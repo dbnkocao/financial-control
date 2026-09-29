@@ -234,16 +234,16 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-21 | P1: Importar CSV - AC 3 | T8 | Verified |
 | FMT-22 | P1: Importar CSV - AC 4 | T8 | Verified |
 | FMT-23 | P1: Importar CSV - AC 5 | T8 | Verified |
-| FMT-24 | P1: Importar PDF - AC 1 | Design | Pending |
-| FMT-25 | P1: Importar PDF - AC 2 | Design | Pending |
-| FMT-26 | P1: Importar PDF - AC 3 | Design | Pending |
-| FMT-27 | P1: Importar PDF - AC 4 | Design | Pending |
-| FMT-28 | P1: Importar PDF - AC 5 | Design | Pending |
-| FMT-29 | P1: Importar PDF - AC 6 | Design | Pending |
-| FMT-30 | P1: Importar PDF - AC 7 | Design | Pending |
-| FMT-31 | P1: Importar PDF - AC 8 | Design | Pending |
-| FMT-32 | P1: Importar PDF - AC 9 | Design | Pending |
-| FMT-33 | P1: Importar PDF - AC 10 | Design | Pending |
+| FMT-24 | P1: Importar PDF - AC 1 | T9 | Verified |
+| FMT-25 | P1: Importar PDF - AC 2 | T9 | Verified |
+| FMT-26 | P1: Importar PDF - AC 3 | T9 | Verified |
+| FMT-27 | P1: Importar PDF - AC 4 | T9 | Verified |
+| FMT-28 | P1: Importar PDF - AC 5 | T9 | Verified |
+| FMT-29 | P1: Importar PDF - AC 6 | T9 | Verified |
+| FMT-30 | P1: Importar PDF - AC 7 | T9 | Verified |
+| FMT-31 | P1: Importar PDF - AC 8 | T9 | Verified |
+| FMT-32 | P1: Importar PDF - AC 9 | T9 | Verified |
+| FMT-33 | P1: Importar PDF - AC 10 | T9 | Verified |
 | FMT-34 | P1: Limite de tempo - AC 1 | Design | Pending |
 | FMT-35 | P1: Limite de tempo - AC 2 | Design | Pending |
 | FMT-36 | P1: Conta usa formato - AC 1 | T6 | Verified |
@@ -266,7 +266,7 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 50 total, 33 mapped to tasks (T1-T8), 17 unmapped ⚠️ (mapeamento avança task a task no Execute)
+**Coverage:** 50 total, 43 mapped to tasks (T1-T9), 7 unmapped ⚠️ (mapeamento avança task a task no Execute)
 
 ---
 

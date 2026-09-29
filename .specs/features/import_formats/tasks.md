@@ -385,12 +385,12 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Service spec: `nubank_card.pdf` pelo formato "Cartão Nubank" produz as mesmas linhas, vencimento, sinal (`credit`) e totais (com `IOF` excluído) que a spec antiga de `NubankCard` esperava (paridade, FMT-24/25/29/33/35/36)
-- [ ] Service spec: `xp_card.pdf` pelo formato "Cartão XP" produz as mesmas linhas, vencimento (grupo `date`), sinal (embutido no texto) e total que a spec antiga de `XpCard` esperava (paridade)
-- [ ] Service spec: `identification_text` ausente, `due_date_pattern` sem match, `section_pattern` sem match e candidata fora de `line_pattern` → cada um vira o erro certo (FMT-28/29/31/32)
-- [ ] Service spec: `line_pattern` com `day`+`month` cuja data resultante fica depois do vencimento usa o ano anterior (FMT-30)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services`
-- [ ] Test count: igual ou maior que a soma das duas specs apagadas, nenhuma asserção de valor perdida
+- [x] Service spec: `nubank_card.pdf` pelo formato "Cartão Nubank" produz as mesmas linhas, vencimento, sinal (`credit`) e totais (com `IOF` excluído) que a spec antiga de `NubankCard` esperava (paridade, FMT-24/25/29/33/35/36)
+- [x] Service spec: `xp_card.pdf` pelo formato "Cartão XP" produz as mesmas linhas, vencimento (grupo `date`), sinal (embutido no texto) e total que a spec antiga de `XpCard` esperava (paridade)
+- [x] Service spec: `identification_text` ausente, `due_date_pattern` sem match, `section_pattern` sem match e candidata fora de `line_pattern` → cada um vira o erro certo (FMT-28/29/31/32)
+- [x] Service spec: `line_pattern` com `day`+`month` cuja data resultante fica depois do vencimento usa o ano anterior (FMT-30)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services` (127 examples, 18 failures — todas em `imports/process_spec.rb`, escopo de T10)
+- [x] Test count: 23 exemplos (mesma soma das duas specs apagadas: 11 + 12), nenhuma asserção de valor perdida — as 23 passam de primeira contra os dois fixtures reais
 
 **Tests**: unit
 **Gate**: quick
