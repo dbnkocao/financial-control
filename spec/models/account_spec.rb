@@ -34,25 +34,21 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe "kind" do
-    it "must be one of the supported sources" do
-      account = build(:account, kind: "itau")
+  describe "import_format" do
+    it "is required" do
+      account = build(:account, import_format: nil)
 
       expect(account).not_to be_valid
-      expect(account.errors[:kind]).to be_present
+      expect(account.errors[:import_format]).to be_present
     end
 
     it "cannot change after creation" do
-      account = create(:account, kind: "nubank_checking")
+      original = create(:import_format, :csv, user: user)
+      other = create(:import_format, :pdf, user: user)
+      account = create(:account, user: user, import_format: original)
 
-      expect { account.update(kind: "xp_card") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
-      expect(account.reload.kind).to eq("nubank_checking")
-    end
-
-    it "has a Portuguese label for each source" do
-      labels = %w[nubank_checking nubank_card xp_card].map { |kind| build(:account, kind: kind).kind_label }
-
-      expect(labels).to eq([ "Conta Nubank", "Cartão Nubank", "Cartão XP" ])
+      expect { account.update(import_format: other) }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect(account.reload.import_format).to eq(original)
     end
   end
 end

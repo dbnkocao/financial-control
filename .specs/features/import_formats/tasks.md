@@ -17,6 +17,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 - **Correção de convenção HTTP.** O spec original (FMT-37) pedia 422 pra `import_format_id` de outro usuário. Corrigido antes do Tasks: `imports/spec.md` (IMP-06, `account_id`) e `category_rules` (`category_id`) já estabelecem a convenção do projeto — FK de outro usuário é **404** via `find` escopado, não 422. Só `import_format_id` em branco continua 422 (validação de presença do `belongs_to`). `spec.md` e `design.md` já foram atualizados com a correção.
 - **Fixtures reusadas, não recriadas.** `spec/fixtures/files/nubank_checking.csv`, `nubank_card.pdf`, `xp_card.pdf` já existem (slice imports) e são a base da paridade — nenhuma task cria fixture nova pros 3 formatos padrão.
 - **Specs antigas dos importadores são substituídas, não deletadas às cegas.** `spec/services/importers/nubank_checking_spec.rb`, `nubank_card_spec.rb`, `xp_card_spec.rb` têm os valores esperados (linhas, totais, vencimento) que viram a paridade de `Importers::Csv`/`Pdf`; cada task de importador copia os valores esperados antes de apagar o arquivo antigo.
+- **T5 roda antes de T4 (descoberto no Execute).** O `destroy` de T4 precisa de `@import_format.accounts.any?` pra recusar apagar um formato em uso (FMT-12), mas `ImportFormat has_many :accounts` só é uma consulta válida depois que `accounts.import_format_id` existe (T5). T4 não depende de T5 pelo resto do seu escopo, então a ordem de execução vira T1 → T2 → T3 → **T5 → T4** → T6, sem mudar os IDs nem o texto das tasks abaixo. A Execution Plan e o Phase Execution Map continuam como referência de dependência, não como ordem cronológica exata.
 
 ---
 
@@ -226,11 +227,12 @@ Tasks: T10, T11.
 - `db/seeds.rb`: troca `kind: "..."` por `import_format: user.import_formats.find_by!(name: "...")` nas 3 contas demo.
 - Factory `:account`: troca o trait `kind { "nubank_checking" }` por `import_format { association :import_format, :csv, user: user }` (trait genérico do T1 — não precisa ser um dos 3 padrões oficiais do T3).
 - Atualiza `spec/models/account_spec.rb`: troca o `describe "kind"` por `describe "import_format"` (presença, imutabilidade via `attr_readonly`); remove o teste de rótulo (não existe mais).
+- Remove `accounts.kinds` e `activerecord.attributes.account.kind` de `config/locales/pt-BR.yml` (rótulo `import_format` novo); troca o exemplo de `Account.kind_options` em `spec/helpers/components_helper_spec.rb` por `Category.kind_options` (o teste é genérico do componente, não específico de `Account`).
 
 **Where**: `app/models/account.rb`
 **Depends on**: T1
 **Reuses**: `attr_readonly` (já usado pra `kind`), trait `:csv` de `ImportFormat` do T1
-**Requirement**: FMT-39 (model)
+**Requirement**: FMT-40 (model)
 
 **Tools**:
 
@@ -239,11 +241,12 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Model spec: `Account` sem `import_format` → inválido (presença do `belongs_to`)
-- [ ] Model spec: `account.update(import_format: outro)` levanta `ActiveRecord::ReadonlyAttributeError`, `import_format` não muda (FMT-39)
-- [ ] `bin/rails db:seed` roda sem erro no ambiente de desenvolvimento (verificado manualmente, migration + schema)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models`
-- [ ] Test count: 3+ exemplos novos, nenhum removido, nenhum exemplo de `kind` restante
+- [x] Model spec: `Account` sem `import_format` → inválido (presença do `belongs_to`)
+- [x] Model spec: `account.update(import_format: outro)` levanta `ActiveRecord::ReadonlyAttributeError`, `import_format` não muda (FMT-40)
+- [x] `bin/rails db:seed` roda sem erro no ambiente de desenvolvimento (rodado: `db:reset` + `db:migrate` + `db:seed`, sem erro; sem backfill, como combinado com Daniel)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models spec/helpers` (96 examples, 0 failures)
+- [x] Test count: 2 exemplos novos em `import_format`, nenhum de `kind` restante em `spec/models`/`spec/helpers`
+- [x] Nota: `spec/services/imports/process_spec.rb`, `spec/jobs/import_job_spec.rb` e `spec/services/importers_spec.rb` ficam vermelhos até T10 (ainda chamam `Importers.for(account.kind)`/`kind:` na factory) — esperado, fora do escopo de T5, corrigido quando `Imports::Process` for reescrito
 
 **Tests**: unit
 **Gate**: quick

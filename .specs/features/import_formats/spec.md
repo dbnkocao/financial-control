@@ -250,7 +250,7 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-37 | P1: Conta usa formato - AC 2 | Design | Pending |
 | FMT-38 | P1: Conta usa formato - AC 3 | Design | Pending |
 | FMT-39 | P1: Conta usa formato - AC 4 | Design | Pending |
-| FMT-40 | P1: Conta usa formato - AC 5 | Design | Pending |
+| FMT-40 | P1: Conta usa formato - AC 5 | T5 | Verified |
 | FMT-41 | P1: Conta usa formato - AC 6 | Design | Pending |
 | FMT-42 | P1: Conta usa formato - AC 7 | Design | Pending |
 | FMT-43 | P2: Prévia - AC 1 | Design | Pending |

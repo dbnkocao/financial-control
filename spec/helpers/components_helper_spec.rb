@@ -45,9 +45,9 @@ RSpec.describe ComponentsHelper, type: :helper do
     end
 
     it "renders a select with the given choices" do
-      field = render_field(Account.new, :kind, choices: Account.kind_options)
+      field = render_field(Category.new, :kind, choices: Category.kind_options)
 
-      expect(field.css("select option").map(&:text)).to include("Conta Nubank", "Cartão XP")
+      expect(field.css("select option").map(&:text)).to include("Despesa", "Receita")
       expect(field.at_css("label")["for"]).to eq(field.at_css("select")["id"])
     end
   end
