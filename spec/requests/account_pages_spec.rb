@@ -57,7 +57,7 @@ RSpec.describe "Account pages", type: :request do
   it "marks the name field as invalid on a repeated name" do
     create(:account, user: user, name: "Nubank")
 
-    post accounts_path, params: { account: { name: "nubank", kind: "nubank_card" } }
+    post accounts_path, params: { account: { name: "nubank" } }
 
     assert_select "#account_name[aria-invalid=true][aria-describedby=name_error]"
   end

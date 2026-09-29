@@ -2,7 +2,7 @@
 
 <%= card_tag do %>
   <h1 class="mb-2 text-2xl font-bold">Editar conta</h1>
-  <p class="mb-6 text-sm text-gray-600"><%= @account.kind_label %></p>
+  <p class="mb-6 text-sm text-gray-600"><%= @account.import_format.name %></p>
 
   <%= render "form", account: @account %>
 <% end %>

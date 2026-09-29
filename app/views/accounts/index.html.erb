@@ -12,7 +12,7 @@
     <% @accounts.each do |account| %>
       <tr id="<%= dom_id account %>">
         <td class="px-4 py-3 font-medium"><%= account.name %></td>
-        <td class="px-4 py-3 text-gray-600"><%= account.kind_label %></td>
+        <td class="px-4 py-3 text-gray-600"><%= account.import_format.name %></td>
         <td class="px-4 py-3">
           <div class="flex flex-wrap gap-2">
             <%= link_button_tag "Editar", edit_account_path(account), variant: :secondary %>

@@ -2,7 +2,7 @@ class AccountsController < ApplicationController
   before_action :set_account, only: %i[ edit update destroy ]
 
   def index
-    @accounts = Current.user.accounts.alphabetically
+    @accounts = Current.user.accounts.includes(:import_format).alphabetically
   end
 
   def new
@@ -10,7 +10,11 @@ class AccountsController < ApplicationController
   end
 
   def create
-    @account = Current.user.accounts.new(account_params)
+    @account = Current.user.accounts.new(account_params.except(:import_format_id))
+
+    if account_params[:import_format_id].present?
+      @account.import_format = Current.user.import_formats.find(account_params[:import_format_id])
+    end
 
     if @account.save
       redirect_to accounts_path, notice: "Conta criada"
@@ -41,6 +45,6 @@ class AccountsController < ApplicationController
     end
 
     def account_params
-      params.expect(account: [ :name, :kind ])
+      params.expect(account: [ :name, :import_format_id ])
     end
 end

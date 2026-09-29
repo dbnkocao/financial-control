@@ -14,9 +14,11 @@ RSpec.describe "Accounts", type: :request do
       assert_select "tbody tr", count: 0
     end
 
-    it "lists only the user's accounts ordered by name with the kind label" do
-      create(:account, user: user, name: "XP", kind: "xp_card")
-      create(:account, user: user, name: "Nubank", kind: "nubank_checking")
+    it "lists only the user's accounts ordered by name with the import format name" do
+      xp_format = create(:import_format, :cartao_xp, user: user)
+      nubank_format = create(:import_format, :conta_nubank, user: user)
+      create(:account, user: user, name: "XP", import_format: xp_format)
+      create(:account, user: user, name: "Nubank", import_format: nubank_format)
       create(:account, name: "Conta de outra pessoa")
 
       get accounts_path
@@ -44,48 +46,80 @@ RSpec.describe "Accounts", type: :request do
       owner = create(:user)
       create(:user)
       sign_in_as owner
+      format = create(:import_format, :csv, user: owner)
 
-      expect { create_account(name: "Nubank", kind: "nubank_card") }.to change(Account, :count).by(1)
+      expect { create_account(name: "Nubank", import_format_id: format.id) }.to change(Account, :count).by(1)
 
       account = Account.last
-      expect([ account.user, account.name, account.kind ]).to eq([ owner, "Nubank", "nubank_card" ])
+      expect([ account.user, account.name, account.import_format ]).to eq([ owner, "Nubank", format ])
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(accounts_path)
     end
 
     it "responds 422 when the user already has an account with that name" do
       create(:account, user: user, name: "Nubank")
+      format = create(:import_format, :csv, user: user)
 
-      expect { create_account(name: "nubank", kind: "nubank_card") }.not_to change(Account, :count)
+      expect { create_account(name: "nubank", import_format_id: format.id) }.not_to change(Account, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#name_error"
     end
 
     it "responds 422 when the name is blank" do
-      expect { create_account(name: "", kind: "nubank_card") }.not_to change(Account, :count)
+      format = create(:import_format, :csv, user: user)
+
+      expect { create_account(name: "", import_format_id: format.id) }.not_to change(Account, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#name_error"
     end
 
-    it "responds 422 when the kind is not a supported source" do
-      expect { create_account(name: "Itaú", kind: "itau") }.not_to change(Account, :count)
+    it "responds 422 when import_format_id is blank" do
+      expect { create_account(name: "Nubank", import_format_id: "") }.not_to change(Account, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      assert_select "#kind_error"
+      assert_select "#import_format_id_error"
+    end
+
+    it "responds 404 when import_format_id belongs to another user" do
+      other_format = create(:import_format, :csv)
+
+      expect { create_account(name: "Nubank", import_format_id: other_format.id) }.not_to change(Account, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "responds 404 when import_format_id does not exist" do
+      expect { create_account(name: "Nubank", import_format_id: 0) }.not_to change(Account, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "GET /accounts/new" do
+    it "lists the user's own import formats as options, ordered by name" do
+      create(:import_format, :cartao_xp, user: user)
+      create(:import_format, :conta_nubank, user: user)
+      create(:import_format, :csv, user: create(:user))
+
+      get new_account_path
+
+      assert_select "[data-component=field] select[name=?] option", "account[import_format_id]" do |options|
+        expect(options.map(&:text).reject(&:blank?)).to eq([ "Cartão XP", "Conta Nubank" ])
+      end
     end
   end
 
   describe "GET /accounts/:id/edit" do
-    it "shows the name field without the kind field" do
+    it "shows the name field without the import format field" do
       account = create(:account, user: user)
 
       get edit_account_path(account)
 
       expect(response).to have_http_status(:ok)
       assert_select "[name=?]", "account[name]"
-      assert_select "[name=?]", "account[kind]", count: 0
+      assert_select "[name=?]", "account[import_format_id]", count: 0
     end
 
     it "responds 404 for another user's account" do
@@ -108,12 +142,14 @@ RSpec.describe "Accounts", type: :request do
       expect(response).to redirect_to(accounts_path)
     end
 
-    it "keeps the original kind when the request sends one" do
-      account = create(:account, user: user, name: "Nubank", kind: "nubank_checking")
+    it "keeps the original import_format when the request sends a different one" do
+      original = create(:import_format, :csv, user: user)
+      other = create(:import_format, :pdf, user: user)
+      account = create(:account, user: user, name: "Nubank", import_format: original)
 
-      patch account_path(account), params: { account: { name: "Nubank PF", kind: "xp_card" } }
+      patch account_path(account), params: { account: { name: "Nubank PF", import_format_id: other.id } }
 
-      expect(account.reload.kind).to eq("nubank_checking")
+      expect(account.reload.import_format).to eq(original)
       expect(response).to redirect_to(accounts_path)
     end
 

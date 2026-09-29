@@ -10,7 +10,7 @@ RSpec.describe "Imports", type: :request do
   describe "GET /imports" do
     it "lists only the user's imports, newest first, with account, sent date, status and counts" do
       nubank = create(:account, user:, name: "Nubank")
-      xp = create(:account, user:, name: "XP", kind: "xp_card")
+      xp = create(:account, user:, name: "XP")
       create(:import, account: create(:account, name: "Conta de outra pessoa"))
       travel_to Time.zone.local(2026, 9, 1, 8, 5) do
         create(:import, account: nubank, status: "completed", imported_count: 3, skipped_count: 1)
@@ -109,8 +109,8 @@ RSpec.describe "Imports", type: :request do
 
     it "shows the upload form with only the user's accounts by name" do
       create(:account, name: "Conta de outra pessoa")
-      create(:account, user:, name: "XP", kind: "xp_card")
-      create(:account, user:, name: "Nubank", kind: "nubank_checking")
+      create(:account, user:, name: "XP")
+      create(:account, user:, name: "Nubank")
 
       get new_import_path
 

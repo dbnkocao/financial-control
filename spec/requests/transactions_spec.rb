@@ -20,7 +20,7 @@ RSpec.describe "Transactions", type: :request do
       create(:user)
       owner = create(:user)
       create(:user)
-      owner_account = create(:account, user: owner, name: "Cartão XP", kind: "xp_card")
+      owner_account = create(:account, user: owner, name: "Cartão XP")
       owner_import = create(:import, account: owner_account)
       create(:transaction, import: owner_import, account: owner_account, occurred_on: Date.new(2026, 8, 3),
                            description: "PADARIA MODELO", amount_cents: -6500)

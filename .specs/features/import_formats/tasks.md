@@ -276,13 +276,14 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Request spec: `POST /accounts` com `import_format_id` do próprio usuário → 302, conta criada com o formato (FMT-36)
-- [ ] Request spec: `import_format_id` em branco → 422, erro no campo (FMT-37)
-- [ ] Request spec: `import_format_id` de outro usuário ou inexistente → 404, nada criado (FMT-38)
-- [ ] Request spec: `/accounts/new` lista os formatos do usuário da sessão, ordenados por nome, como opções (FMT-38 nota)
-- [ ] Request spec: `PATCH` com `import_format_id` diferente → mantém o original (FMT-40); `/accounts/:id/edit` não tem o campo (FMT-41)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/requests`
-- [ ] Test count: 8+ exemplos novos, nenhum exemplo de `kind` restante
+- [x] Request spec: `POST /accounts` com `import_format_id` do próprio usuário → 302, conta criada com o formato (FMT-36)
+- [x] Request spec: `import_format_id` em branco → 422, erro no campo `import_format_id` (FMT-37) — a validação de presença do `belongs_to` sozinha erra no campo `import_format`, não `import_format_id`; `Account` ganhou uma validação própria pra atachar no campo certo (achado no Execute, ver commit)
+- [x] Request spec: `import_format_id` de outro usuário ou inexistente → 404, nada criado (FMT-38)
+- [x] Request spec: `/accounts/new` lista os formatos do usuário da sessão, ordenados por nome, como opções (FMT-39)
+- [x] Request spec: `PATCH` com `import_format_id` diferente → mantém o original (cobertura extra de FMT-40, já `Verified` por T5); `/accounts/:id/edit` não tem o campo (FMT-41)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/requests spec/models` (255 examples, 0 failures)
+- [x] Test count: 9 exemplos novos/reescritos em `accounts_spec.rb`, nenhum exemplo de `kind` restante em `spec/requests`/`spec/models`/`spec/helpers`
+- [x] Nota: `spec/services/imports/process_spec.rb`, `spec/jobs/import_job_spec.rb` e `spec/services/importers_spec.rb` continuam vermelhos — escopo de T7-T10
 
 **Tests**: integration
 **Gate**: full

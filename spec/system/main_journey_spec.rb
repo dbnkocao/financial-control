@@ -10,7 +10,7 @@ RSpec.describe "Main journey", type: :system do
       click_on "Criar conta"
 
       fill_in "Nome", with: "Cartão XP"
-      select "Cartão XP", from: "Tipo"
+      select "Cartão XP", from: "Formato de importação"
       click_on "Salvar"
       expect(page).to have_text("Conta criada")
 

@@ -50,7 +50,9 @@ RSpec.describe "Layout", type: :request do
   describe "notices" do
     it "shows a notice as a status message" do
       sign_in_as user
-      post accounts_path, params: { account: { name: "Nubank", kind: "nubank_checking" } }
+      format = create(:import_format, :csv, user: user)
+
+      post accounts_path, params: { account: { name: "Nubank", import_format_id: format.id } }
 
       follow_redirect!
 

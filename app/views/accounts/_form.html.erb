@@ -2,7 +2,7 @@
   <%= field_tag form, :name, required: true, autofocus: true %>
 
   <% if account.new_record? %>
-    <%= field_tag form, :kind, choices: Account.kind_options, required: true %>
+    <%= field_tag form, :import_format_id, choices: Account.import_format_options(Current.user), required: true %>
   <% end %>
 
   <div class="flex flex-wrap items-center gap-3">

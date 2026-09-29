@@ -39,7 +39,7 @@ RSpec.describe Account, type: :model do
       account = build(:account, import_format: nil)
 
       expect(account).not_to be_valid
-      expect(account.errors[:import_format]).to be_present
+      expect(account.errors[:import_format_id]).to be_present
     end
 
     it "cannot change after creation" do
