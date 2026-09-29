@@ -333,12 +333,12 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] Subcategoria com gasto no mês aparece como `Row` própria, nunca somada na linha da mãe
-- [ ] Mãe com gasto direto zero mas subcategoria com gasto ganha uma `Row` stub (`spent_cents: nil`)
-- [ ] Nem mãe nem subcategoria aparecem quando nenhuma das duas tem gasto no mês
-- [ ] `total_cents` continua correto (soma tudo, mãe contada uma vez, stub soma 0 via `.sum(&:spent_cents)` tratando `nil` como 0 — ajustar `total_cents` para usar `(row.spent_cents || 0)`)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/monthly_report_spec.rb`
-- [ ] Test count: `monthly_report_spec.rb` ganha pelo menos 4 exemplos novos
+- [x] Subcategoria com gasto no mês aparece como `Row` própria, nunca somada na linha da mãe
+- [x] Mãe com gasto direto zero mas subcategoria com gasto ganha uma `Row` stub (`spent_cents: nil`)
+- [x] Nem mãe nem subcategoria aparecem quando nenhuma das duas tem gasto no mês
+- [x] `total_cents` continua correto (soma tudo, mãe contada uma vez, stub soma 0 via `.sum(&:spent_cents)` tratando `nil` como 0 — ajustar `total_cents` para usar `(row.spent_cents || 0)`)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/monthly_report_spec.rb`
+- [x] Test count: `monthly_report_spec.rb` ganha pelo menos 4 exemplos novos
 
 **Tests**: unit
 **Gate**: quick

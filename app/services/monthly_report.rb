@@ -22,7 +22,7 @@ class MonthlyReport
     @rows ||= category_rows + uncategorized_rows
   end
 
-  def total_cents = rows.sum(&:spent_cents)
+  def total_cents = rows.sum { |row| row.spent_cents || 0 }
 
   def uncategorized_count = transactions.uncategorized.count
 
@@ -36,11 +36,28 @@ class MonthlyReport
         .transform_values(&:-@).reject { |_, cents| cents.zero? }
     end
 
-    # Categories come name-ordered from the database, so the index keeps that order on spending ties.
     def category_rows
-      @user.categories.where(id: spent_by_category_id.keys.compact).order(:name)
-        .map { |category| Row.new(category, spent_by_category_id[category.id]) }
-        .sort_by.with_index { |row, index| [ -row.spent_cents, index ] }
+      rows = relevant_categories.map { |category| Row.new(category, spent_by_category_id[category.id]) }
+      top_level, children = rows.partition { |row| !row.category.subcategory? }
+      children_by_parent_id = children.group_by { |row| row.category.parent_id }
+
+      ordered_siblings(top_level).flat_map do |parent_row|
+        [ parent_row, *ordered_siblings(children_by_parent_id[parent_row.category.id] || []) ]
+      end
+    end
+
+    # Direct-spending categories, plus any parent with zero direct spending whose subcategory has spending
+    # (a "stub" row so the subcategory below isn't left without its parent for context).
+    # Categories come name-ordered from the database (single query), so the index keeps that order on spending ties.
+    def relevant_categories
+      direct_ids = spent_by_category_id.keys.compact
+      stub_parent_ids = @user.categories.where(id: direct_ids).where.not(parent_id: nil).distinct.pluck(:parent_id) - direct_ids
+
+      @user.categories.where(id: direct_ids + stub_parent_ids).order(:name)
+    end
+
+    def ordered_siblings(rows)
+      rows.each_with_index.sort_by { |row, index| [ -(row.spent_cents || 0), index ] }.map(&:first)
     end
 
     def uncategorized_rows

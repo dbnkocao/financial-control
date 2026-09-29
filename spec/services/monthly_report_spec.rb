@@ -140,6 +140,59 @@ RSpec.describe MonthlyReport do
     end
   end
 
+  describe "subcategories" do
+    let(:fruits) { create(:category, user: user, name: "Frutas", parent: groceries) }
+
+    it "shows a subcategory as its own row, separate from the parent's direct spending" do
+      transaction(-4000, category: groceries)
+      transaction(-1500, category: fruits)
+
+      expect(summary(described_class.new(user, month))).to eq([ [ "Mercado", 4000 ], [ "Frutas", 1500 ] ])
+    end
+
+    it "adds a stub row for the parent (spent_cents nil) when it has no direct spending but a subcategory does" do
+      transaction(-1500, category: fruits)
+
+      report = described_class.new(user, month)
+
+      expect(summary(report)).to eq([ [ "Mercado", nil ], [ "Frutas", 1500 ] ])
+      expect(report.rows.first.spent_cents).to be_nil
+    end
+
+    it "shows neither the parent nor the subcategory when both have zero net spending in the month" do
+      transaction(-4000, category: groceries)
+      transaction(4000, category: groceries)
+      transaction(-1500, category: fruits)
+      transaction(1500, category: fruits)
+
+      expect(summary(described_class.new(user, month))).to eq([])
+    end
+
+    it "sums the stub as zero and the subcategory once, without double-counting the parent" do
+      transaction(-1500, category: fruits)
+      transaction(-4000, category: transport)
+
+      report = described_class.new(user, month)
+
+      expect(report.total_cents).to eq(5500)
+    end
+
+    it "keeps the parent row immediately before its own subcategories, siblings ordered by spending descending" do
+      restaurants = create(:category, user: user, name: "Restaurantes", parent: groceries)
+      transaction(-9000, category: transport)
+      transaction(-1000, category: groceries)
+      transaction(-5000, category: restaurants)
+      transaction(-2000, category: fruits)
+
+      expect(summary(described_class.new(user, month))).to eq([
+        [ "Transporte", 9000 ],
+        [ "Mercado", 1000 ],
+        [ "Restaurantes", 5000 ],
+        [ "Frutas", 2000 ]
+      ])
+    end
+  end
+
   describe ".initial_month_for" do
     let(:today) { Date.new(2026, 9, 26) }
 
