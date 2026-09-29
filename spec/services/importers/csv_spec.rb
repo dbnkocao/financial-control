@@ -1,7 +1,8 @@
 require "rails_helper"
 
-RSpec.describe Importers::NubankChecking do
-  let(:importer) { described_class.new }
+RSpec.describe Importers::Csv do
+  let(:import_format) { build_stubbed(:import_format, :conta_nubank) }
+  let(:importer) { described_class.new(import_format) }
 
   def csv_file(content)
     file = Tempfile.new([ "extrato", ".csv" ])
@@ -92,5 +93,15 @@ RSpec.describe Importers::NubankChecking do
 
     expect { importer.call(bad_date) }.to raise_error(Importers::UnreadableLine) { |error| expect(error.line_number).to eq(2) }
     expect { importer.call(missing) }.to raise_error(Importers::UnreadableLine) { |error| expect(error.line_number).to eq(2) }
+  end
+
+  it "leaves external_id nil when the format has no identifier_column" do
+    format_without_id = build_stubbed(:import_format, :conta_nubank, identifier_column: nil,
+      csv_header: "Data,Valor,Descrição", date_column: "Data", amount_column: "Valor", description_column: "Descrição")
+    path = csv_file("Data,Valor,Descrição\n01/08/2026,-65.00,PADARIA MODELO\n")
+
+    result = described_class.new(format_without_id).call(path)
+
+    expect(result.rows.first.external_id).to be_nil
   end
 end

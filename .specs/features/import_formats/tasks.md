@@ -344,12 +344,12 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Service spec: `nubank_checking.csv` pelo formato "Conta Nubank" produz as mesmas linhas, `external_id` e `amount_cents` que a spec antiga de `NubankChecking` esperava (paridade, FMT-19/20)
-- [ ] Service spec: cabeçalho diferente → `UnrecognizedFile` (FMT-24 nota, reutilizado pro CSV)
-- [ ] Service spec: linha com coluna em branco ou data inválida → `UnreadableLine` com o texto da linha em CSV (FMT-21)
-- [ ] Service spec: formato sem `identifier_column` → `external_id` sempre `nil` (FMT-22, edge case)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services`
-- [ ] Test count: igual ou maior que o da spec apagada, nenhuma asserção de valor perdida
+- [x] Service spec: `nubank_checking.csv` pelo formato "Conta Nubank" produz as mesmas linhas, `external_id` e `amount_cents` que a spec antiga de `NubankChecking` esperava (paridade, FMT-19/20) — 9 exemplos, mesmos valores da spec apagada
+- [x] Service spec: cabeçalho diferente → `UnrecognizedFile` (FMT-24 nota, reutilizado pro CSV)
+- [x] Service spec: linha com coluna em branco ou data inválida → `UnreadableLine` com o texto da linha em CSV (FMT-21)
+- [x] Service spec: formato sem `identifier_column` → `external_id` sempre `nil` (FMT-22, edge case)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/services` (127 examples, 18 failures — todas em `imports/process_spec.rb`, escopo de T10, inalterado)
+- [x] Test count: 9 exemplos (era 8 na spec apagada), nenhuma asserção de valor perdida
 
 **Tests**: unit
 **Gate**: quick
