@@ -154,11 +154,11 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] `Category.grouped_for(user)` retorna top-level (via `.ordered`) intercalados com as próprias subcategorias (via `.ordered`) logo após cada um
-- [ ] `Category.parent_options_for(user, excluding:)` retorna só top-level do usuário, excluindo o próprio registro, mesmo formato de `[[nome, id]]` de `kind_options`
-- [ ] `#subcategory?` e `#select_label` (`"— nome"` vs `"nome"`) cobertos
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/models`
-- [ ] Test count: contagem de `category_spec.rb` aumenta em pelo menos 4 exemplos novos
+- [x] `Category.grouped_for(user)` retorna top-level (via `.ordered`) intercalados com as próprias subcategorias (via `.ordered`) logo após cada um
+- [x] `Category.parent_options_for(user, excluding:)` retorna só top-level do usuário, excluindo o próprio registro, mesmo formato de `[[nome, id]]` de `kind_options`
+- [x] `#subcategory?` e `#select_label` (`"— nome"` vs `"nome"`) cobertos
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/models`
+- [x] Test count: contagem de `category_spec.rb` aumenta em pelo menos 4 exemplos novos
 
 **Tests**: unit
 **Gate**: quick

@@ -24,7 +24,18 @@ class Category < ApplicationRecord
   def self.kind_options = KINDS.map { |kind| [ kind_label_for(kind), kind ] }
   def self.kind_label_for(kind) = I18n.t(kind, scope: "categories.kinds")
 
+  def self.grouped_for(user)
+    user.categories.top_level.ordered.flat_map { |category| [ category, *category.subcategories.ordered ] }
+  end
+
+  def self.parent_options_for(user, excluding:)
+    user.categories.top_level.where.not(id: excluding.id).order(:name).map { |category| [ category.name, category.id ] }
+  end
+
   def kind_label = self.class.kind_label_for(kind)
+
+  def subcategory? = parent_id.present?
+  def select_label = subcategory? ? "— #{name}" : name
 
   private
 

@@ -136,4 +136,76 @@ RSpec.describe Category, type: :model do
       expect(category).to be_valid
     end
   end
+
+  describe ".grouped_for" do
+    it "lists top-level categories followed immediately by their own subcategories, both ordered" do
+      food = create(:category, user: user, name: "Alimentação", kind: "expense")
+      create(:category, user: user, name: "Restaurante", parent: food, kind: "expense")
+      create(:category, user: user, name: "Mercado", parent: food, kind: "expense")
+      transport = create(:category, user: user, name: "Transporte", kind: "expense")
+
+      expect(Category.grouped_for(user).map(&:name)).to eq(
+        [ "Alimentação", "Mercado", "Restaurante", "Transporte" ]
+      )
+    end
+
+    it "only includes the given user's categories" do
+      create(:category, name: "Categoria de outra pessoa")
+
+      expect(Category.grouped_for(user)).to eq([])
+    end
+  end
+
+  describe ".parent_options_for" do
+    it "lists only the user's top-level categories, ordered by name" do
+      transport = create(:category, user: user, name: "Transporte")
+      food = create(:category, user: user, name: "Alimentação")
+      pharmacy = create(:category, user: user, name: "Farmácia")
+      create(:category, user: user, name: "Genéricos", parent: pharmacy)
+      create(:category, name: "Categoria de outra pessoa")
+
+      options = Category.parent_options_for(user, excluding: Category.new)
+
+      expect(options).to eq([ [ "Alimentação", food.id ], [ "Farmácia", pharmacy.id ], [ "Transporte", transport.id ] ])
+    end
+
+    it "excludes the given record from the options" do
+      category = create(:category, user: user, name: "Alimentação")
+      other = create(:category, user: user, name: "Transporte")
+
+      expect(Category.parent_options_for(user, excluding: category)).to eq([ [ "Transporte", other.id ] ])
+    end
+
+    it "is a no-op exclusion for a new record" do
+      category = create(:category, user: user, name: "Alimentação")
+
+      expect(Category.parent_options_for(user, excluding: Category.new)).to eq([ [ "Alimentação", category.id ] ])
+    end
+  end
+
+  describe "#subcategory?" do
+    it "is true for a category with a parent" do
+      parent = create(:category, user: user)
+      category = build(:category, user: user, parent: parent)
+
+      expect(category.subcategory?).to be true
+    end
+
+    it "is false for a top-level category" do
+      expect(build(:category, user: user).subcategory?).to be false
+    end
+  end
+
+  describe "#select_label" do
+    it "prefixes the name with an em-dash for a subcategory" do
+      parent = create(:category, user: user, name: "Alimentação")
+      category = build(:category, user: user, name: "Mercado", parent: parent)
+
+      expect(category.select_label).to eq("— Mercado")
+    end
+
+    it "is just the name for a top-level category" do
+      expect(build(:category, user: user, name: "Alimentação").select_label).to eq("Alimentação")
+    end
+  end
 end
