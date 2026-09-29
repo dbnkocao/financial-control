@@ -26,7 +26,20 @@ class ReportHistory
 
     def category_ids = spent.reject { |_, cents| cents.zero? }.keys.map(&:first).uniq
 
-    def category_rows = @user.categories.where(id: category_ids.compact).order(:name).to_a
+    # Direct-spending categories, plus any parent with zero direct spending in the window whose subcategory
+    # has spending (a "stub" row so the subcategory below isn't left without its parent for context).
+    # A single name-ordered query keeps each sibling group (top-level, and each parent's subcategories)
+    # in name order after partitioning, so no extra sort is needed.
+    def category_rows
+      direct_ids = category_ids.compact
+      stub_parent_ids = @user.categories.where(id: direct_ids).where.not(parent_id: nil).distinct.pluck(:parent_id) - direct_ids
+      categories = @user.categories.where(id: direct_ids + stub_parent_ids).order(:name).to_a
+
+      top_level, children = categories.partition { |category| !category.subcategory? }
+      children_by_parent_id = children.group_by(&:parent_id)
+
+      top_level.flat_map { |parent| [ parent, *(children_by_parent_id[parent.id] || []) ] }
+    end
 
     def uncategorized_rows
       if category_ids.include?(nil)

@@ -90,6 +90,25 @@ RSpec.describe ReportHistory do
 
       expect(described_class.new(user).rows).to eq([ transport ])
     end
+
+    it "lists a subcategory with spending in the window as its own row, right after its parent" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-100, category: transport, reference_month: month(7))
+      transaction(-100, category: groceries, reference_month: month(8))
+      transaction(-100, category: fruits, reference_month: month(9))
+
+      expect(described_class.new(user).rows).to eq([ groceries, fruits, transport ])
+    end
+
+    it "includes a stub parent row with no direct spending anywhere in the window but a spending subcategory" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-100, category: fruits, reference_month: month(9))
+
+      history = described_class.new(user)
+
+      expect(history.rows).to eq([ groceries, fruits ])
+      expect(history.months.map { |m| history.cell_cents(groceries, m) }).to all(be_nil)
+    end
   end
 
   describe "#cell_cents and #total_cents" do
@@ -113,6 +132,16 @@ RSpec.describe ReportHistory do
       expect(history.months.map { |m| history.total_cents(m) }).to eq([ 7000, -500, 4000 ])
       expect(history.months.map { |m| history.total_cents(m) })
         .to eq(history.months.map { |m| MonthlyReport.new(user, m).total_cents })
+    end
+
+    it "matches MonthlyReport's total for a month whose only spending is a stub parent's subcategory" do
+      fruits = create(:category, user: user, name: "Frutas", parent: groceries)
+      transaction(-100, category: fruits, reference_month: month(8))
+
+      history = described_class.new(user)
+
+      expect(history.total_cents(month(8))).to eq(100)
+      expect(history.total_cents(month(8))).to eq(MonthlyReport.new(user, month(8)).total_cents)
     end
 
     it "leaves out other users' transactions" do

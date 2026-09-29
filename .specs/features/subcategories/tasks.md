@@ -358,11 +358,11 @@ T12 → T13
 - Skill: NONE
 
 **Done when**:
-- [ ] Subcategoria com gasto em qualquer mês da janela aparece como linha própria em `#rows`
-- [ ] Mãe sem gasto direto em nenhum mês da janela mas com subcategoria de gasto aparece como linha stub (células em branco em todo mês, via `cell_cents` retornando `nil` como já faz hoje)
-- [ ] `#total_cents` de cada mês continua batendo com `MonthlyReport#total_cents` do mesmo mês (mesma asserção cruzada que já existe no spec)
-- [ ] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/report_history_spec.rb`
-- [ ] Test count: `report_history_spec.rb` ganha pelo menos 3 exemplos novos
+- [x] Subcategoria com gasto em qualquer mês da janela aparece como linha própria em `#rows`
+- [x] Mãe sem gasto direto em nenhum mês da janela mas com subcategoria de gasto aparece como linha stub (células em branco em todo mês, via `cell_cents` retornando `nil` como já faz hoje)
+- [x] `#total_cents` de cada mês continua batendo com `MonthlyReport#total_cents` do mesmo mês (mesma asserção cruzada que já existe no spec)
+- [x] Gate check passa: `docker compose run --rm web bundle exec rspec spec/services/report_history_spec.rb`
+- [x] Test count: `report_history_spec.rb` ganha pelo menos 3 exemplos novos
 
 **Tests**: unit
 **Gate**: quick
