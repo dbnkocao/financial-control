@@ -168,6 +168,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md G2 / REP-13 app/services/report_history.rb:27 (spec)
 - last seen: 2026-09-27T01:26:07Z
 
+### L-027 - When a spec requires that duplicate/identical records are both kept without deduplication, add a test that feeds two byte-identical inputs through the code path and asserts both survive - a single-row test of the related field (e.g. external_id is nil) does not cover the no-dedup guarantee.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `importers` · harmful: 0
+- features: import_formats
+- evidence: FMT-48 (importers)
+- last seen: 2026-09-29T12:34:42Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

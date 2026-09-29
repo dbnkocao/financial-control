@@ -104,4 +104,16 @@ RSpec.describe Importers::Csv do
 
     expect(result.rows.first.external_id).to be_nil
   end
+
+  it "keeps two byte-identical lines when the format has no identifier_column, without deduplicating them" do
+    format_without_id = build_stubbed(:import_format, :conta_nubank, identifier_column: nil,
+      csv_header: "Data,Valor,Descrição", date_column: "Data", amount_column: "Valor", description_column: "Descrição")
+    path = csv_file("Data,Valor,Descrição\n01/08/2026,-65.00,PADARIA MODELO\n01/08/2026,-65.00,PADARIA MODELO\n")
+
+    result = described_class.new(format_without_id).call(path)
+
+    expect(result.rows.size).to eq(2)
+    expect(result.rows.first).to eq(result.rows.second)
+    expect(result.rows.map(&:external_id)).to eq([ nil, nil ])
+  end
 end

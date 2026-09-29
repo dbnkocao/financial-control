@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 27,
+  "next_id": 28,
   "lessons": [
     {
       "id": "L-001",
@@ -484,6 +484,24 @@
       ],
       "created": "2026-09-27T01:26:07Z",
       "last_seen": "2026-09-27T01:26:07Z"
+    },
+    {
+      "id": "L-027",
+      "key": "ac_gap::when a spec requires that duplicate identical records are both kept without deduplication add a test that feeds two byte identical inputs through the code path and asserts both survive a single row test of the related field e g external id is nil does not cover the no dedup guarantee",
+      "text": "When a spec requires that duplicate/identical records are both kept without deduplication, add a test that feeds two byte-identical inputs through the code path and asserts both survive - a single-row test of the related field (e.g. external_id is nil) does not cover the no-dedup guarantee.",
+      "signal": "ac_gap",
+      "scope": "importers",
+      "status": "candidate",
+      "features": [
+        "import_formats"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FMT-48 (importers)"
+      ],
+      "created": "2026-09-29T12:34:42Z",
+      "last_seen": "2026-09-29T12:34:42Z"
     }
   ]
 }
