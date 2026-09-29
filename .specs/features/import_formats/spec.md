@@ -215,10 +215,10 @@ Hoje um banco novo exige uma classe Ruby, um valor novo no enum `Account#kind`, 
 | FMT-02 | P1: Cadastrar - AC 2 | T1 | Verified |
 | FMT-03 | P1: Cadastrar - AC 3 | T1 | Verified |
 | FMT-04 | P1: Cadastrar - AC 4 | T1 | Verified |
-| FMT-05 | P1: Cadastrar - AC 5 | Design | Pending |
-| FMT-06 | P1: Cadastrar - AC 6 | Design | Pending |
-| FMT-07 | P1: Cadastrar - AC 7 | Design | Pending |
-| FMT-08 | P1: Cadastrar - AC 8 | Design | Pending |
+| FMT-05 | P1: Cadastrar - AC 5 | T2 | Verified |
+| FMT-06 | P1: Cadastrar - AC 6 | T2 | Verified |
+| FMT-07 | P1: Cadastrar - AC 7 | T2 | Verified |
+| FMT-08 | P1: Cadastrar - AC 8 | T2 | Verified |
 | FMT-09 | P1: Cadastrar - AC 9 | T1 | Verified |
 | FMT-10 | P1: Cadastrar - AC 10 | T1 | Verified |
 | FMT-11 | P1: Cadastrar - AC 11 | Design | Pending |

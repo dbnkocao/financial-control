@@ -135,13 +135,13 @@ Tasks: T10, T11.
 
 **Done when**:
 
-- [ ] Model spec: `line_pattern` com regex inválida (ex.: `"(["`) → erro no campo com a mensagem da `RegexpError` (FMT-05)
-- [ ] Model spec: `line_pattern` válido sem grupo `amount` → erro "O padrão da linha precisa do grupo amount"; sem `description` e `amount` → "...dos grupos description e amount" (FMT-06)
-- [ ] Model spec: `line_pattern` com `day`+`month` e `due_date_pattern` em branco → erro "Datas sem ano precisam do padrão de vencimento" (FMT-07)
-- [ ] Model spec: `due_date_pattern` válido sem o grupo `year` → erro "O padrão de vencimento precisa do grupo year" (FMT-08)
-- [ ] Model spec: `line_pattern` com `date` (sem `day`/`month`) e `due_date_pattern` em branco → válido (não exige vencimento)
-- [ ] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models`
-- [ ] Test count: 8+ exemplos novos, nenhum removido
+- [x] Model spec: `line_pattern` com regex inválida (ex.: `"(["`) → erro no campo com a mensagem da `RegexpError` (FMT-05)
+- [x] Model spec: `line_pattern` válido sem grupo `amount` → erro "O padrão da linha precisa do grupo amount"; sem `description` e `amount` → "...dos grupos description e amount" (FMT-06)
+- [x] Model spec: `line_pattern` com `day`+`month` e `due_date_pattern` em branco → erro "Datas sem ano precisam do padrão de vencimento" (FMT-07)
+- [x] Model spec: `due_date_pattern` válido sem o grupo `year` → erro "O padrão de vencimento precisa do grupo year" (FMT-08)
+- [x] Model spec: `line_pattern` com `date` (sem `day`/`month`) e `due_date_pattern` em branco → válido (não exige vencimento)
+- [x] Gate check passes: `docker compose run --rm web bundle exec rspec spec/models`
+- [x] Test count: 8+ exemplos novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
