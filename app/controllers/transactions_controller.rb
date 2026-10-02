@@ -2,7 +2,7 @@ class TransactionsController < ApplicationController
   def index
     @queue = params[:uncategorized] == "1"
     @transactions = Current.user.transactions.includes(:account)
-      .filtered(uncategorized: @queue, month: Transaction.month_from_param(params[:month]), category_id: params[:category_id])
+      .filtered(uncategorized: @queue, month: Transaction.month_from_param(params[:month]), category_ids: (Array(params[:category_id]) if params[:category_id].present?))
       .page(params[:page])
     @categories = Category.grouped_for(Current.user)
   end

@@ -229,15 +229,17 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Descrição: "uber" acha "UBER TRIP"; "cafe" acha "CAFÉ DA ESQUINA"; "café" acha "CAFE CENTRAL"; "50%" não acha "500 REAIS"; termo em branco e `nil` não filtram.
-- [ ] `in_accounts([])` devolve vazio e `filtered(account_ids: nil)` não filtra; `in_categories([])` devolve vazio.
-- [ ] `from`/`to` inclusivos, no mesmo dia, `from` > `to` vazio; `date_from_param` inválido devolve `nil`.
-- [ ] Combinação com `uncategorized`, `month` e a ordem `occurred_on desc, id desc` (empate por `id`).
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/models`
-- [ ] Test count: suíte de models anterior + 12 ou mais.
+- [x] Descrição: "uber" acha "UBER TRIP"; "cafe" acha "CAFÉ DA ESQUINA"; "café" acha "CAFE CENTRAL"; "50%" não acha "500 REAIS"; termo em branco e `nil` não filtram.
+- [x] `in_accounts([])` devolve vazio e `filtered(account_ids: nil)` não filtra; `in_categories([])` devolve vazio.
+- [x] `from`/`to` inclusivos, no mesmo dia, `from` > `to` vazio; `date_from_param` inválido devolve `nil`.
+- [x] Combinação com `uncategorized`, `month` e a ordem `occurred_on desc, id desc` (empate por `id`).
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/models`
+- [x] Test count: models 103 → 119 exemplos, nenhum removido.
 
 **Tests**: unit
 **Gate**: quick
+
+**Deviation**: `TransactionsController#index` passou `category_id:` a `Transaction.filtered`; o T6 troca esse keyword por `category_ids:`, então a chamada foi ajustada numa linha para manter a suíte verde. O T7 reescreve essa ação.
 
 **Commit**: `feat(transactions): add description, account, category and date filters`
 

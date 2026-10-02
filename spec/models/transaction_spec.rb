@@ -143,6 +143,142 @@ RSpec.describe Transaction, type: :model do
     end
   end
 
+  describe ".description_matching" do
+    def descriptions(term) = Transaction.description_matching(term).map(&:description)
+
+    it "matches a part of the description ignoring case" do
+      create(:transaction, description: "UBER TRIP")
+      create(:transaction, description: "Padaria")
+
+      expect(descriptions("uber")).to eq([ "UBER TRIP" ])
+    end
+
+    it "ignores accents in both directions" do
+      create(:transaction, description: "CAFÉ DA ESQUINA")
+      create(:transaction, description: "CAFE CENTRAL")
+
+      expect(descriptions("cafe")).to contain_exactly("CAFÉ DA ESQUINA", "CAFE CENTRAL")
+      expect(descriptions("café")).to contain_exactly("CAFÉ DA ESQUINA", "CAFE CENTRAL")
+    end
+
+    it "treats % and _ as literal characters" do
+      create(:transaction, description: "500 REAIS")
+      create(:transaction, description: "DESCONTO 50% LOJA")
+      create(:transaction, description: "abc")
+      create(:transaction, description: "a_c")
+
+      expect(descriptions("50%")).to eq([ "DESCONTO 50% LOJA" ])
+      expect(descriptions("a_c")).to eq([ "a_c" ])
+    end
+
+    it "strips spaces around the term" do
+      create(:transaction, description: "UBER TRIP")
+
+      expect(descriptions("  uber ")).to eq([ "UBER TRIP" ])
+    end
+
+    it "does not filter for a blank term" do
+      create(:transaction, description: "UBER TRIP")
+      create(:transaction, description: "Padaria")
+
+      expect([ nil, "", "   " ].map { |term| descriptions(term).size }).to eq([ 2, 2, 2 ])
+    end
+  end
+
+  describe ".in_accounts and .in_categories" do
+    it "in_accounts returns only transactions of the given accounts and nothing for an empty list" do
+      account = create(:account)
+      mine = create(:transaction, account: account, import: create(:import, account: account))
+      create(:transaction)
+
+      expect(Transaction.in_accounts([ account.id ])).to contain_exactly(mine)
+      expect(Transaction.in_accounts([])).to be_empty
+    end
+
+    it "in_categories returns only transactions of the given categories and nothing for an empty list" do
+      parent = create(:category)
+      child = create(:category, parent: parent)
+      in_parent = create(:transaction, category: parent, category_source: "rule")
+      in_child = create(:transaction, category: child, category_source: "rule")
+      create(:transaction, category: create(:category), category_source: "rule")
+
+      expect(Transaction.in_categories(parent.self_and_subcategory_ids)).to contain_exactly(in_parent, in_child)
+      expect(Transaction.in_categories([])).to be_empty
+    end
+  end
+
+  describe ".occurred_from and .occurred_until" do
+    let!(:first_day) { create(:transaction, occurred_on: Date.new(2026, 9, 1)) }
+    let!(:middle) { create(:transaction, occurred_on: Date.new(2026, 9, 10)) }
+    let!(:last_day) { create(:transaction, occurred_on: Date.new(2026, 9, 20)) }
+
+    it "occurred_from includes the given day" do
+      expect(Transaction.occurred_from(Date.new(2026, 9, 10))).to contain_exactly(middle, last_day)
+    end
+
+    it "occurred_until includes the given day" do
+      expect(Transaction.occurred_until(Date.new(2026, 9, 10))).to contain_exactly(first_day, middle)
+    end
+
+    it "returns only that day when from and to are the same day" do
+      day = Date.new(2026, 9, 10)
+
+      expect(Transaction.occurred_from(day).occurred_until(day)).to contain_exactly(middle)
+    end
+
+    it "returns nothing when from is after to" do
+      expect(Transaction.occurred_from(Date.new(2026, 9, 20)).occurred_until(Date.new(2026, 9, 1))).to be_empty
+    end
+  end
+
+  describe ".date_from_param" do
+    it "reads aaaa-mm-dd as a date" do
+      expect(Transaction.date_from_param("2026-09-10")).to eq(Date.new(2026, 9, 10))
+    end
+
+    it "returns nil for anything else" do
+      values = [ "2026-02-30", "2026-9-10", "10/09/2026", "abc", "", nil ]
+
+      expect(values.map { |value| Transaction.date_from_param(value) }).to all(be_nil)
+    end
+  end
+
+  describe ".filtered" do
+    def filtered(**options) = Transaction.filtered(uncategorized: false, month: nil, **options)
+
+    it "does not filter by account, category, description or date when they are nil" do
+      first = create(:transaction)
+      second = create(:transaction)
+
+      expect(filtered).to contain_exactly(first, second)
+    end
+
+    it "combines every filter with uncategorized and month" do
+      account = create(:account)
+      import = create(:import, account: account)
+      category = create(:category)
+      match = create(:transaction, account: account, import: import, description: "Uber Trip", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      create(:transaction, account: account, import: import, description: "Uber Trip", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1), category: category, category_source: "rule")
+      create(:transaction, account: account, import: import, description: "Uber Trip", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 10, 1))
+      create(:transaction, account: account, import: import, description: "Padaria", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      create(:transaction, description: "Uber Trip", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      create(:transaction, account: account, import: import, description: "Uber Trip", occurred_on: Date.new(2026, 8, 31), reference_month: Date.new(2026, 9, 1))
+
+      result = Transaction.filtered(uncategorized: true, month: Date.new(2026, 9, 1), account_ids: [ account.id ], category_ids: nil,
+        description: "uber", from: Date.new(2026, 9, 1), to: Date.new(2026, 9, 30))
+
+      expect(result).to contain_exactly(match)
+    end
+
+    it "orders by occurred_on descending and breaks ties by id descending" do
+      older = create(:transaction, occurred_on: Date.new(2026, 9, 1))
+      same_day_first = create(:transaction, occurred_on: Date.new(2026, 9, 10))
+      same_day_second = create(:transaction, occurred_on: Date.new(2026, 9, 10))
+
+      expect(filtered).to eq([ same_day_second, same_day_first, older ])
+    end
+  end
+
   describe "#categorize_manually" do
     let(:category) { create(:category) }
 
