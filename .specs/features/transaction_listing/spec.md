@@ -153,8 +153,8 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 | FILT-05 | P1: Filtrar (AC 10-13) | Tasks | Implementing |
 | FILT-06 | P1: Filtrar (AC 14, 18, 19) | Tasks | Implementing |
 | FILT-07 | P1: Filtrar (AC 16) | Tasks | Pending |
-| PAGE-01 | P1: Por página (AC 1-3) | Tasks | Pending |
-| PAGE-02 | P1: Por página (AC 4-5) | Tasks | Pending |
+| PAGE-01 | P1: Por página (AC 1-3) | Tasks | Implementing |
+| PAGE-02 | P1: Por página (AC 4-5) | Tasks | Implementing |
 | IMPF-01 | P2: Aviso (AC 1-2) | Tasks | Implementing |
 | ICON-01 | P3: Ícone (AC 1-3) | Tasks | Implementing |
 | ICON-02 | P3: Ícone (AC 4) | Tasks | Implementing |

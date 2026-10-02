@@ -82,6 +82,202 @@ RSpec.describe "Transactions", type: :request do
     end
   end
 
+  describe "search filters" do
+    let(:food) { create(:category, user: user, name: "Alimentação") }
+    let(:market) { create(:category, user: user, name: "Mercado", parent: food) }
+    let(:xp) { create(:account, user: user, name: "XP") }
+    let(:xp_import) { create(:import, account: xp) }
+
+    def descriptions = rows.map(&:second)
+
+    def xp_transaction(**attributes)
+      create(:transaction, import: xp_import, account: xp, **attributes)
+    end
+
+    it "filters by description ignoring case and accents" do
+      transaction(description: "UBER TRIP")
+      transaction(description: "CAFÉ DA ESQUINA")
+      transaction(description: "Padaria")
+
+      get transactions_path(description: "uber")
+      expect(descriptions).to eq([ "UBER TRIP" ])
+
+      get transactions_path(description: "cafe")
+      expect(descriptions).to eq([ "CAFÉ DA ESQUINA" ])
+    end
+
+    it "ignores a blank description" do
+      transaction(description: "UBER TRIP")
+      transaction(description: "Padaria")
+
+      get transactions_path(description: "   ")
+
+      expect(descriptions).to contain_exactly("UBER TRIP", "Padaria")
+    end
+
+    it "filters by account" do
+      transaction(description: "NUBANK COMPRA")
+      xp_transaction(description: "XP COMPRA")
+
+      get transactions_path(account_id: xp.id)
+
+      expect(descriptions).to eq([ "XP COMPRA" ])
+    end
+
+    it "lists the parent category with its subcategories and a subcategory alone" do
+      transaction(description: "NO PAI", category: food, category_source: "manual")
+      transaction(description: "NA SUB", category: market, category_source: "manual")
+      transaction(description: "SEM CATEGORIA")
+
+      get transactions_path(category_id: food.id)
+      expect(descriptions).to contain_exactly("NO PAI", "NA SUB")
+
+      get transactions_path(category_id: market.id)
+      expect(descriptions).to eq([ "NA SUB" ])
+    end
+
+    it "lists only the parent's own transactions when it has no subcategories" do
+      alone = create(:category, user: user, name: "Lazer")
+      transaction(description: "CINEMA", category: alone, category_source: "manual")
+      transaction(description: "NO PAI", category: food, category_source: "manual")
+
+      get transactions_path(category_id: alone.id)
+
+      expect(descriptions).to eq([ "CINEMA" ])
+    end
+
+    it "responds 200 with an empty list for another user's or a missing account and category" do
+      create(:user)
+      stranger = create(:user)
+      create(:user)
+      stranger_account = create(:account, user: stranger)
+      stranger_category = create(:category, user: stranger)
+      create(:transaction, import: create(:import, account: stranger_account), account: stranger_account,
+                           category: stranger_category, category_source: "manual", description: "DE OUTRA PESSOA")
+      transaction(description: "MINHA")
+
+      [ { account_id: stranger_account.id }, { category_id: stranger_category.id },
+        { account_id: 0 }, { category_id: 0 } ].each do |filter|
+        get transactions_path(filter)
+
+        expect(response).to have_http_status(:ok)
+        expect(rows).to be_empty
+      end
+    end
+
+    it "never lists another user's transactions, whatever the filters" do
+      create(:user)
+      stranger = create(:user)
+      create(:user)
+      stranger_account = create(:account, user: stranger)
+      create(:transaction, import: create(:import, account: stranger_account), account: stranger_account,
+                           description: "UBER TRIP", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      transaction(description: "UBER TRIP", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+
+      get transactions_path(description: "uber", from: "2026-09-01", to: "2026-09-30", month: "2026-09", uncategorized: 1)
+      expect(rows.size).to eq(1)
+      expect(rows.first[2]).to eq("Nubank")
+
+      get transactions_path(description: "uber")
+      expect(rows.map { |row| row[2] }).to eq([ "Nubank" ])
+    end
+
+    it "filters by an inclusive from and to range on the occurrence date" do
+      transaction(description: "DIA 01", occurred_on: Date.new(2026, 9, 1))
+      transaction(description: "DIA 10", occurred_on: Date.new(2026, 9, 10))
+      transaction(description: "DIA 20", occurred_on: Date.new(2026, 9, 20))
+
+      get transactions_path(from: "2026-09-10")
+      expect(descriptions).to eq([ "DIA 20", "DIA 10" ])
+
+      get transactions_path(to: "2026-09-10")
+      expect(descriptions).to eq([ "DIA 10", "DIA 01" ])
+
+      get transactions_path(from: "2026-09-10", to: "2026-09-10")
+      expect(descriptions).to eq([ "DIA 10" ])
+    end
+
+    it "ignores an invalid from or to and responds 200 with an empty list when from is after to" do
+      transaction(description: "DIA 10", occurred_on: Date.new(2026, 9, 10))
+
+      get transactions_path(from: "10/09/2026", to: "2026-02-30")
+      expect(descriptions).to eq([ "DIA 10" ])
+
+      get transactions_path(from: "2026-09-20", to: "2026-09-01")
+      expect(response).to have_http_status(:ok)
+      expect(rows).to be_empty
+    end
+
+    it "combines the filters with each other, with uncategorized and with month" do
+      transaction(description: "UBER MATCH", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      transaction(description: "UBER CATEGORIZADA", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1),
+                  category: food, category_source: "manual")
+      transaction(description: "UBER OUTRO MES", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 10, 1))
+      transaction(description: "UBER FORA DO PERIODO", occurred_on: Date.new(2026, 8, 31), reference_month: Date.new(2026, 9, 1))
+      xp_transaction(description: "UBER OUTRA CONTA", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+
+      get transactions_path(uncategorized: 1, month: "2026-09", account_id: account.id, description: "uber",
+                            from: "2026-09-01", to: "2026-09-30")
+
+      expect(descriptions).to eq([ "UBER MATCH" ])
+    end
+
+    it "orders by occurrence date descending and breaks ties by id descending" do
+      transaction(description: "ANTIGA", occurred_on: Date.new(2026, 9, 1))
+      transaction(description: "PRIMEIRA DO DIA", occurred_on: Date.new(2026, 9, 10))
+      transaction(description: "SEGUNDA DO DIA", occurred_on: Date.new(2026, 9, 10))
+
+      get transactions_path
+
+      expect(descriptions).to eq([ "SEGUNDA DO DIA", "PRIMEIRA DO DIA", "ANTIGA" ])
+    end
+  end
+
+  describe "per page" do
+    before { create_list(:transaction, 105, import: import, account: account) }
+
+    it "shows up to 10, 20, 50 or 100 rows for the allowed per_page values" do
+      counts = [ 10, 20, 50, 100 ].to_h do |per_page|
+        get transactions_path(per_page: per_page)
+        [ per_page, rows.size ]
+      end
+
+      expect(counts).to eq(10 => 10, 20 => 20, 50 => 50, 100 => 100)
+    end
+
+    it "shows 20 rows when per_page is missing or not one of the options" do
+      counts = [ nil, "7", "abc", "1000", "" ].map do |per_page|
+        get transactions_path(per_page: per_page)
+        rows.size
+      end
+
+      expect(counts).to eq([ 20, 20, 20, 20, 20 ])
+    end
+
+    it "keeps per_page and the filters in the pagination links" do
+      create_list(:transaction, 25, import: import, account: account, description: "UBER TRIP")
+
+      get transactions_path(per_page: 10, description: "uber", account_id: account.id)
+
+      assert_select "a[rel=next][href*=?]", "per_page=10"
+      assert_select "a[rel=next][href*=?]", "description=uber"
+      assert_select "a[rel=next][href*=?]", "account_id=#{account.id}"
+    end
+
+    it "shows the remaining rows on the last page" do
+      get transactions_path(per_page: 50, page: 3)
+
+      expect(rows.size).to eq(5)
+    end
+
+    it "responds 200 with no rows past the last page" do
+      get transactions_path(per_page: 100, page: 3)
+
+      expect(response).to have_http_status(:ok)
+      expect(rows).to be_empty
+    end
+  end
+
   it "offers every category of the user, of any kind, and no one else's" do
     create(:category, user: user, name: "Mercado")
     create(:category, user: user, name: "Transferência", kind: "transfer")

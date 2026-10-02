@@ -260,12 +260,12 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Cada filtro isolado e combinado devolve só as linhas esperadas (descrição, conta, categoria pai com subcategorias, subcategoria, `from`, `to`, `from` > `to`, data inválida ignorada, combinação com `uncategorized=1` e `month=`).
-- [ ] `account_id` e `category_id` de outro usuário ou inexistentes respondem 200 com lista vazia; com dois outros usuários antes e depois do usuário da sessão, nenhum filtro lista transação alheia.
-- [ ] `per_page` 10/20/50/100 limita as linhas; ausente, `7`, `abc` e `1000` usam 20.
-- [ ] Link de próxima página preserva `per_page` e filtros; `page` fora do alcance responde 200 com lista vazia.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: suíte anterior + 15 ou mais.
+- [x] Cada filtro isolado e combinado devolve só as linhas esperadas (descrição, conta, categoria pai com subcategorias, subcategoria, `from`, `to`, `from` > `to`, data inválida ignorada, combinação com `uncategorized=1` e `month=`).
+- [x] `account_id` e `category_id` de outro usuário ou inexistentes respondem 200 com lista vazia; com dois outros usuários antes e depois do usuário da sessão, nenhum filtro lista transação alheia.
+- [x] `per_page` 10/20/50/100 limita as linhas; ausente, `7`, `abc` e `1000` usam 20.
+- [x] Link de próxima página preserva `per_page` e filtros; `page` fora do alcance responde 200 com lista vazia.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 506 → 522 exemplos, nenhum removido.
 
 **Tests**: request
 **Gate**: full
