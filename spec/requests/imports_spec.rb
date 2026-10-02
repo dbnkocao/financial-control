@@ -240,6 +240,22 @@ RSpec.describe "Imports", type: :request do
       expect(response).to redirect_to(import_path(import))
     end
 
+    it "announces the background processing on the import page after a valid upload" do
+      upload(csv)
+
+      expect(flash[:notice]).to eq("Importação recebida. Ela será processada em segundo plano.")
+      follow_redirect!
+      assert_select "p[role=status]", text: "Importação recebida. Ela será processada em segundo plano."
+    end
+
+    it "does not show the background processing notice when the upload is invalid" do
+      upload(fixture_file_upload("nubank_card.txt", "text/plain"))
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(flash[:notice]).to be_nil
+      assert_select "p[role=status]", text: "Importação recebida. Ela será processada em segundo plano.", count: 0
+    end
+
     it "responds 422 for a file that is not .csv or .pdf" do
       expect { upload(fixture_file_upload("nubank_card.txt", "text/plain")) }.not_to have_enqueued_job(ImportJob)
 

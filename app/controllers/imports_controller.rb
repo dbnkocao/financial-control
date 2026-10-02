@@ -16,7 +16,7 @@ class ImportsController < ApplicationController
 
     if @import.save
       ImportJob.perform_later(@import)
-      redirect_to @import
+      redirect_to @import, notice: "Importação recebida. Ela será processada em segundo plano."
     else
       @accounts = Current.user.accounts.alphabetically
       render :new, status: :unprocessable_content
