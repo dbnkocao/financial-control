@@ -186,6 +186,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SUB-28 (routes)
 - last seen: 2026-09-29T18:35:00Z
 
+### L-030 - When an AC says pagination links preserve all active filters, assert every filter param and value in the next-page href, not a sample of them.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests/pagination` · harmful: 0
+- features: transaction_listing
+- evidence: M24 / PAGE AC 4 / spec/requests/transactions_spec.rb:262 (requests/pagination)
+- last seen: 2026-10-02T01:33:47Z
+
+### L-031 - When a spec ignores invalid filter values, state whether an ignored value still counts as an active filter for empty-state messages.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs/filters` · harmful: 0
+- features: transaction_listing
+- evidence: SP-3 / FILT AC 16 vs AC 12 (specs/filters)
+- last seen: 2026-10-02T01:33:48Z
+
+### L-032 - Write asset ACs as checkable attributes (element, color, size) instead of visual phrases like same drawing or rounded corners.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs/assets` · harmful: 0
+- features: transaction_listing
+- evidence: SP-1 SP-2 / ICON AC 1 AC 3 (specs/assets)
+- last seen: 2026-10-02T01:33:48Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

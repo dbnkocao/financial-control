@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 30,
+  "next_id": 33,
   "lessons": [
     {
       "id": "L-001",
@@ -538,6 +538,60 @@
       ],
       "created": "2026-09-29T18:35:00Z",
       "last_seen": "2026-09-29T18:35:00Z"
+    },
+    {
+      "id": "L-030",
+      "key": "surviving_mutant::when an ac says pagination links preserve all active filters assert every filter param and value in the next page href not a sample of them",
+      "text": "When an AC says pagination links preserve all active filters, assert every filter param and value in the next-page href, not a sample of them.",
+      "signal": "surviving_mutant",
+      "scope": "requests/pagination",
+      "status": "candidate",
+      "features": [
+        "transaction_listing"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M24 / PAGE AC 4 / spec/requests/transactions_spec.rb:262 (requests/pagination)"
+      ],
+      "created": "2026-10-02T01:33:47Z",
+      "last_seen": "2026-10-02T01:33:47Z"
+    },
+    {
+      "id": "L-031",
+      "key": "spec_precision_gap::when a spec ignores invalid filter values state whether an ignored value still counts as an active filter for empty state messages",
+      "text": "When a spec ignores invalid filter values, state whether an ignored value still counts as an active filter for empty-state messages.",
+      "signal": "spec_precision_gap",
+      "scope": "specs/filters",
+      "status": "candidate",
+      "features": [
+        "transaction_listing"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SP-3 / FILT AC 16 vs AC 12 (specs/filters)"
+      ],
+      "created": "2026-10-02T01:33:48Z",
+      "last_seen": "2026-10-02T01:33:48Z"
+    },
+    {
+      "id": "L-032",
+      "key": "spec_precision_gap::write asset acs as checkable attributes element color size instead of visual phrases like same drawing or rounded corners",
+      "text": "Write asset ACs as checkable attributes (element, color, size) instead of visual phrases like same drawing or rounded corners.",
+      "signal": "spec_precision_gap",
+      "scope": "specs/assets",
+      "status": "candidate",
+      "features": [
+        "transaction_listing"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SP-1 SP-2 / ICON AC 1 AC 3 (specs/assets)"
+      ],
+      "created": "2026-10-02T01:33:48Z",
+      "last_seen": "2026-10-02T01:33:48Z"
     }
   ]
 }

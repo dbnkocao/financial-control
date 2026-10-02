@@ -148,18 +148,18 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| FILT-01 | P1: Filtrar (AC 1, 15, 17) | Tasks | Implementing |
-| FILT-02 | P1: Filtrar (AC 2-5) | Tasks | Implementing |
-| FILT-03 | P1: Filtrar (AC 6, 9 conta) | Tasks | Implementing |
-| FILT-04 | P1: Filtrar (AC 7-9 categoria) | Tasks | Implementing |
-| FILT-05 | P1: Filtrar (AC 10-13) | Tasks | Implementing |
-| FILT-06 | P1: Filtrar (AC 14, 18, 19) | Tasks | Implementing |
-| FILT-07 | P1: Filtrar (AC 16) | Tasks | Implementing |
-| PAGE-01 | P1: Por página (AC 1-3) | Tasks | Implementing |
-| PAGE-02 | P1: Por página (AC 4-5) | Tasks | Implementing |
-| IMPF-01 | P2: Aviso (AC 1-2) | Tasks | Implementing |
-| ICON-01 | P3: Ícone (AC 1-3) | Tasks | Implementing |
-| ICON-02 | P3: Ícone (AC 4) | Tasks | Implementing |
+| FILT-01 | P1: Filtrar (AC 1, 15, 17) | Tasks | Verified |
+| FILT-02 | P1: Filtrar (AC 2-5) | Tasks | Verified |
+| FILT-03 | P1: Filtrar (AC 6, 9 conta) | Tasks | Verified |
+| FILT-04 | P1: Filtrar (AC 7-9 categoria) | Tasks | Verified |
+| FILT-05 | P1: Filtrar (AC 10-13) | Tasks | Verified |
+| FILT-06 | P1: Filtrar (AC 14, 18, 19) | Tasks | Verified |
+| FILT-07 | P1: Filtrar (AC 16) | Tasks | Verified |
+| PAGE-01 | P1: Por página (AC 1-3) | Tasks | Verified |
+| PAGE-02 | P1: Por página (AC 4-5) | Tasks | Verified |
+| IMPF-01 | P2: Aviso (AC 1-2) | Tasks | Verified |
+| ICON-01 | P3: Ícone (AC 1-3) | Tasks | Verified |
+| ICON-02 | P3: Ícone (AC 4) | Tasks | Verified |
 
 **Coverage:** 12 total, 12 mapped to tasks, 0 unmapped ✅
 
