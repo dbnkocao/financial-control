@@ -176,10 +176,10 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `bin/rails db:migrate` no container web roda e `db/schema.rb` contém `enable_extension "unaccent"`.
-- [ ] `SELECT unaccent('café')` devolve `cafe` no banco de teste (conferido por `rails runner` com `RAILS_ENV=test`).
-- [ ] Gate check passes (Build): rspec + rubocop + brakeman.
-- [ ] Test count: suíte inalterada, todos passam.
+- [x] `bin/rails db:migrate` no container web roda e `db/schema.rb` contém `enable_extension "unaccent"`.
+- [x] `SELECT unaccent('café')` devolve `cafe` no banco de teste (conferido por `rails runner` com `RAILS_ENV=test`).
+- [x] Gate check passes (Build): rspec + rubocop + brakeman.
+- [x] Test count: 487 exemplos, 0 falhas.
 
 **Tests**: none
 **Gate**: build
