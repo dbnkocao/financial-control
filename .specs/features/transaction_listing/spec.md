@@ -157,7 +157,7 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 | PAGE-02 | P1: Por página (AC 4-5) | Tasks | Pending |
 | IMPF-01 | P2: Aviso (AC 1-2) | Tasks | Implementing |
 | ICON-01 | P3: Ícone (AC 1-3) | Tasks | Implementing |
-| ICON-02 | P3: Ícone (AC 4) | Tasks | Pending |
+| ICON-02 | P3: Ícone (AC 4) | Tasks | Implementing |
 
 **Coverage:** 12 total, 12 mapped to tasks, 0 unmapped ✅
 

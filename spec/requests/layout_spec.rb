@@ -9,6 +9,17 @@ RSpec.describe "Layout", type: :request do
     assert_select "link[rel=stylesheet][href*=?]", "/assets/tailwind-"
   end
 
+  it "links favicon.ico first and keeps the png, svg and apple touch icons" do
+    get new_session_path
+
+    assert_select "head link[rel=icon][href=?][sizes=any]", "/favicon.ico"
+    assert_select "head link[rel=icon][href=?][type=?]", "/icon.png", "image/png"
+    assert_select "head link[rel=icon][href=?][type=?]", "/icon.svg", "image/svg+xml"
+    assert_select "head link[rel=apple-touch-icon][href=?]", "/icon.png"
+    icon_hrefs = css_select("head link[rel=icon]").map { |link| link["href"] }
+    expect(icon_hrefs.first).to eq("/favicon.ico")
+  end
+
   describe "navigation" do
     it "shows the app name, the accounts link and the sign out button to a signed-in user" do
       sign_in_as user

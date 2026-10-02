@@ -150,9 +150,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] O HTML do layout tem `link[rel=icon][href="/favicon.ico"][sizes=any]` e mantém os links de `icon.png`, `icon.svg` e `apple-touch-icon`.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: suíte anterior + 1 ou mais.
+- [x] O HTML do layout tem `link[rel=icon][href="/favicon.ico"][sizes=any]` e mantém os links de `icon.png`, `icon.svg` e `apple-touch-icon`.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 486 → 487 exemplos, nenhum removido.
 
 **Tests**: request
 **Gate**: full
