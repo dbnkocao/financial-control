@@ -123,10 +123,10 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `public/icon.svg` contém `#047857` e não contém `red`; `public/icon.png` é PNG 512×512; `public/favicon.ico` é ICO com 16, 32 e 48 (conferir com `file` e `identify`).
-- [ ] Request spec: `GET /icon.svg` 200 com `#047857`; `GET /icon.png` 200 PNG 512×512; `GET /favicon.ico` 200 com content type de ícone.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: suíte anterior + 3 ou mais.
+- [x] `public/icon.svg` contém `#047857` e não contém `red`; `public/icon.png` é PNG 512×512; `public/favicon.ico` é ICO com 16, 32 e 48 (conferir com `file` e `identify`).
+- [x] Request spec: `GET /icon.svg` 200 com `#047857`; `GET /icon.png` 200 PNG 512×512; `GET /favicon.ico` 200 com content type de ícone.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 483 → 486 exemplos, nenhum removido.
 
 **Tests**: request
 **Gate**: full
