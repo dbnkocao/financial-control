@@ -264,6 +264,28 @@ RSpec.describe "Transactions", type: :request do
       assert_select "a[rel=next][href*=?]", "account_id=#{account.id}"
     end
 
+    it "keeps every active filter and per_page in the next page link" do
+      category = create(:category, user: user)
+      create_list(:transaction, 12, import: import, account: account, description: "UBER TRIP", category: category,
+                  category_source: "manual", occurred_on: Date.new(2026, 9, 10), reference_month: Date.new(2026, 9, 1))
+      filters = { "category_id" => category.id.to_s, "account_id" => account.id.to_s, "description" => "uber",
+                  "from" => "2026-09-01", "to" => "2026-09-30", "month" => "2026-09", "per_page" => "10" }
+
+      get transactions_path(filters)
+
+      href = css_select("a[rel=next]").first["href"]
+      expect(Rack::Utils.parse_nested_query(URI(href).query)).to eq(filters.merge("page" => "2"))
+    end
+
+    it "keeps uncategorized in the next page link" do
+      create_list(:transaction, 12, import: import, account: account)
+
+      get transactions_path(uncategorized: 1, per_page: 10)
+
+      href = css_select("a[rel=next]").first["href"]
+      expect(Rack::Utils.parse_nested_query(URI(href).query)).to eq("uncategorized" => "1", "per_page" => "10", "page" => "2")
+    end
+
     it "shows the remaining rows on the last page" do
       get transactions_path(per_page: 50, page: 3)
 
@@ -381,6 +403,20 @@ RSpec.describe "Transactions", type: :request do
       get transactions_path(uncategorized: 1, description: "uber")
 
       assert_select "a[href=?]", transactions_path(uncategorized: 1), text: "Limpar filtros"
+    end
+
+    it "drops month, per_page and every filter in Limpar filtros" do
+      transaction
+
+      get transactions_path(month: "2026-09", per_page: 50, description: "uber")
+
+      assert_select "form a[href=?]", transactions_path, text: "Limpar filtros"
+    end
+
+    it "calls a filled invalid from an active filter when the list is empty" do
+      get transactions_path(from: "10/09/2026")
+
+      assert_select "[data-component=empty-state] *", text: /Nenhuma transação encontrada para os filtros/
     end
 
     it "does not carry the current page into the form, so submitting it shows page 1" do

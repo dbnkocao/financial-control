@@ -42,6 +42,8 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 | Acento na descrição | não diferencia acento: `unaccent(description) ILIKE unaccent(termo)` via extensão `unaccent` do PostgreSQL, habilitada por migração | decisão do usuário; `unaccent` é extensão confiável (trusted) desde o PostgreSQL 13, então o usuário `financial_control` da produção a cria sem superusuário | y |
 | `per_page` inválido | usa 20 | lista fechada 10/20/50/100 evita página gigante | n |
 | Posição do formulário | acima da tabela, form `GET` único com filtros e "Por página" | estado todo na URL; um envio aplica tudo e volta à página 1 | n |
+| `from`/`to` inválido e a mensagem de lista vazia | o limite inválido é ignorado na consulta (AC 12), mas o campo preenchido conta como filtro ativo: com lista vazia a tela mostra "Nenhuma transação encontrada para os filtros" | a mensagem diz o que o usuário digitou; a view só olha se o parâmetro veio preenchido | n |
+| "Limpar filtros" e `month` | o link remove `month`, `category_id`, `account_id`, `description`, `from`, `to` e `per_page`, e mantém só `uncategorized=1` quando ativo | `month` vem de links do relatório, não do formulário; "Limpar" volta à lista completa (AC 17) | n |
 | Texto do flash da importação | "Importação recebida. Ela será processada em segundo plano." | pedido do usuário; texto exato para teste (L-009) | n |
 | Desenho do ícone | quadrado arredondado `#047857` (emerald-700, cor do botão primário) com "$" branco | escolha do usuário | y |
 | Formatos do ícone | substitui `public/icon.svg` e `public/icon.png` (512×512) e cria `public/favicon.ico` (16/32/48) | navegadores pedem `/favicon.ico` direto | n |
