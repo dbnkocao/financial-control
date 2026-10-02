@@ -1,5 +1,9 @@
-# Dashboard is only mounted in development (config/routes.rb) and inherits
-# ApplicationController by default, so it's already gated by the app's own
-# session authentication (require_authentication). No need to also require
-# Mission Control's built-in HTTP Basic Auth on top of that.
-MissionControl::Jobs.http_basic_auth_enabled = false if Rails.env.development?
+# Dashboard is only mounted in development (config/routes.rb). Gate it with the
+# app's own session authentication by making the engine's controllers inherit
+# ApplicationController explicitly (Authentication concern -> require_authentication),
+# instead of relying on the gem's default base class. That makes Mission Control's
+# built-in HTTP Basic Auth redundant.
+if Rails.env.development?
+  MissionControl::Jobs.base_controller_class = "ApplicationController"
+  MissionControl::Jobs.http_basic_auth_enabled = false
+end
