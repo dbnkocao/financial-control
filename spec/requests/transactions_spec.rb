@@ -278,6 +278,170 @@ RSpec.describe "Transactions", type: :request do
     end
   end
 
+  describe "filter form" do
+    let(:food) { create(:category, user: user, name: "Alimentação") }
+    let(:market) { create(:category, user: user, name: "Mercado", parent: food) }
+
+    it "shows a GET form with the filter fields, the Filtrar button and the Limpar filtros link" do
+      transaction
+
+      get transactions_path
+
+      assert_select "form[method=get][action=?]", transactions_path do
+        assert_select "label[for=category_id]", text: "Categoria"
+        assert_select "label[for=account_id]", text: "Conta"
+        assert_select "label[for=description]", text: "Descrição"
+        assert_select "label[for=from]", text: "De"
+        assert_select "label[for=to]", text: "Até"
+        assert_select "label[for=per_page]", text: "Por página"
+        assert_select "input[type=text][name=description]"
+        assert_select "input[type=date][name=from]"
+        assert_select "input[type=date][name=to]"
+        assert_select "input[type=submit][value=Filtrar]"
+        assert_select "a[href=?]", transactions_path, text: "Limpar filtros"
+      end
+    end
+
+    it "shows the form even when the user has no transactions" do
+      get transactions_path
+
+      assert_select "form[method=get][action=?]", transactions_path
+    end
+
+    it "offers the user's categories with subcategories marked and the user's accounts by name" do
+      create(:category, user: user, name: "Outra")
+      market
+      create(:category, name: "Categoria alheia")
+      create(:account, user: user, name: "XP")
+      create(:account, name: "Conta alheia")
+      transaction
+
+      get transactions_path
+
+      category_options = css_select("select#category_id option").map(&:text)
+      account_options = css_select("select#account_id option").map(&:text)
+      expect(category_options.map(&:strip)).to eq([ "Todas", "Alimentação", "— Mercado", "Outra" ])
+      expect(account_options.map(&:strip)).to eq([ "Todas", "Nubank", "XP" ])
+    end
+
+    it "offers exactly 10, 20, 50 and 100 per page and selects 20 by default" do
+      transaction
+
+      get transactions_path
+
+      expect(css_select("select#per_page option").map(&:text)).to eq([ "10", "20", "50", "100" ])
+      assert_select "select#per_page option[selected]", count: 1
+      assert_select "select#per_page option[selected][value=?]", "20"
+    end
+
+    it "selects the chosen per page, falling back to 20 for an invalid value" do
+      transaction
+
+      get transactions_path(per_page: 50)
+      assert_select "select#per_page option[selected][value=?]", "50"
+
+      get transactions_path(per_page: 7)
+      assert_select "select#per_page option[selected][value=?]", "20"
+    end
+
+    it "fills the form with the filtered values" do
+      other_account = create(:account, user: user, name: "XP")
+      transaction
+
+      get transactions_path(category_id: market.id, account_id: other_account.id, description: "uber", from: "2026-09-01", to: "2026-09-30")
+
+      assert_select "select#category_id option[selected][value=?]", market.id.to_s
+      assert_select "select#account_id option[selected][value=?]", other_account.id.to_s
+      assert_select "input#description[value=?]", "uber"
+      assert_select "input#from[value=?]", "2026-09-01"
+      assert_select "input#to[value=?]", "2026-09-30"
+    end
+
+    it "keeps uncategorized and month in the form as hidden fields" do
+      transaction
+
+      get transactions_path(uncategorized: 1, month: "2026-09")
+
+      assert_select "form[method=get] input[type=hidden][name=uncategorized][value=?]", "1"
+      assert_select "form[method=get] input[type=hidden][name=month][value=?]", "2026-09"
+    end
+
+    it "does not add hidden uncategorized or month fields on the full list" do
+      transaction
+
+      get transactions_path
+
+      assert_select "form[method=get] input[type=hidden][name=uncategorized]", count: 0
+      assert_select "form[method=get] input[type=hidden][name=month]", count: 0
+    end
+
+    it "points Limpar filtros to the full list, keeping the uncategorized queue when it is active" do
+      transaction
+
+      get transactions_path(uncategorized: 1, description: "uber")
+
+      assert_select "a[href=?]", transactions_path(uncategorized: 1), text: "Limpar filtros"
+    end
+
+    it "does not carry the current page into the form, so submitting it shows page 1" do
+      create_list(:transaction, 25, import: import, account: account)
+
+      get transactions_path(per_page: 10, page: 2)
+
+      assert_select "form[method=get] input[name=page]", count: 0
+    end
+
+    it "shows Nenhuma transação encontrada para os filtros with Limpar filtros when active filters match nothing" do
+      transaction(description: "Padaria")
+
+      get transactions_path(description: "uber")
+
+      assert_select "[data-component=empty-state]" do
+        assert_select "*", text: /Nenhuma transação encontrada para os filtros/
+        assert_select "a[href=?]", transactions_path, text: "Limpar filtros"
+      end
+      assert_select "table", count: 0
+    end
+
+    it "shows the filters message when the page is past the last one with filters active" do
+      transaction(description: "Uber")
+
+      get transactions_path(description: "uber", page: 5)
+
+      assert_select "[data-component=empty-state] *", text: /Nenhuma transação encontrada para os filtros/
+    end
+
+    it "shows the plain Nenhuma transação encontrada with the import link when there are no filters" do
+      get transactions_path
+
+      assert_select "[data-component=empty-state]" do
+        assert_select "p", text: "Nenhuma transação encontrada"
+        assert_select "a[href=?]", new_import_path, text: "Importar arquivo"
+        assert_select "a", text: "Limpar filtros", count: 0
+      end
+    end
+
+    it "shows the plain message past the last page when no filter is active" do
+      transaction
+
+      get transactions_path(page: 5)
+
+      assert_select "[data-component=empty-state] p", text: "Nenhuma transação encontrada"
+    end
+
+    it "ignores a blank description and does not call it an active filter" do
+      get transactions_path(description: "   ")
+
+      assert_select "[data-component=empty-state] p", text: "Nenhuma transação encontrada"
+    end
+
+    it "keeps the Tudo categorizado message in the empty queue" do
+      get transactions_path(uncategorized: 1)
+
+      assert_select "[data-component=empty-state] *", text: /Tudo categorizado/
+    end
+  end
+
   it "offers every category of the user, of any kind, and no one else's" do
     create(:category, user: user, name: "Mercado")
     create(:category, user: user, name: "Transferência", kind: "transfer")

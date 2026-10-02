@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/transaction_listing/spec.md`
 **Design**: não há arquivo próprio. Nenhum padrão novo; as decisões ficam abaixo.
-**Status**: In Progress
+**Status**: Done
 
 ### Decisões desta feature
 
@@ -289,16 +289,18 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `/transactions` tem `form[method=get]` com campos "Categoria", "Conta", "Descrição", "De", "Até", "Por página", botão "Filtrar" e link "Limpar filtros".
-- [ ] "Por página" tem exatamente as opções 10, 20, 50 e 100; a opção atual vem selecionada (20 sem parâmetro).
-- [ ] Com filtros, selects, texto e datas voltam preenchidos; `uncategorized=1` e `month` vão em campos ocultos.
-- [ ] "Limpar filtros" aponta para `/transactions`, com `uncategorized=1` quando ativo.
-- [ ] Filtros ativos sem resultado mostram "Nenhuma transação encontrada para os filtros" com "Limpar filtros"; sem filtros e sem transações segue "Nenhuma transação encontrada"; a fila vazia segue "Tudo categorizado".
-- [ ] Gate check passes (Build): rspec + rubocop + brakeman.
-- [ ] Test count: suíte anterior + 8 ou mais.
+- [x] `/transactions` tem `form[method=get]` com campos "Categoria", "Conta", "Descrição", "De", "Até", "Por página", botão "Filtrar" e link "Limpar filtros".
+- [x] "Por página" tem exatamente as opções 10, 20, 50 e 100; a opção atual vem selecionada (20 sem parâmetro).
+- [x] Com filtros, selects, texto e datas voltam preenchidos; `uncategorized=1` e `month` vão em campos ocultos.
+- [x] "Limpar filtros" aponta para `/transactions`, com `uncategorized=1` quando ativo.
+- [x] Filtros ativos sem resultado mostram "Nenhuma transação encontrada para os filtros" com "Limpar filtros"; sem filtros e sem transações segue "Nenhuma transação encontrada"; a fila vazia segue "Tudo categorizado".
+- [x] Gate check passes (Build): rspec + rubocop + brakeman.
+- [x] Test count: 522 → 538 exemplos, nenhum removido.
 
 **Tests**: request
 **Gate**: build
+
+**Deviation**: a view calcula `filtering` (algum de `category_id`, `account_id`, `description`, `from`, `to` preenchido) numa linha local, porque o controller do T7 não expõe esse dado e o T8 só toca `index.html.erb`.
 
 **Commit**: `feat(transactions): add filter form and per-page selector to the list`
 

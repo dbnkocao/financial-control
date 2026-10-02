@@ -146,13 +146,13 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| FILT-01 | P1: Filtrar (AC 1, 15, 17) | Tasks | Pending |
+| FILT-01 | P1: Filtrar (AC 1, 15, 17) | Tasks | Implementing |
 | FILT-02 | P1: Filtrar (AC 2-5) | Tasks | Implementing |
 | FILT-03 | P1: Filtrar (AC 6, 9 conta) | Tasks | Implementing |
 | FILT-04 | P1: Filtrar (AC 7-9 categoria) | Tasks | Implementing |
 | FILT-05 | P1: Filtrar (AC 10-13) | Tasks | Implementing |
 | FILT-06 | P1: Filtrar (AC 14, 18, 19) | Tasks | Implementing |
-| FILT-07 | P1: Filtrar (AC 16) | Tasks | Pending |
+| FILT-07 | P1: Filtrar (AC 16) | Tasks | Implementing |
 | PAGE-01 | P1: Por página (AC 1-3) | Tasks | Implementing |
 | PAGE-02 | P1: Por página (AC 4-5) | Tasks | Implementing |
 | IMPF-01 | P2: Aviso (AC 1-2) | Tasks | Implementing |
