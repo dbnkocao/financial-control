@@ -183,6 +183,32 @@ RSpec.describe Category, type: :model do
     end
   end
 
+  describe "#self_and_subcategory_ids" do
+    it "lists the category id and the ids of its subcategories" do
+      parent = create(:category, user: user)
+      first = create(:category, user: user, parent: parent)
+      second = create(:category, user: user, parent: parent)
+      other_parent = create(:category, user: user)
+      create(:category, user: user, parent: other_parent)
+
+      expect(parent.self_and_subcategory_ids).to contain_exactly(parent.id, first.id, second.id)
+    end
+
+    it "is just the own id for a subcategory" do
+      parent = create(:category, user: user)
+      subcategory = create(:category, user: user, parent: parent)
+
+      expect(subcategory.self_and_subcategory_ids).to eq([ subcategory.id ])
+    end
+
+    it "is just the own id for a top-level category without subcategories" do
+      category = create(:category, user: user)
+      create(:category, user: user)
+
+      expect(category.self_and_subcategory_ids).to eq([ category.id ])
+    end
+  end
+
   describe "#subcategory?" do
     it "is true for a category with a parent" do
       parent = create(:category, user: user)

@@ -203,9 +203,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Categoria pai com 2 subcategorias devolve 3 ids; subcategoria e pai sem filhos devolvem só o próprio id.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/models`
-- [ ] Test count: suíte de models anterior + 3 ou mais.
+- [x] Categoria pai com 2 subcategorias devolve 3 ids; subcategoria e pai sem filhos devolvem só o próprio id.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/models`
+- [x] Test count: models 100 → 103 exemplos, nenhum removido.
 
 **Tests**: unit
 **Gate**: quick

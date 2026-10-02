@@ -149,7 +149,7 @@ A lista `/transactions` só filtra por mês, categoria exata e "sem categoria", 
 | FILT-01 | P1: Filtrar (AC 1, 15, 17) | Tasks | Pending |
 | FILT-02 | P1: Filtrar (AC 2-5) | Tasks | Implementing |
 | FILT-03 | P1: Filtrar (AC 6, 9 conta) | Tasks | Pending |
-| FILT-04 | P1: Filtrar (AC 7-9 categoria) | Tasks | Pending |
+| FILT-04 | P1: Filtrar (AC 7-9 categoria) | Tasks | Implementing |
 | FILT-05 | P1: Filtrar (AC 10-13) | Tasks | Pending |
 | FILT-06 | P1: Filtrar (AC 14, 18, 19) | Tasks | Pending |
 | FILT-07 | P1: Filtrar (AC 16) | Tasks | Pending |

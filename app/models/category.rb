@@ -34,6 +34,8 @@ class Category < ApplicationRecord
 
   def kind_label = self.class.kind_label_for(kind)
 
+  def self_and_subcategory_ids = [ id, *subcategories.pluck(:id) ]
+
   def subcategory? = parent_id.present?
   def select_label = subcategory? ? "— #{name}" : name
 
