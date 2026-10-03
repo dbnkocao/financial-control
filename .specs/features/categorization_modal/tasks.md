@@ -117,10 +117,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request specs cobrem AC 1-7 do filtro, com as opções exatas `["Todas", "Sem categoria", ...]`, paginação com `category_id=none`, `uncategorized=1` marcando o select e "Limpar filtros" para `/transactions`.
-- [ ] Os asserts antigos dos botões e do hidden `uncategorized` foram atualizados à nova spec (sem enfraquecer).
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: nenhum teste removido sem substituto.
+- [x] Request specs cobrem AC 1-7 do filtro, com as opções exatas `["Todas", "Sem categoria", ...]`, paginação com `category_id=none`, `uncategorized=1` marcando o select e "Limpar filtros" para `/transactions`.
+- [x] Os asserts antigos dos botões e do hidden `uncategorized` foram atualizados à nova spec (sem enfraquecer).
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 544 → 551 exemplos; 2 asserts antigos reescritos à nova spec (Limpar filtros agora vai a /transactions, uncategorized não é mais hidden).
 
 **Tests**: request
 **Gate**: full

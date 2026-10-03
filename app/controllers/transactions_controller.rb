@@ -1,9 +1,10 @@
 class TransactionsController < ApplicationController
   PER_PAGE_OPTIONS = [ 10, 20, 50, 100 ].freeze
   DEFAULT_PER_PAGE = 20
+  UNCATEGORIZED = "none".freeze
 
   def index
-    @queue = params[:uncategorized] == "1"
+    @queue = params[:uncategorized] == "1" || params[:category_id] == UNCATEGORIZED
     @accounts = Current.user.accounts.alphabetically
     @per_page = per_page
     @transactions = Current.user.transactions.includes(:account)
@@ -35,7 +36,7 @@ class TransactionsController < ApplicationController
 
   private
     def category_ids
-      if params[:category_id].present?
+      if params[:category_id].present? && params[:category_id] != UNCATEGORIZED
         Current.user.categories.find_by(id: params[:category_id].to_s)&.self_and_subcategory_ids || []
       end
     end

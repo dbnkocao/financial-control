@@ -52,6 +52,76 @@ RSpec.describe "Transactions", type: :request do
     end
   end
 
+  describe "GET /transactions?category_id=none" do
+    let(:category) { create(:category, user: user, name: "Alimentação") }
+
+    it "lists only the uncategorized transactions, titled Sem categoria" do
+      transaction(description: "SEM CATEGORIA")
+      transaction(description: "CATEGORIZADA", category: category, category_source: "manual")
+
+      get transactions_path(category_id: "none")
+
+      expect(rows.map { |row| row[1] }).to eq([ "SEM CATEGORIA" ])
+      assert_select "h1", text: "Sem categoria"
+    end
+
+    it "does not show the Todas and Sem categoria buttons above the filters" do
+      transaction
+
+      get transactions_path
+
+      assert_select "a", text: "Todas", count: 0
+      assert_select "a", text: "Sem categoria", count: 0
+    end
+
+    it "selects Sem categoria for uncategorized=1 and lists only uncategorized transactions" do
+      transaction(description: "SEM CATEGORIA")
+      transaction(description: "CATEGORIZADA", category: category, category_source: "manual")
+
+      get transactions_path(uncategorized: 1)
+
+      assert_select "select#category_id option[selected][value=?]", "none"
+      expect(rows.map { |row| row[1] }).to eq([ "SEM CATEGORIA" ])
+    end
+
+    it "combines with the other filters" do
+      other_account = create(:account, user: user, name: "XP")
+      transaction(description: "UBER TRIP")
+      create(:transaction, import: import, account: other_account, description: "UBER EATS")
+      transaction(description: "UBER BLACK", category: category, category_source: "manual")
+
+      get transactions_path(category_id: "none", account_id: account.id, description: "uber")
+
+      expect(rows.map { |row| row[1] }).to eq([ "UBER TRIP" ])
+    end
+
+    it "keeps category_id=none, per_page and the other filters in the next page link" do
+      create_list(:transaction, 12, import: import, account: account, description: "UBER TRIP")
+      filters = { "category_id" => "none", "description" => "uber", "per_page" => "10" }
+
+      get transactions_path(filters)
+
+      href = css_select("a[rel=next]").first["href"]
+      expect(Rack::Utils.parse_nested_query(URI(href).query)).to eq(filters.merge("page" => "2"))
+    end
+
+    it "shows Tudo categorizado when nothing is left and no other filter is filled" do
+      transaction(category: category, category_source: "manual")
+
+      get transactions_path(category_id: "none")
+
+      assert_select "[data-component=empty-state] *", text: /Tudo categorizado/
+    end
+
+    it "shows Nenhuma transação encontrada para os filtros when another filter is filled" do
+      transaction(description: "PADARIA")
+
+      get transactions_path(category_id: "none", description: "uber")
+
+      assert_select "[data-component=empty-state] *", text: /Nenhuma transação encontrada para os filtros/
+    end
+  end
+
   describe "filters" do
     let(:groceries) { create(:category, user: user, name: "Mercado") }
 
@@ -342,7 +412,7 @@ RSpec.describe "Transactions", type: :request do
 
       category_options = css_select("select#category_id option").map(&:text)
       account_options = css_select("select#account_id option").map(&:text)
-      expect(category_options.map(&:strip)).to eq([ "Todas", "Alimentação", "— Mercado", "Outra" ])
+      expect(category_options.map(&:strip)).to eq([ "Todas", "Sem categoria", "Alimentação", "— Mercado", "Outra" ])
       expect(account_options.map(&:strip)).to eq([ "Todas", "Nubank", "XP" ])
     end
 
@@ -379,13 +449,14 @@ RSpec.describe "Transactions", type: :request do
       assert_select "input#to[value=?]", "2026-09-30"
     end
 
-    it "keeps uncategorized and month in the form as hidden fields" do
+    it "keeps month in the form as a hidden field and carries the uncategorized queue in the category select" do
       transaction
 
       get transactions_path(uncategorized: 1, month: "2026-09")
 
-      assert_select "form[method=get] input[type=hidden][name=uncategorized][value=?]", "1"
       assert_select "form[method=get] input[type=hidden][name=month][value=?]", "2026-09"
+      assert_select "form[method=get] input[type=hidden][name=uncategorized]", count: 0
+      assert_select "select#category_id option[selected][value=?]", "none"
     end
 
     it "does not add hidden uncategorized or month fields on the full list" do
@@ -397,12 +468,12 @@ RSpec.describe "Transactions", type: :request do
       assert_select "form[method=get] input[type=hidden][name=month]", count: 0
     end
 
-    it "points Limpar filtros to the full list, keeping the uncategorized queue when it is active" do
+    it "points Limpar filtros to the full list even when the uncategorized queue is active" do
       transaction
 
-      get transactions_path(uncategorized: 1, description: "uber")
+      get transactions_path(category_id: "none", description: "uber")
 
-      assert_select "a[href=?]", transactions_path(uncategorized: 1), text: "Limpar filtros"
+      assert_select "form a[href=?]", transactions_path, text: "Limpar filtros"
     end
 
     it "drops month, per_page and every filter in Limpar filtros" do
