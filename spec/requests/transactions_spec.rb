@@ -549,6 +549,50 @@ RSpec.describe "Transactions", type: :request do
     end
   end
 
+  describe "categorization modal" do
+    it "shows a Categorizar button per row carrying the url, description and current category, and no inline select" do
+      current = create(:category, user: user, name: "Mercado")
+      row_transaction = transaction(description: "MERCADO CENTRAL", category: current, category_source: "manual")
+
+      get transactions_path
+
+      button = css_select("tbody tr#transaction_#{row_transaction.id} button").find { |node| node.text.strip == "Categorizar" }
+      expect(button["data-url"]).to eq(transaction_path(row_transaction))
+      expect(button["data-description"]).to eq("MERCADO CENTRAL")
+      expect(button["data-category-id"]).to eq(current.id.to_s)
+      expect(css_select("tbody select")).to be_empty
+    end
+
+    it "renders one dialog with the category, pattern and the two option checkboxes" do
+      transaction
+
+      get transactions_path(uncategorized: 1)
+
+      assert_select "dialog" do
+        assert_select "label", text: "Categoria"
+        assert_select "select[name=?]", "transaction[category_id]"
+        assert_select "label", text: "Padrão"
+        assert_select "input[type=text][name=?]", "transaction[pattern]"
+        assert_select "label", text: "Criar regra"
+        assert_select "input[type=checkbox][name=?]", "transaction[create_rule]"
+        assert_select "label", text: "Aplicar às outras transações sem categoria com o mesmo padrão"
+        assert_select "input[type=checkbox][name=?]", "transaction[apply_to_similar]"
+        assert_select "input[type=submit][value=?]", "Salvar"
+        assert_select "input[type=hidden][name=queue][value=?]", "1"
+        assert_select "#categorization_errors"
+      end
+      assert_select "dialog", count: 1
+    end
+
+    it "does not send queue from the dialog outside the queue" do
+      transaction
+
+      get transactions_path
+
+      assert_select "dialog input[name=queue]", count: 0
+    end
+  end
+
   it "offers every category of the user, of any kind, and no one else's" do
     create(:category, user: user, name: "Mercado")
     create(:category, user: user, name: "Transferência", kind: "transfer")
@@ -558,7 +602,7 @@ RSpec.describe "Transactions", type: :request do
 
     get transactions_path
 
-    options = css_select("tbody select option").map(&:text)
+    options = css_select("dialog select#categorization_category_id option").map(&:text)
     expect(options).to include("Mercado", "Transferência", "Receita")
     expect(options).not_to include("Categoria alheia")
   end
@@ -570,7 +614,7 @@ RSpec.describe "Transactions", type: :request do
 
     get transactions_path
 
-    options = css_select("tbody select option").map(&:text)
+    options = css_select("dialog select#categorization_category_id option").map(&:text)
     expect(options.index("Mercado") + 1).to eq(options.index("— Frutas"))
   end
 
@@ -704,8 +748,8 @@ RSpec.describe "Transactions", type: :request do
       expect(by_rule.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
       row = stream("replace", "transaction_#{by_rule.id}").at_css("template tr#transaction_#{by_rule.id}")
       expect(row.css("td").first(2).map { |cell| cell.text.strip }).to eq([ by_rule.occurred_on.strftime("%d/%m/%Y"), "MERCADO" ])
-      expect(row.at_css("select[name='transaction[category_id]'] option[selected]")["value"]).to eq(groceries.id.to_s)
-      expect(row.at_css("input[name='queue']")).to be_nil
+      expect(row.at_css("td:last-child").text).to include("Mercado")
+      expect(row.at_css("button[data-category-id='#{groceries.id}']")).to be_present
       expect(stream("remove", "transaction_#{by_rule.id}")).to be_nil
     end
 

@@ -1,7 +1,7 @@
 <% if @queue %>
   <%= turbo_stream.remove @transaction %>
 <% else %>
-  <%= turbo_stream.replace @transaction, partial: "transactions/transaction", locals: { transaction: @transaction, categories: @categories, queue: false } %>
+  <%= turbo_stream.replace @transaction, partial: "transactions/transaction", locals: { transaction: @transaction } %>
 <% end %>
 <% if @applying %>
   <%= turbo_stream.update "flash_area" do %>

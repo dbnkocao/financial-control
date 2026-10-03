@@ -54,9 +54,47 @@
 <div id="flash_area"></div>
 
 <% if @transactions.any? %>
-  <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria" ] do %>
-    <%= render partial: "transactions/transaction", collection: @transactions, locals: { categories: @categories, queue: @queue } %>
-  <% end %>
+  <div data-controller="modal">
+    <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria" ] do %>
+      <%= render partial: "transactions/transaction", collection: @transactions %>
+    <% end %>
+
+    <dialog data-modal-target="dialog" class="m-auto w-full max-w-md rounded-lg p-0 shadow-xl backdrop:bg-black/40">
+      <%= form_with scope: :transaction, url: "#", method: :patch, class: "space-y-4 p-6",
+            data: { modal_target: "form", action: "turbo:submit-end->modal#submitEnd" } do |form| %>
+        <%= hidden_field_tag :queue, "1", id: nil if @queue %>
+        <h2 class="text-lg font-semibold">Categorizar transação</h2>
+        <p data-modal-target="description" class="text-sm text-gray-600"></p>
+        <div id="categorization_errors" data-modal-target="errors"></div>
+
+        <div class="space-y-1">
+          <%= form.label :category_id, "Categoria", for: "categorization_category_id", class: label_classes %>
+          <%= form.select :category_id, @categories.map { |category| [ category.select_label, category.id ] },
+                { prompt: "Escolha a categoria" }, id: "categorization_category_id", required: true,
+                class: field_classes, data: { modal_target: "category" } %>
+        </div>
+
+        <div class="space-y-1">
+          <%= form.label :pattern, "Padrão", for: "categorization_pattern", class: label_classes %>
+          <%= form.text_field :pattern, id: "categorization_pattern", class: field_classes, data: { modal_target: "pattern" } %>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <%= form.check_box :create_rule, id: "categorization_create_rule", data: { modal_target: "rule" } %>
+          Criar regra
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <%= form.check_box :apply_to_similar, id: "categorization_apply_to_similar", data: { modal_target: "similar" } %>
+          Aplicar às outras transações sem categoria com o mesmo padrão
+        </label>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <%= form.submit "Salvar", class: button_classes(:primary) %>
+          <button type="button" data-action="modal#close" class="<%= button_classes(:secondary) %>">Cancelar</button>
+        </div>
+      <% end %>
+    </dialog>
+  </div>
   <%= pagination_tag(@transactions) %>
 <% elsif filtering %>
   <%= empty_state_tag "Nenhuma transação encontrada para os filtros" do %>

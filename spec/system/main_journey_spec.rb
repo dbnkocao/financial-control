@@ -21,7 +21,8 @@ RSpec.describe "Main journey", type: :system do
       expect(page).to have_current_path(%r{/imports/\d+})
 
       visit transactions_path(uncategorized: 1)
-      within("tr", text: "CURSO EXEMPLO - Parcela 2/5") do
+      within("tr", text: "CURSO EXEMPLO - Parcela 2/5") { click_on "Categorizar" }
+      within("dialog") do
         select "Educação", from: "Categoria"
         click_on "Salvar"
       end

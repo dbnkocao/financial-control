@@ -224,10 +224,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request spec: a lista mostra "Categorizar" por linha e o dialog com "Categoria", "Padrão", "Criar regra", "Aplicar às outras transações sem categoria com o mesmo padrão" e "Salvar".
-- [ ] System spec: abrir o modal, escolher categoria, marcar os dois checkboxes, salvar; a linha some na fila, o modal fecha, a regra existe e o job foi processado.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: nenhum removido sem substituto.
+- [x] Request spec: a lista mostra "Categorizar" por linha e o dialog com "Categoria", "Padrão", "Criar regra", "Aplicar às outras transações sem categoria com o mesmo padrão" e "Salvar".
+- [x] System spec: abrir o modal, escolher categoria, marcar os dois checkboxes, salvar; a linha some na fila, o modal fecha, a regra existe e o job foi processado.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 573 → 579 exemplos; selectors de `tbody select` movidos para o select do dialog e o main_journey passou a usar o modal.
 
 **Tests**: request, system
 **Gate**: full
