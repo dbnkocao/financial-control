@@ -198,9 +198,9 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Request specs: PATCH nas 4 combinações (regra criada ou não, job enfileirado ou não, `category_source: manual`), 422 por regra duplicada e por padrão em branco sem gravar nada, 404 com transação ou categoria de outro usuário, aviso exato de AC 13, linha removida na fila (AC 11) e atualizada fora dela (AC 12).
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
-- [ ] Test count: nenhum removido sem substituto.
+- [x] Request specs: PATCH nas 4 combinações (regra criada ou não, job enfileirado ou não, `category_source: manual`), 422 por regra duplicada e por padrão em branco sem gravar nada, 404 com transação ou categoria de outro usuário, aviso exato de AC 13, linha removida na fila (AC 11) e atualizada fora dela (AC 12).
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 551 → 573 exemplos; o spec da oferta de regra no PATCH foi substituído (AC 15).
 
 **Tests**: request
 **Gate**: full

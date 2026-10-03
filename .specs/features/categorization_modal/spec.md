@@ -99,8 +99,8 @@ Três atritos no fluxo de categorizar: (1) criar uma subcategoria escolhendo a c
 6. WHEN "Aplicar às outras..." está marcado THEN o sistema SHALL enfileirar um job que categoriza, com a categoria escolhida e `category_source: rule`, as transações sem categoria do usuário cuja descrição contém o padrão sem diferenciar maiúsculas.
 7. WHEN "Aplicar às outras..." está desmarcado THEN o sistema SHALL NOT enfileirar o job.
 8. The system SHALL NOT alterar, no job, transações já categorizadas nem transações de outro usuário.
-9. IF "Criar regra" está marcado e já existe regra do usuário com o mesmo padrão (sem diferenciar maiúsculas) THEN o sistema SHALL responder 422, SHALL NOT categorizar a transação e SHALL NOT enfileirar o job.
-10. IF "Criar regra" ou "Aplicar às outras..." está marcado e o padrão está em branco THEN o sistema SHALL responder 422, SHALL NOT categorizar a transação e SHALL NOT enfileirar o job.
+9. IF "Criar regra" está marcado e já existe regra do usuário com o mesmo padrão (sem diferenciar maiúsculas) THEN o sistema SHALL responder 422 à requisição Turbo com a mensagem "Padrão já está em uso", SHALL NOT categorizar a transação e SHALL NOT enfileirar o job; sem Turbo, SHALL redirecionar com 303 e a mensagem em `alert`.
+10. IF "Criar regra" ou "Aplicar às outras..." está marcado e o padrão está em branco THEN o sistema SHALL responder 422 à requisição Turbo com a mensagem "Padrão não pode ficar em branco", SHALL NOT categorizar a transação e SHALL NOT enfileirar o job.
 11. WHEN a lista é a fila "Sem categoria" e a categorização é salva THEN o sistema SHALL remover a linha da transação e fechar o modal.
 12. WHEN a lista não é a fila e a categorização é salva THEN o sistema SHALL atualizar a linha com a nova categoria e fechar o modal.
 13. WHEN "Aplicar às outras..." estava marcado e a categorização é salva THEN o sistema SHALL mostrar "Transação categorizada. As demais estão sendo atualizadas em segundo plano.".

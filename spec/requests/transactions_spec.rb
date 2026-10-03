@@ -617,18 +617,83 @@ RSpec.describe "Transactions", type: :request do
       expect(pending_one.reload.category_id).to eq(fruits.id)
     end
 
-    it "removes the row from the queue and offers a rule prefilled with the whole description" do
+    it "removes the row from the queue and no longer offers a rule" do
       pending_one = transaction(description: "Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO")
 
       categorize(pending_one, groceries, queue: "1")
 
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(stream("remove", "transaction_#{pending_one.id}")).to be_present
-      offer = stream("update", "rule_offer").at_css("template")
-      expect(offer.text).to include("Criar regra para 'Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO'?")
-      expect(offer.at_css("form[action='#{category_rules_path}'] input[name='category_rule[pattern]']")["value"])
-        .to eq("Transferência enviada pelo Pix - FULANO DE TAL - BANCO EXEMPLO")
-      expect(offer.at_css("select[name='category_rule[category_id]'] option[selected]")["value"]).to eq(groceries.id.to_s)
+      expect(stream("update", "rule_offer")).to be_nil
+      expect(response.body).not_to include("Criar regra para")
+    end
+
+    describe "with the rule and bulk apply options" do
+      def assign(transaction, create_rule:, apply_to_similar:, pattern: "UBER", category: groceries, **extra)
+        patch transaction_path(transaction), as: :turbo_stream, params: {
+          transaction: { category_id: category.id, create_rule: create_rule, apply_to_similar: apply_to_similar, pattern: pattern }, **extra
+        }
+      end
+
+      let(:pending_one) { transaction(description: "UBER TRIP") }
+
+      it "only categorizes when both options are off" do
+        expect { assign(pending_one, create_rule: "0", apply_to_similar: "0") }
+          .to not_change(CategoryRule, :count).and not_have_enqueued_job(ApplyCategoryToMatchingJob)
+
+        expect(pending_one.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
+        expect(stream("update", "flash_area")).to be_nil
+      end
+
+      it "creates the rule with the chosen pattern and category when Criar regra is on" do
+        expect { assign(pending_one, create_rule: "1", apply_to_similar: "0") }
+          .to change { user.category_rules.where(pattern: "UBER", category: groceries).count }.by(1)
+          .and not_have_enqueued_job(ApplyCategoryToMatchingJob)
+      end
+
+      it "enqueues the bulk job and announces it when Aplicar is on, without creating a rule" do
+        expect { assign(pending_one, create_rule: "0", apply_to_similar: "1") }
+          .to not_change(CategoryRule, :count).and have_enqueued_job(ApplyCategoryToMatchingJob).with(user, "UBER", groceries)
+
+        notice = stream("update", "flash_area").at_css("template")
+        expect(notice.text.strip).to eq("Transação categorizada. As demais estão sendo atualizadas em segundo plano.")
+      end
+
+      it "does both when both options are on" do
+        expect { assign(pending_one, create_rule: "1", apply_to_similar: "1") }
+          .to change(CategoryRule, :count).by(1).and have_enqueued_job(ApplyCategoryToMatchingJob)
+      end
+
+      it "responds 422 on a duplicate pattern without categorizing, creating a rule or enqueuing" do
+        create(:category_rule, user: user, category: groceries, pattern: "uber")
+
+        expect { assign(pending_one, create_rule: "1", apply_to_similar: "1") }
+          .to not_change(CategoryRule, :count).and not_have_enqueued_job(ApplyCategoryToMatchingJob)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(stream("update", "categorization_errors").at_css("template").text.strip).to eq("Padrão já está em uso")
+        expect(pending_one.reload.category_id).to be_nil
+      end
+
+      it "responds 422 on a blank pattern without categorizing or enqueuing" do
+        expect { assign(pending_one, create_rule: "0", apply_to_similar: "1", pattern: " ") }
+          .to not_have_enqueued_job(ApplyCategoryToMatchingJob)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(stream("update", "categorization_errors").at_css("template").text.strip).to eq("Padrão não pode ficar em branco")
+        expect(pending_one.reload.category_id).to be_nil
+      end
+
+      it "redirects back with the error as an alert without Turbo" do
+        create(:category_rule, user: user, category: groceries, pattern: "uber")
+
+        patch transaction_path(pending_one), params: {
+          transaction: { category_id: groceries.id, create_rule: "1", apply_to_similar: "0", pattern: "UBER" }, queue: "1"
+        }
+
+        expect(response).to redirect_to(transactions_path(uncategorized: 1))
+        expect(flash[:alert]).to eq("Padrão já está em uso")
+      end
     end
 
     it "overwrites a rule category outside the queue and replaces the row" do

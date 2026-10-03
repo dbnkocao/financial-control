@@ -23,18 +23,36 @@ class TransactionsController < ApplicationController
 
   def update
     @transaction = Current.user.transactions.find(params[:id])
-    @transaction.categorize_manually(Current.user.categories.find(params.expect(transaction: [ :category_id ])[:category_id]))
+    category = Current.user.categories.find(update_params[:category_id])
     @queue = params[:queue] == "1"
-    @categories = Category.grouped_for(Current.user)
-    @rule_offer = CategoryRule.new(pattern: @transaction.description, category_id: @transaction.category_id)
+    @applying = boolean(update_params[:apply_to_similar])
+    assignment = CategoryAssignment.new(Current.user, @transaction, category: category, create_rule: boolean(update_params[:create_rule]),
+      apply_to_similar: @applying, pattern: update_params[:pattern])
 
-    respond_to do |format|
-      format.turbo_stream
-      format.html { redirect_to transactions_path(uncategorized: (1 if @queue)), status: :see_other }
+    if assignment.save
+      @categories = Category.grouped_for(Current.user)
+
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to transactions_path(uncategorized: (1 if @queue)), status: :see_other }
+      end
+    else
+      @errors = assignment.errors
+
+      respond_to do |format|
+        format.turbo_stream { render :update_failed, status: :unprocessable_content }
+        format.html { redirect_to transactions_path(uncategorized: (1 if @queue)), alert: @errors.to_sentence, status: :see_other }
+      end
     end
   end
 
   private
+    def update_params
+      params.expect(transaction: [ :category_id, :pattern, :create_rule, :apply_to_similar ])
+    end
+
+    def boolean(value) = ActiveModel::Type::Boolean.new.cast(value) || false
+
     def category_ids
       if params[:category_id].present? && params[:category_id] != UNCATEGORIZED
         Current.user.categories.find_by(id: params[:category_id].to_s)&.self_and_subcategory_ids || []
