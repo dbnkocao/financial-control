@@ -171,10 +171,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Spec cobre as 4 combinações dos checkboxes: categoria `manual` sempre; regra só com "Criar regra"; job enfileirado só com "Aplicar".
-- [ ] Regra duplicada e padrão em branco (com algum checkbox) retornam falha com mensagem, nada gravado, job não enfileirado.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services spec/jobs`
-- [ ] Test count: aumenta, nenhum removido.
+- [x] Spec cobre as 4 combinações dos checkboxes: categoria `manual` sempre; regra só com "Criar regra"; job enfileirado só com "Aplicar".
+- [x] Regra duplicada e padrão em branco (com algum checkbox) retornam falha com mensagem, nada gravado, job não enfileirado.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services spec/jobs`
+- [x] Test count: 158 → 167 exemplos de service/job, nenhum removido.
 
 **Tests**: unit
 **Gate**: quick
