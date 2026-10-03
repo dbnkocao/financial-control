@@ -204,6 +204,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SP-1 SP-2 / ICON AC 1 AC 3 (specs/assets)
 - last seen: 2026-10-02T01:33:48Z
 
+### L-033 - Pair every redirect_to assertion with have_http_status for the exact redirect status, since redirect_to accepts any 3xx
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `requests` · harmful: 0
+- features: categorization_modal
+- evidence: M14 app/controllers/transactions_controller.rb:44; spec/requests/transactions_spec.rb:738 (requests)
+- last seen: 2026-10-03T02:16:38Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

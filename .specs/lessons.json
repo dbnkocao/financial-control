@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 33,
+  "next_id": 34,
   "lessons": [
     {
       "id": "L-001",
@@ -592,6 +592,24 @@
       ],
       "created": "2026-10-02T01:33:48Z",
       "last_seen": "2026-10-02T01:33:48Z"
+    },
+    {
+      "id": "L-033",
+      "key": "surviving_mutant::pair every redirect to assertion with have http status for the exact redirect status since redirect to accepts any 3xx",
+      "text": "Pair every redirect_to assertion with have_http_status for the exact redirect status, since redirect_to accepts any 3xx",
+      "signal": "surviving_mutant",
+      "scope": "requests",
+      "status": "candidate",
+      "features": [
+        "categorization_modal"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M14 app/controllers/transactions_controller.rb:44; spec/requests/transactions_spec.rb:738 (requests)"
+      ],
+      "created": "2026-10-03T02:16:38Z",
+      "last_seen": "2026-10-03T02:16:38Z"
     }
   ]
 }
