@@ -71,6 +71,12 @@ T5 vem da fase 2.
 T5 → T6 → T7
 ```
 
+### Phase 4: Correções do Verifier
+
+```
+T7 → T8
+```
+
 ---
 
 ## Task Breakdown
@@ -260,3 +266,30 @@ T5 → T6 → T7
 **Gate**: build
 
 **Commit**: `refactor(category_rules): drop the rule offer replaced by the modal`
+
+---
+
+### T8: Correções da rodada 1 do Verifier
+
+**What**: Assertar o status 303 no PATCH sem Turbo que falha (mutante M14) e pré-carregar `category` na lista (N+1 da coluna Categoria).
+**Where**: `spec/requests/transactions_spec.rb`
+**Depends on**: T7
+**Reuses**: `spec/requests/transactions_spec.rb`
+**Requirement**: MODL-02, MODL-03
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `rails-dev`
+
+**Done when**:
+
+- [x] O exemplo "redirects back with the error as an alert without Turbo" asserta `have_http_status(:see_other)`.
+- [x] `TransactionsController#index` usa `includes(:account, :category)`.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Test count: 566 → 566, nenhum removido.
+
+**Tests**: request
+**Gate**: full
+
+**Commit**: `fix(transactions): assert see_other on failed assignment and preload category`

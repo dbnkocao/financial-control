@@ -7,7 +7,7 @@ class TransactionsController < ApplicationController
     @queue = params[:uncategorized] == "1" || params[:category_id] == UNCATEGORIZED
     @accounts = Current.user.accounts.alphabetically
     @per_page = per_page
-    @transactions = Current.user.transactions.includes(:account)
+    @transactions = Current.user.transactions.includes(:account, :category)
       .filtered(
         uncategorized: @queue,
         month: Transaction.month_from_param(params[:month]),

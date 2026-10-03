@@ -735,6 +735,7 @@ RSpec.describe "Transactions", type: :request do
           transaction: { category_id: groceries.id, create_rule: "1", apply_to_similar: "0", pattern: "UBER" }, queue: "1"
         }
 
+        expect(response).to have_http_status(:see_other)
         expect(response).to redirect_to(transactions_path(uncategorized: 1))
         expect(flash[:alert]).to eq("Padrão já está em uso")
       end
