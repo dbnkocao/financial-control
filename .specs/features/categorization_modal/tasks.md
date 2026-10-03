@@ -144,10 +144,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Spec do service: categoriza só as sem categoria do usuário cuja descrição contém o padrão (sem diferenciar maiúsculas), com `category_source: rule`; não toca categorizadas nem transações de outro usuário; `%` e `_` literais.
-- [ ] Spec do job: `perform` delega ao service; `discard_on ActiveJob::DeserializationError`.
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services spec/jobs`
-- [ ] Test count: aumenta, nenhum removido.
+- [x] Spec do service: categoriza só as sem categoria do usuário cuja descrição contém o padrão (sem diferenciar maiúsculas), com `category_source: rule`; não toca categorizadas nem transações de outro usuário; `%` e `_` literais.
+- [x] Spec do job: `perform` delega ao service; `discard_on ActiveJob::DeserializationError`.
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services spec/jobs`
+- [x] Test count: +6 exemplos (service 4, job 2), nenhum removido.
 
 **Tests**: unit
 **Gate**: quick

@@ -126,7 +126,7 @@ Três atritos no fluxo de categorizar: (1) criar uma subcategoria escolhendo a c
 | SUBF-01 | P1: Salvar subcategoria (AC 1-3) | Tasks | Implementing |
 | FILN-01 | P1: Sem categoria (AC 1, 2, 6) | Tasks | Implementing |
 | FILN-02 | P1: Sem categoria (AC 3-5, 7) | Tasks | Implementing |
-| MODL-01 | P1: Modal (AC 8 e edge cases do job) | Tasks | Pending |
+| MODL-01 | P1: Modal (AC 8 e edge cases do job) | Tasks | Implementing |
 | MODL-02 | P1: Modal (AC 3-7, 9, 10, 14) | Tasks | Pending |
 | MODL-03 | P1: Modal (AC 1, 2, 11-13, 15) | Tasks | Pending |
 
