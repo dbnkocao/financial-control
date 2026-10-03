@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/categorization_modal/spec.md`
 **Design**: não há arquivo próprio. Nenhum padrão novo além do modal; as decisões ficam abaixo.
-**Status**: Implemented, pending Verifier
+**Status**: Done
 
 ### Decisões desta feature
 
