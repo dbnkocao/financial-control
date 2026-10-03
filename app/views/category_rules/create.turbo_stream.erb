@@ -1,6 +1,0 @@
-<%= turbo_stream.update "rule_offer" do %>
-  <p role="status" class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"><%= created_notice %></p>
-<% end %>
-<% @creation.categorized.each do |transaction| %>
-  <%= turbo_stream.remove transaction %>
-<% end %>

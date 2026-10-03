@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/categorization_modal/spec.md`
 **Design**: não há arquivo próprio. Nenhum padrão novo além do modal; as decisões ficam abaixo.
-**Status**: In progress
+**Status**: Implemented, pending Verifier
 
 ### Decisões desta feature
 
@@ -251,10 +251,10 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] `POST /category_rules` não existe mais (spec: `ActionController::RoutingError` ou 404) e `edit/update/destroy` seguem passando.
-- [ ] Nenhuma referência a `CategoryRuleCreation`, `rule_offer` ou `category_rules/_offer` no código (`rg`).
-- [ ] Gate check passes (build): rspec + rubocop + brakeman.
-- [ ] Test count: removidos só os specs do código removido, listados no commit.
+- [x] `POST /category_rules` não existe mais (spec: `ActionController::RoutingError` ou 404) e `edit/update/destroy` seguem passando.
+- [x] Nenhuma referência a `CategoryRuleCreation`, `rule_offer` ou `category_rules/_offer` no código (`rg`).
+- [x] Gate check passes (build): rspec + rubocop + brakeman.
+- [x] Test count: 579 → 566 exemplos: removidos os specs de `CategoryRuleCreation` e os 7 de `POST /category_rules`, trocados por 1 de rota inexistente (404).
 
 **Tests**: request
 **Gate**: build
