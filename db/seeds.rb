@@ -11,7 +11,7 @@ DefaultImportFormats.new.create_for(user) if user.import_formats.none?
 {
   "Nubank" => "Conta Nubank",
   "Cartão Nubank" => "Cartão Nubank",
-  "Cartão XP com um nome bem comprido para testar a quebra de linha na tabela" => "Cartão XP"
+  "Cartão XP" => "Cartão XP"
 }.each do |name, format_name|
   import_format = user.import_formats.find_by!(name: format_name)
   user.accounts.find_or_create_by!(name: name) { |account| account.import_format = import_format }
