@@ -262,5 +262,5 @@ Alternatives considered: regra por expressão regular - ganha se trechos simples
 
 `GET /reports/:month` (`aaaa-mm`) · `GET /reports` (histórico); `GET /` redireciona para o mês corrente.
 
-1. Visualização - default: tabelas no mês e no histórico, sem gráfico. Um gráfico de barras via Stimulus fica para depois da entrega, se sobrar prazo.
+1. Visualização - superseded: filtros e gráficos do histórico em `.design/relatorios-filtros-graficos.md` (Daniel, 2026-10-04).
 2. Mês inicial - default: o mês corrente; se não tiver dados, o mais recente que tiver.
