@@ -44,6 +44,31 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(message).to include("primeiro erro").and include("segundo erro")
     end
 
+    it "shows a hint and links the field to it" do
+      field = render_field(Account.new, :name, hint: "Como a conta aparece nas listas.")
+
+      expect(field.at_css("#name_hint").text).to eq("Como a conta aparece nas listas.")
+      expect(field.at_css("input")["aria-describedby"]).to eq("name_hint")
+      expect(field.at_css("input")["aria-invalid"]).to be_nil
+    end
+
+    it "links an invalid field to both its hint and its error" do
+      account = Account.new
+      account.errors.add(:name, "não pode ficar em branco")
+
+      field = render_field(account, :name, hint: "Como a conta aparece nas listas.")
+
+      expect(field.at_css("input")["aria-describedby"]).to eq("name_hint name_error")
+      expect(field.at_css("input")["aria-invalid"]).to eq("true")
+    end
+
+    it "renders no hint element without a hint" do
+      field = render_field(Account.new, :name)
+
+      expect(field.at_css("#name_hint")).to be_nil
+      expect(field.at_css("input")["aria-describedby"]).to be_nil
+    end
+
     it "renders a select with the given choices" do
       field = render_field(Category.new, :kind, choices: Category.kind_options)
 
@@ -59,6 +84,14 @@ RSpec.describe ComponentsHelper, type: :helper do
       card = fragment(helper.card_tag { "Conteúdo" }).at_css("[data-component=card]")
 
       expect(card.text).to include("Conteúdo")
+      expect(card["class"].split).to include("max-w-md")
+    end
+
+    it "uses the given width" do
+      card = fragment(helper.card_tag(width: "max-w-3xl") { "Conteúdo" }).at_css("[data-component=card]")
+
+      expect(card["class"].split).to include("max-w-3xl")
+      expect(card["class"].split).not_to include("max-w-md")
     end
   end
 

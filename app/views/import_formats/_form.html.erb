@@ -1,36 +1,54 @@
-<%= form_with model: import_format, class: "space-y-4", data: { controller: "visibility" } do |form| %>
-  <%= field_tag form, :name, required: true, autofocus: true %>
-  <%= field_tag form, :file_type, choices: ImportFormat.file_types.keys, required: true,
-        data: { visibility_target: "select", action: "visibility#update" } %>
+<%
+  hint = ->(field) { t("import_formats.hints.#{field}") }
+  choices_for = ->(scope, keys) { keys.map { |key| [ t("import_formats.#{scope}.#{key}"), key ] } }
+  section = "space-y-4 border-t border-gray-200 pt-6"
+  legend = "text-base font-semibold text-gray-900"
+  grid = "grid gap-4 sm:grid-cols-2"
+  pattern = { rows: 2, class: "font-mono text-sm" }
+%>
+<%= form_with model: import_format, class: "space-y-6", data: { controller: "visibility" } do |form| %>
+  <div class="<%= grid %>">
+    <%= field_tag form, :name, required: true, autofocus: true, hint: hint.(:name) %>
+    <%= field_tag form, :file_type, choices: choices_for.(:file_types, ImportFormat.file_types.keys), required: true,
+          data: { visibility_target: "select", action: "visibility#update" } %>
+    <div class="sm:col-span-2">
+      <%= field_tag form, :identification_text, hint: hint.(:identification_text) %>
+    </div>
+  </div>
 
-  <fieldset data-visibility-target="group" data-visibility-show-value="csv" class="space-y-4 border-t pt-4">
-    <legend class="text-sm font-semibold text-gray-700">Colunas do CSV</legend>
-    <%= field_tag form, :csv_header %>
-    <%= field_tag form, :date_column %>
-    <%= field_tag form, :amount_column %>
-    <%= field_tag form, :description_column %>
-    <%= field_tag form, :identifier_column %>
+  <fieldset data-visibility-target="group" data-visibility-show-value="csv" class="<%= section %>">
+    <legend class="<%= legend %>"><%= t("import_formats.sections.csv") %></legend>
+    <%= field_tag form, :csv_header, hint: hint.(:csv_header) %>
+    <div class="<%= grid %>">
+      <%= field_tag form, :date_column, hint: hint.(:date_column) %>
+      <%= field_tag form, :amount_column, hint: hint.(:amount_column) %>
+      <%= field_tag form, :description_column, hint: hint.(:description_column) %>
+      <%= field_tag form, :identifier_column, hint: hint.(:identifier_column) %>
+    </div>
   </fieldset>
 
-  <fieldset data-visibility-target="group" data-visibility-show-value="pdf" class="space-y-4 border-t pt-4">
-    <legend class="text-sm font-semibold text-gray-700">Padrões do PDF</legend>
-    <%= field_tag form, :identification_text %>
-    <%= field_tag form, :due_date_pattern, type: :text_area %>
-    <%= field_tag form, :section_pattern, type: :text_area %>
-    <%= field_tag form, :candidate_pattern, type: :text_area %>
-    <%= field_tag form, :line_pattern, type: :text_area %>
-    <%= field_tag form, :printed_total_pattern, type: :text_area %>
-    <%= field_tag form, :total_excluded_prefix %>
+  <fieldset data-visibility-target="group" data-visibility-show-value="pdf" class="<%= section %>">
+    <legend class="<%= legend %>"><%= t("import_formats.sections.pdf") %></legend>
+    <%= field_tag form, :due_date_pattern, type: :text_area, hint: hint.(:due_date_pattern), **pattern %>
+    <%= field_tag form, :section_pattern, type: :text_area, hint: hint.(:section_pattern), **pattern %>
+    <%= field_tag form, :candidate_pattern, type: :text_area, hint: hint.(:candidate_pattern), **pattern %>
+    <%= field_tag form, :line_pattern, type: :text_area, hint: hint.(:line_pattern), **pattern %>
+    <%= field_tag form, :printed_total_pattern, type: :text_area, hint: hint.(:printed_total_pattern), **pattern %>
+    <%= field_tag form, :total_excluded_prefix, hint: hint.(:total_excluded_prefix) %>
   </fieldset>
 
-  <fieldset class="space-y-4 border-t pt-4">
-    <legend class="text-sm font-semibold text-gray-700">Opções</legend>
-    <%= field_tag form, :date_format %>
-    <%= field_tag form, :amount_format, choices: ImportFormat.amount_formats.keys, required: true %>
-    <%= field_tag form, :sign, choices: ImportFormat.signs.keys, required: true %>
+  <fieldset class="<%= section %>">
+    <legend class="<%= legend %>"><%= t("import_formats.sections.options") %></legend>
+    <div class="<%= grid %>">
+      <%= field_tag form, :date_format, hint: hint.(:date_format) %>
+      <%= field_tag form, :amount_format, choices: choices_for.(:amount_formats, ImportFormat.amount_formats.keys),
+            required: true, hint: hint.(:amount_format) %>
+      <%= field_tag form, :sign, choices: choices_for.(:signs, ImportFormat.signs.keys),
+            required: true, hint: hint.(:sign) %>
+    </div>
   </fieldset>
 
-  <div class="flex flex-wrap items-center gap-3">
+  <div class="flex flex-wrap items-center gap-3 border-t border-gray-200 pt-6">
     <%= form.submit "Salvar", class: button_classes(:primary) %>
     <%= link_to "Voltar", import_formats_path, class: "text-sm text-emerald-700 hover:underline" %>
   </div>

@@ -14,8 +14,57 @@ pt-BR:
       expense: "Despesa"
       transfer: "Transferência"
       income: "Receita"
+  import_formats:
+    file_types:
+      csv: "CSV"
+      pdf: "PDF"
+    amount_formats:
+      decimal_point: "Ponto decimal (1234.56)"
+      decimal_comma: "Vírgula decimal (1234,56)"
+    signs:
+      as_is: "Manter o sinal"
+      negate: "Inverter o sinal"
+    sections:
+      csv: "Colunas do CSV"
+      pdf: "Padrões do PDF"
+      options: "Opções de leitura"
+    hints:
+      name: "Como o formato aparece ao escolher a conta."
+      identification_text: "Texto que identifica este tipo de arquivo, como o nome do banco."
+      csv_header: "Linha de cabeçalho do arquivo, exatamente como está no CSV."
+      date_column: "Nome da coluna com a data da transação."
+      amount_column: "Nome da coluna com o valor."
+      description_column: "Nome da coluna com a descrição."
+      identifier_column: "Opcional. Coluna com um identificador único, usada para evitar duplicatas."
+      due_date_pattern: "Expressão regular com os grupos day, month e year."
+      section_pattern: "Expressão regular que marca o início de uma seção de transações."
+      candidate_pattern: "Expressão regular que seleciona as linhas candidatas a transação."
+      line_pattern: "Expressão regular com os grupos description, amount e date (ou day e month)."
+      printed_total_pattern: "Expressão regular que captura o total impresso no arquivo."
+      total_excluded_prefix: "Linhas que começam com este texto ficam fora da conferência do total."
+      date_format: "Formato da data, por exemplo %d/%m/%Y."
+      amount_format: "Como os números são escritos no arquivo."
+      sign: "Use Inverter o sinal quando despesas vêm como valores positivos."
   activerecord:
     attributes:
+      import_format:
+        name: "Nome"
+        file_type: "Tipo de arquivo"
+        identification_text: "Texto de identificação"
+        csv_header: "Cabeçalho do CSV"
+        date_column: "Coluna da data"
+        amount_column: "Coluna do valor"
+        description_column: "Coluna da descrição"
+        identifier_column: "Coluna do identificador"
+        due_date_pattern: "Padrão de vencimento"
+        section_pattern: "Padrão de seção"
+        candidate_pattern: "Padrão de candidatas"
+        line_pattern: "Padrão da linha"
+        date_format: "Formato da data"
+        amount_format: "Formato do valor"
+        sign: "Sinal"
+        printed_total_pattern: "Padrão do total impresso"
+        total_excluded_prefix: "Prefixo excluído do total"
       category:
         name: "Nome"
         kind: "Tipo"

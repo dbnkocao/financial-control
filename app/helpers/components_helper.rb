@@ -6,8 +6,8 @@ module ComponentsHelper
     danger: "bg-white text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-50 focus:ring-red-500"
   }.freeze
 
-  def field_tag(form, attribute, type: :text_field, label: nil, choices: nil, **options)
-    render "components/field", form: form, attribute: attribute, type: type, label: label, choices: choices, options: options
+  def field_tag(form, attribute, type: :text_field, label: nil, choices: nil, hint: nil, **options)
+    render "components/field", form: form, attribute: attribute, type: type, label: label, choices: choices, hint: hint, options: options
   end
 
   def icon_tag(name, **options)
@@ -26,8 +26,8 @@ module ComponentsHelper
     end
   end
 
-  def card_tag(&block)
-    render layout: "components/card", &block
+  def card_tag(width: "max-w-md", &block)
+    render layout: "components/card", locals: { width: width }, &block
   end
 
   def table_tag(headers:, &block)

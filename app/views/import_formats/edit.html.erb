@@ -1,12 +1,12 @@
 <% content_for :title, "Editar formato" %>
 
-<%= card_tag do %>
+<%= card_tag width: "max-w-3xl" do %>
   <h1 class="mb-6 text-2xl font-bold">Editar formato</h1>
 
   <%= render "form", import_format: @import_format %>
 <% end %>
 
-<%= card_tag do %>
+<%= card_tag width: "max-w-3xl" do %>
   <h2 class="mb-4 text-lg font-semibold">Testar com um arquivo</h2>
 
   <%= form_with url: preview_import_format_path(@import_format), method: :post, class: "flex flex-wrap items-end gap-3" do |form| %>

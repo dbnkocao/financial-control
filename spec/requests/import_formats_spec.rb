@@ -25,6 +25,16 @@ RSpec.describe "ImportFormats", type: :request do
       expect(rows).to eq([ "Nubank", "XP" ])
     end
 
+    it "shows the file type with its translated label" do
+      create(:import_format, :csv, user: user, name: "Nubank")
+      create(:import_format, :cartao_xp, user: user, name: "XP")
+
+      get import_formats_path
+
+      types = css_select("tbody tr").map { |row| row.css("td")[1].text.strip }
+      expect(types).to eq([ "CSV", "PDF" ])
+    end
+
     it "redirects a visitor without a session to the login page" do
       delete session_path
 
@@ -73,6 +83,22 @@ RSpec.describe "ImportFormats", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       assert_select "#line_pattern_error"
+    end
+  end
+
+  describe "GET /import_formats/new" do
+    it "shows translated labels, choices and hints in a wide card" do
+      get new_import_format_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "[data-component=card].max-w-3xl"
+      assert_select "label[for=import_format_file_type]", text: "Tipo de arquivo"
+      assert_select "select[name=?] option", "import_format[file_type]", text: "CSV"
+      assert_select "select[name=?] option[value=decimal_point]", "import_format[amount_format]", text: "Ponto decimal (1234.56)"
+      assert_select "select[name=?] option[value=negate]", "import_format[sign]", text: "Inverter o sinal"
+      assert_select "#name_hint", text: "Como o formato aparece ao escolher a conta."
+      assert_select "input[name=?][aria-describedby=name_hint]", "import_format[name]"
+      assert_select "legend", text: "Opções de leitura"
     end
   end
 

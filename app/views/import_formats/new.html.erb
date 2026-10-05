@@ -1,6 +1,6 @@
 <% content_for :title, "Novo formato" %>
 
-<%= card_tag do %>
+<%= card_tag width: "max-w-3xl" do %>
   <h1 class="mb-6 text-2xl font-bold">Novo formato</h1>
 
   <%= render "form", import_format: @import_format %>
