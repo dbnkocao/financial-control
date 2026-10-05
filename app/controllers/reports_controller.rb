@@ -1,6 +1,6 @@
 class ReportsController < ApplicationController
   def index
-    @history = ReportHistory.new(Current.user)
+    @history = ReportHistory.new(Current.user, ReportFilter.new(Current.user))
   end
 
   def show

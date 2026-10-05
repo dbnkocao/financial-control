@@ -1,13 +1,10 @@
 class ReportHistory
-  MONTHS = 12
-
-  def initialize(user)
+  def initialize(user, filter)
     @user = user
+    @filter = filter
   end
 
-  def months
-    @months ||= @user.transactions.distinct.order(reference_month: :desc).limit(MONTHS).pluck(:reference_month).reverse
-  end
+  def months = @months ||= @filter.months
 
   # Each row is an expense category, or nil for "Sem categoria".
   def rows
@@ -18,10 +15,28 @@ class ReportHistory
 
   def total_cents(month) = spent.sum { |(_, spent_month), cents| spent_month == month ? cents : 0 }
 
+  # nil for a stub parent row, which has no spending of its own in the period.
+  def row_total_cents(category)
+    cells = spent.filter_map { |(category_id, _), cents| cents if category_id == category&.id }
+    cells.sum if cells.any?
+  end
+
+  def period_total_cents = spent.values.sum
+
+  def empty? = rows.empty?
+
   private
     def spent
-      @spent ||= @user.transactions.spending.where(reference_month: months)
+      @spent ||= filtered(@user.transactions.spending.where(reference_month: @filter.from..@filter.to))
         .group(:category_id, :reference_month).sum(:amount_cents).transform_values(&:-@)
+    end
+
+    def filtered(transactions)
+      if (category_ids = @filter.category_ids)
+        transactions.where(category_id: @filter.include_uncategorized? ? [ *category_ids, nil ] : category_ids)
+      else
+        transactions
+      end
     end
 
     def category_ids = spent.reject { |_, cents| cents.zero? }.keys.map(&:first).uniq

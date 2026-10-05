@@ -105,9 +105,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `MONTHS` removido; `months` vem do filtro
-- [ ] `spec/services/report_history_spec.rb` atualizado: testes de "12 meses com dado" trocados pelos de meses contíguos (mês sem gasto presente, `cell_cents` nil); filtro por mãe soma subcategorias; subcategoria sozinha deixa a mãe como stub sem o gasto direto; com filtro sem `none` a linha "Sem categoria" some dos totais; com `none` aparece; transfer/income e outro usuário nunca somam; `row_total_cents` (inclusive negativo e nil em stub); `period_total_cents`; `empty?` com só transferência no período
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
+- [x] `MONTHS` removido; `months` vem do filtro
+- [x] `spec/services/report_history_spec.rb` atualizado: testes de "12 meses com dado" trocados pelos de meses contíguos (mês sem gasto presente, `cell_cents` nil); filtro por mãe soma subcategorias; subcategoria sozinha deixa a mãe como stub sem o gasto direto; com filtro sem `none` a linha "Sem categoria" some dos totais; com `none` aparece; transfer/income e outro usuário nunca somam; `row_total_cents` (inclusive negativo e nil em stub); `period_total_cents`; `empty?` com só transferência no período
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
 
 **Tests**: unit
 **Gate**: quick

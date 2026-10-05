@@ -149,7 +149,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | -------------- | ----- | ----- | ------ |
 | RPTF-01 | P1: formulário | Design | Pending |
 | RPTF-02 | P1: período default | T1 | Implementing |
-| RPTF-03 | P1: meses do intervalo | Design | Pending |
+| RPTF-03 | P1: meses do intervalo | T2 | Implementing |
 | RPTF-04 | P1: mês inválido | T1 | Implementing |
 | RPTF-05 | P1: um limite só | T1 | Implementing |
 | RPTF-06 | P1: troca from/to | T1 | Implementing |
@@ -157,15 +157,15 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | RPTF-08 | P1: id inválido ignorado | T1 | Implementing |
 | RPTF-09 | P1: nenhum id válido | T1 | Implementing |
 | RPTF-10 | P1: mãe inclui subcategorias | T1 | Implementing |
-| RPTF-11 | P1: subcategoria sozinha | Design | Pending |
+| RPTF-11 | P1: subcategoria sozinha | T2 | Implementing |
 | RPTF-12 | P1: Sem categoria | T1 | Implementing |
-| RPTF-13 | P1: escopo da soma | Design | Pending |
-| RPTF-14 | P1: coluna Total | Design | Pending |
+| RPTF-13 | P1: escopo da soma | T2 | Implementing |
+| RPTF-14 | P1: coluna Total | T2 | Implementing |
 | RPTF-15 | P1: negativo | Design | Pending |
 | RPTF-16 | P1: formulário preenchido | Design | Pending |
 | RPTF-17 | P1: limpar filtros | Design | Pending |
 | RPTF-18 | P1: sem transações | Design | Pending |
-| RPTF-19 | P1: período sem gasto | Design | Pending |
+| RPTF-19 | P1: período sem gasto | T2 | Implementing |
 | RPTF-20 | P1: links inalterados | Design | Pending |
 | RPTC-01 | P2: links de modo | Design | Pending |
 | RPTC-02 | P2: modo padrão | T1 | Implementing |
