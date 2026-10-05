@@ -131,9 +131,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Controller e view (com partial `_table`) atualizados
-- [ ] `spec/requests/reports_spec.rb` (`GET /reports`) cobre: colunas de mês do período com coluna "Total" à direita; linha "Total" com o total do período; negativo `-R$ 30,00` na célula e no Total; "Nenhuma transação importada" + "Importar arquivo"; "Nenhum gasto no período" + "Limpar filtros" (só transferência no período); links de cabeçalho e de célula inalterados; outro usuário não soma
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Controller e view (com partial `_table`) atualizados
+- [x] `spec/requests/reports_spec.rb` (`GET /reports`) cobre: colunas de mês do período com coluna "Total" à direita; linha "Total" com o total do período; negativo `-R$ 30,00` na célula e no Total; "Nenhuma transação importada" + "Importar arquivo"; "Nenhum gasto no período" + "Limpar filtros" (só transferência no período); links de cabeçalho e de célula inalterados; outro usuário não soma
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: request
 **Gate**: full

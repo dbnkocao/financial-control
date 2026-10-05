@@ -1,6 +1,8 @@
 class ReportsController < ApplicationController
   def index
-    @history = ReportHistory.new(Current.user, ReportFilter.new(Current.user))
+    @imported = Current.user.transactions.exists?
+    @filter = ReportFilter.new(Current.user, from: params[:from], to: params[:to], category_ids: params[:category_ids], view: params[:view])
+    @history = ReportHistory.new(Current.user, @filter)
   end
 
   def show

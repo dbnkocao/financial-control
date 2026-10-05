@@ -2,29 +2,14 @@
 
 <h1 class="text-2xl font-bold">Relatórios</h1>
 
-<% if @history.months.empty? %>
+<% if !@imported %>
   <%= empty_state_tag "Nenhuma transação importada" do %>
     <%= link_button_tag "Importar arquivo", new_import_path %>
   <% end %>
-<% else %>
-  <%= table_tag headers: [ "Categoria", *@history.months.map { |month| link_to month.strftime("%m/%Y"), report_path(month_param(month)), class: "hover:underline" } ] do %>
-    <% @history.rows.each do |category| %>
-      <tr>
-        <td class="px-4 py-3 font-medium <%= "pl-8" if category&.subcategory? %>"><%= category ? category.select_label : "Sem categoria" %></td>
-        <% @history.months.each do |month| %>
-          <td class="px-4 py-3 text-right tabular-nums">
-            <% if (cents = @history.cell_cents(category, month)) %>
-              <%= link_to money(cents), spending_transactions_path(category, month), class: "hover:underline" %>
-            <% end %>
-          </td>
-        <% end %>
-      </tr>
-    <% end %>
-    <tr class="bg-gray-50 font-semibold">
-      <th scope="row" class="px-4 py-3">Total</th>
-      <% @history.months.each do |month| %>
-        <td class="px-4 py-3 text-right tabular-nums"><%= money(@history.total_cents(month)) %></td>
-      <% end %>
-    </tr>
+<% elsif @history.empty? %>
+  <%= empty_state_tag "Nenhum gasto no período" do %>
+    <%= link_button_tag "Limpar filtros", reports_path(view: @filter.view) %>
   <% end %>
+<% else %>
+  <%= render "table", history: @history %>
 <% end %>

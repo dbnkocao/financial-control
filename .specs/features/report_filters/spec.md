@@ -161,12 +161,12 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | RPTF-12 | P1: Sem categoria | T1 | Implementing |
 | RPTF-13 | P1: escopo da soma | T2 | Implementing |
 | RPTF-14 | P1: coluna Total | T2 | Implementing |
-| RPTF-15 | P1: negativo | Design | Pending |
+| RPTF-15 | P1: negativo | T3 | Implementing |
 | RPTF-16 | P1: formulário preenchido | Design | Pending |
 | RPTF-17 | P1: limpar filtros | Design | Pending |
-| RPTF-18 | P1: sem transações | Design | Pending |
+| RPTF-18 | P1: sem transações | T3 | Implementing |
 | RPTF-19 | P1: período sem gasto | T2 | Implementing |
-| RPTF-20 | P1: links inalterados | Design | Pending |
+| RPTF-20 | P1: links inalterados | T3 | Implementing |
 | RPTC-01 | P2: links de modo | Design | Pending |
 | RPTC-02 | P2: modo padrão | T1 | Implementing |
 | RPTC-03 | P2: alternar preserva filtro | Design | Pending |

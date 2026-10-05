@@ -179,6 +179,7 @@ RSpec.describe "Reports", type: :request do
 
   describe "GET /reports" do
     def months_in_header = css_select("thead th").drop(1).map { |cell| cell.text.strip }
+    def period = { from: "2026-07", to: "2026-09" }
 
     before do
       transaction(-10000, category: transport, reference_month: Date.new(2026, 7, 1))
@@ -189,30 +190,77 @@ RSpec.describe "Reports", type: :request do
       transaction(-300000, category: create(:category, user: user, name: "Transferência", kind: "transfer"), reference_month: Date.new(2026, 9, 1))
     end
 
-    it "shows months in chronological order, each linking to its monthly report" do
-      get reports_path
+    it "shows the period months in chronological order, each linking to its monthly report, then a Total column" do
+      get reports_path(period)
 
       expect(response).to have_http_status(:ok)
-      expect(months_in_header).to eq([ "07/2026", "08/2026", "09/2026" ])
+      expect(months_in_header).to eq([ "07/2026", "08/2026", "09/2026", "Total" ])
       %w[2026-07 2026-08 2026-09].each do |segment|
         assert_select "thead th a[href=?]", report_path(segment)
       end
     end
 
-    it "lists categories by name, then uncategorized, with each cell's spending and a total per month" do
-      get reports_path
+    it "defaults to the 12 consecutive months ending in the most recent month with data" do
+      travel_to Date.new(2026, 10, 4) do
+        get reports_path
+      end
+
+      expect(months_in_header).to eq(
+        %w[10/2025 11/2025 12/2025 01/2026 02/2026 03/2026 04/2026 05/2026 06/2026 07/2026 08/2026 09/2026] + [ "Total" ]
+      )
+    end
+
+    it "lists categories by name, then uncategorized, with each cell, the row total and the period total" do
+      get reports_path(period)
 
       expect(rows).to eq([
-        [ "Mercado", "", "R$ 40,00", "-R$ 30,00" ],
-        [ "Transporte", "R$ 70,00", "", "" ],
-        [ "Sem categoria", "", "R$ 25,00", "" ],
-        [ "Total", "R$ 70,00", "R$ 65,00", "-R$ 30,00" ]
+        [ "Mercado", "", "R$ 40,00", "-R$ 30,00", "R$ 10,00" ],
+        [ "Transporte", "R$ 70,00", "", "", "R$ 70,00" ],
+        [ "Sem categoria", "", "R$ 25,00", "", "R$ 25,00" ],
+        [ "Total", "R$ 70,00", "R$ 65,00", "-R$ 30,00", "R$ 105,00" ]
       ])
     end
 
+    it "shows a negative row total with its sign" do
+      get reports_path(from: "2026-09", to: "2026-09")
+
+      expect(rows).to eq([
+        [ "Mercado", "-R$ 30,00", "-R$ 30,00" ],
+        [ "Total", "-R$ 30,00", "-R$ 30,00" ]
+      ])
+    end
+
+    it "shows a month without spending as an empty column with a zero total" do
+      get reports_path(from: "2026-06", to: "2026-07")
+
+      expect(months_in_header).to eq([ "06/2026", "07/2026", "Total" ])
+      expect(rows).to eq([
+        [ "Transporte", "", "R$ 70,00", "R$ 70,00" ],
+        [ "Total", "R$ 0,00", "R$ 70,00", "R$ 70,00" ]
+      ])
+    end
+
+    it "sums only the chosen categories" do
+      get reports_path(period.merge(category_ids: [ groceries.id.to_s ]))
+
+      expect(rows).to eq([
+        [ "Mercado", "", "R$ 40,00", "-R$ 30,00", "R$ 10,00" ],
+        [ "Total", "R$ 0,00", "R$ 40,00", "-R$ 30,00", "R$ 10,00" ]
+      ])
+    end
+
+    it "leaves out another user's spending in the same month" do
+      other = create(:category, name: "Mercado")
+      create(:transaction, category: other, category_source: "rule", amount_cents: -999, reference_month: Date.new(2026, 8, 1))
+
+      get reports_path(period)
+
+      expect(rows.last).to eq([ "Total", "R$ 70,00", "R$ 65,00", "-R$ 30,00", "R$ 105,00" ])
+    end
+
     it "matches each month's total with the monthly report" do
-      get reports_path
-      history_totals = rows.last.drop(1)
+      get reports_path(period)
+      history_totals = rows.last.drop(1).first(3)
 
       monthly_totals = %w[2026-07 2026-08 2026-09].map do |segment|
         get report_path(segment)
@@ -223,7 +271,7 @@ RSpec.describe "Reports", type: :request do
     end
 
     it "links category cells to the month's category transactions and uncategorized cells to the month's queue" do
-      get reports_path
+      get reports_path(period)
 
       assert_select "tbody tr:nth-child(1) td a[href=?]", transactions_path(month: "2026-08", category_id: groceries.id), text: "R$ 40,00"
       assert_select "tbody tr:nth-child(2) td a[href=?]", transactions_path(month: "2026-07", category_id: transport.id), text: "R$ 70,00"
@@ -235,7 +283,7 @@ RSpec.describe "Reports", type: :request do
       transaction(-900, category: zeroed, reference_month: Date.new(2026, 8, 1))
       transaction(900, category: zeroed, reference_month: Date.new(2026, 8, 1))
 
-      get reports_path
+      get reports_path(period)
 
       expect(rows.map(&:first)).to eq([ "Mercado", "Transporte", "Sem categoria", "Total" ])
     end
@@ -244,7 +292,7 @@ RSpec.describe "Reports", type: :request do
       fruits = create(:category, user: user, name: "Frutas", parent: groceries)
       transaction(-100, category: fruits, reference_month: Date.new(2026, 8, 1))
 
-      get reports_path
+      get reports_path(period)
 
       assert_select "tbody tr td.pl-8", text: "— Frutas"
     end
@@ -253,7 +301,7 @@ RSpec.describe "Reports", type: :request do
       fruits = create(:category, user: user, name: "Frutas", parent: groceries)
       transaction(-100, category: fruits, reference_month: Date.new(2026, 8, 1))
 
-      get reports_path
+      get reports_path(period)
 
       row = css_select("tbody tr").find { |tr| tr.at_css("td.pl-8") }
       link = row.at_css("a[href='#{transactions_path(month: "2026-08", category_id: fruits.id)}']")
@@ -261,10 +309,23 @@ RSpec.describe "Reports", type: :request do
       expect(link.text.strip).to eq("R$ 1,00")
     end
 
-    it "shows only the months with data when there are fewer than 12" do
-      get reports_path
+    it "shows the no-spending empty state with a link that clears the filter when the period has no spending" do
+      get reports_path(from: "2026-01", to: "2026-03")
 
-      expect(months_in_header.size).to eq(3)
+      expect(response).to have_http_status(:ok)
+      assert_select "[data-component=empty-state]" do
+        assert_select "p", text: "Nenhum gasto no período"
+        assert_select "a[href=?]", reports_path(view: "table"), text: "Limpar filtros"
+      end
+      assert_select "table", count: 0
+    end
+
+    it "shows the no-spending empty state when the period only has a transfer" do
+      transaction(-500, category: Category.find_by!(user: user, name: "Transferência"), reference_month: Date.new(2026, 10, 1))
+
+      get reports_path(from: "2026-10", to: "2026-10")
+
+      assert_select "[data-component=empty-state] p", text: "Nenhum gasto no período"
     end
 
     it "redirects a visitor without a session to the login page" do
@@ -284,8 +345,8 @@ RSpec.describe "Reports", type: :request do
       get reports_path
 
       assert_select "[data-component=empty-state]" do
-        assert_select "*", text: /Nenhuma transação importada/
-        assert_select "a[href=?]", new_import_path
+        assert_select "p", text: "Nenhuma transação importada"
+        assert_select "a[href=?]", new_import_path, text: "Importar arquivo"
       end
       assert_select "table", count: 0
     end
