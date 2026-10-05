@@ -14,11 +14,10 @@ module ComponentsHelper
     render "components/icon", name: name, **options
   end
 
-  def sidebar_link_tag(text, url, sections:, icon: nil, nested: false)
+  def sidebar_link_tag(text, url, sections:, icon: nil)
     current = Array(sections).map(&:to_s).include?(controller_name)
     classes = class_names(
       "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
-      nested ? "pl-2" : nil,
       current ? "bg-emerald-50 text-emerald-800" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
     )
 

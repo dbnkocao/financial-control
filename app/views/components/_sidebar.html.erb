@@ -12,33 +12,31 @@
       </button>
     </div>
 
-    <nav aria-label="Principal" class="flex-1 space-y-1 overflow-y-auto px-2 pb-4">
-      <%= sidebar_link_tag "Contas", accounts_path, icon: "banknotes", sections: :accounts %>
-      <%= sidebar_link_tag "Formatos", import_formats_path, icon: "document-text", sections: :import_formats %>
-
-      <% categories_active = %w[categories category_rules].include?(controller_name) %>
-      <div data-controller="disclosure" data-disclosure-open-class="block" data-disclosure-closed-class="hidden"
-           data-disclosure-open-value="<%= categories_active %>">
-        <button type="button" data-action="disclosure#toggle" data-disclosure-target="trigger"
-                aria-expanded="<%= categories_active %>"
-                class="<%= class_names(
-                  "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium",
-                  categories_active ? "bg-emerald-50 text-emerald-800" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                ) %>">
-          <%= icon_tag "tag", class: "h-5 w-5 shrink-0" %>
-          <span class="flex-1">Categorias</span>
-          <%= icon_tag "chevron-down", class: class_names("h-4 w-4 shrink-0 transition-transform", ("rotate-180" if categories_active)) %>
-        </button>
-
-        <div data-disclosure-target="panel" class="<%= class_names("ml-7 space-y-1", (categories_active ? nil : "hidden")) %>">
-          <%= sidebar_link_tag "Categorias", categories_path, sections: :categories, nested: true %>
-          <%= sidebar_link_tag "Regras", category_rules_path, sections: :category_rules, nested: true %>
-        </div>
+    <nav aria-label="Principal" class="flex-1 space-y-6 overflow-y-auto px-2 pb-4">
+      <div class="space-y-1">
+        <h3 id="nav-visao-geral" class="px-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Visão geral</h3>
+        <ul role="list" aria-labelledby="nav-visao-geral" class="space-y-1">
+          <li><%= sidebar_link_tag "Relatórios", reports_path, icon: "chart-bar", sections: :reports %></li>
+        </ul>
       </div>
 
-      <%= sidebar_link_tag "Importações", imports_path, icon: "arrow-up-tray", sections: :imports %>
-      <%= sidebar_link_tag "Transações", transactions_path, icon: "arrows-right-left", sections: :transactions %>
-      <%= sidebar_link_tag "Relatórios", reports_path, icon: "chart-bar", sections: :reports %>
+      <div class="space-y-1">
+        <h3 id="nav-movimentacao" class="px-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Movimentação</h3>
+        <ul role="list" aria-labelledby="nav-movimentacao" class="space-y-1">
+          <li><%= sidebar_link_tag "Transações", transactions_path, icon: "arrows-right-left", sections: :transactions %></li>
+          <li><%= sidebar_link_tag "Importações", imports_path, icon: "arrow-up-tray", sections: :imports %></li>
+        </ul>
+      </div>
+
+      <div class="space-y-1">
+        <h3 id="nav-cadastros" class="px-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Cadastros</h3>
+        <ul role="list" aria-labelledby="nav-cadastros" class="space-y-1">
+          <li><%= sidebar_link_tag "Contas", accounts_path, icon: "banknotes", sections: :accounts %></li>
+          <li><%= sidebar_link_tag "Categorias", categories_path, icon: "tag", sections: :categories %></li>
+          <li><%= sidebar_link_tag "Regras", category_rules_path, icon: "adjustments-horizontal", sections: :category_rules %></li>
+          <li><%= sidebar_link_tag "Formatos", import_formats_path, icon: "document-text", sections: :import_formats %></li>
+        </ul>
+      </div>
     </nav>
   </aside>
 </div>

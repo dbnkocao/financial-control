@@ -55,30 +55,41 @@ RSpec.describe "Layout", type: :request do
       assert_select "nav a[aria-current]", count: 0
     end
 
-    it "expands the Categorias dropdown and marks Regras as current on category_rules pages" do
-      sign_in_as user
-
-      get category_rules_path
-
-      assert_select "nav button[aria-expanded=true]", text: /Categorias/
-      assert_select "nav a[href=?][aria-current=page]", category_rules_path
-    end
-
-    it "expands the Categorias dropdown and marks it current on the categories page" do
-      sign_in_as user
-
-      get categories_path
-
-      assert_select "nav button[aria-expanded=true]", text: /Categorias/
-      assert_select "nav a[href=?][aria-current=page]", categories_path
-    end
-
-    it "collapses the Categorias dropdown outside its section" do
+    it "groups the links under Visão geral, Movimentação and Cadastros" do
       sign_in_as user
 
       get accounts_path
 
-      assert_select "nav button[aria-expanded=false]", text: /Categorias/
+      assert_select "nav h3#nav-visao-geral", text: "Visão geral"
+      assert_select "nav ul[aria-labelledby=nav-visao-geral] a[href=?]", reports_path
+
+      assert_select "nav h3#nav-movimentacao", text: "Movimentação"
+      [ transactions_path, imports_path ].each do |path|
+        assert_select "nav ul[aria-labelledby=nav-movimentacao] a[href=?]", path
+      end
+
+      assert_select "nav h3#nav-cadastros", text: "Cadastros"
+      [ accounts_path, categories_path, category_rules_path, import_formats_path ].each do |path|
+        assert_select "nav ul[aria-labelledby=nav-cadastros] a[href=?]", path
+      end
+    end
+
+    it "marks Regras as current on category_rules pages" do
+      sign_in_as user
+
+      get category_rules_path
+
+      assert_select "nav a[aria-current=page]", count: 1
+      assert_select "nav a[href=?][aria-current=page]", category_rules_path
+    end
+
+    it "marks Categorias as current on the categories page" do
+      sign_in_as user
+
+      get categories_path
+
+      assert_select "nav a[aria-current=page]", count: 1
+      assert_select "nav a[href=?][aria-current=page]", categories_path
     end
   end
 
