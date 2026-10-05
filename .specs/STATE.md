@@ -110,9 +110,9 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 
 ## Handoff
 
-- **Updated**: 2026-10-04
+- **Updated**: 2026-10-05
 - **Done**: feature `report_filters` (`.design/relatorios-filtros-graficos.md` → `tlc-spec-driven` completo), T1-T9 + 2 fixes, Verifier PASS na rodada 3 (34/34 ACs, 27/27 mutações mortas), `.specs/features/report_filters/validation.md`. `/reports` filtra por intervalo de meses e por várias categorias, tem coluna Total e alterna tabela/gráfico (Chart.js 4.5.1 UMD vendorizado, `chart_controller.js`). Antes disso: as slices originais, `import_formats`, `subcategories`, `transaction_listing`, `categorization_modal`. 633 exemplos; rubocop e brakeman limpos. Nada foi enviado ao remoto.
-- **In progress (não commitado, de Daniel)**: mudanças em `import_formats` (views), componentes (`_card`, `_field`, `_icon`, `_sidebar`), `components_helper.rb`, `config/locales/pt-BR.yml`, `db/seeds.rb`, `spec/requests/layout_spec.rb`, `spec/system/import_format_fields_spec.rb`. Com elas, `spec/system/categories_dropdown_spec.rb:4` falha (espera "Regras" escondido no estado inicial).
+- **Since then (2026-10-05)**: a WIP de Daniel foi revisada e commitada: sidebar agrupada em Visão geral / Movimentação / Cadastros (`afb61ff`, `categories_dropdown_spec.rb` removido por testar o dropdown que saiu), formulário de formato de importação em pt-BR com dicas (`8309fd9`, `field_tag hint:`, `card_tag width:`), seed da conta XP (`c885e6c`). 637 exemplos, 0 falhas; rubocop e brakeman limpos. Working tree limpo.
 - **Next step**: decidir o rótulo "Outras" do gráfico de evolução (conflita com a categoria padrão "Outros"); depois CI e deploy (`.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
 - **Pending decisions (Daniel)**:
   1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".
