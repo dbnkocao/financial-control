@@ -64,6 +64,7 @@ RSpec.describe ReportHistory do
       expect(report.rows).to eq([ transport ])
       expect(report.months).to eq([ month(8), month(9) ])
       expect(report.cell_cents(transport, month(9))).to eq(-100)
+      expect(report.row_total_cents(transport)).to eq(0)
     end
 
     it "drops a category that changes from expense to transfer" do

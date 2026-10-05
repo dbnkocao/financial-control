@@ -278,6 +278,16 @@ RSpec.describe "Reports", type: :request do
       assert_select "tbody tr:nth-child(3) td a[href=?]", transactions_path(uncategorized: 1, month: "2026-08"), text: "R$ 25,00"
     end
 
+    it "keeps a category that nets zero only across months, with a R$ 0,00 total" do
+      leisure = create(:category, user: user, name: "Lazer")
+      transaction(-100, category: leisure, reference_month: Date.new(2026, 7, 1))
+      transaction(100, category: leisure, reference_month: Date.new(2026, 8, 1))
+
+      get reports_path(period)
+
+      expect(rows).to include([ "Lazer", "R$ 1,00", "-R$ 1,00", "", "R$ 0,00" ])
+    end
+
     it "hides a category whose net spending is zero in every month" do
       zeroed = create(:category, user: user, name: "Lazer")
       transaction(-900, category: zeroed, reference_month: Date.new(2026, 8, 1))
