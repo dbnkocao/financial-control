@@ -148,42 +148,42 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| RPTF-01 | P1: formulário | T5 | Implementing |
-| RPTF-02 | P1: período default | T1 | Implementing |
-| RPTF-03 | P1: meses do intervalo | T2 | Implementing |
-| RPTF-04 | P1: mês inválido | T1 | Implementing |
-| RPTF-05 | P1: um limite só | T1 | Implementing |
-| RPTF-06 | P1: troca from/to | T1 | Implementing |
-| RPTF-07 | P1: corte em 24 meses | T1 | Implementing |
-| RPTF-08 | P1: id inválido ignorado | T1 | Implementing |
-| RPTF-09 | P1: nenhum id válido | T1 | Implementing |
-| RPTF-10 | P1: mãe inclui subcategorias | T1 | Implementing |
-| RPTF-11 | P1: subcategoria sozinha | T2 | Implementing |
-| RPTF-12 | P1: Sem categoria | T1 | Implementing |
-| RPTF-13 | P1: escopo da soma | T2 | Implementing |
-| RPTF-14 | P1: coluna Total | T2 | Implementing |
-| RPTF-15 | P1: negativo | T3 | Implementing |
-| RPTF-16 | P1: formulário preenchido | T4 | Implementing |
-| RPTF-17 | P1: limpar filtros | T4 | Implementing |
-| RPTF-18 | P1: sem transações | T3 | Implementing |
-| RPTF-19 | P1: período sem gasto | T2 | Implementing |
-| RPTF-20 | P1: links inalterados | T3 | Implementing |
-| RPTC-01 | P2: links de modo | T7 | Implementing |
-| RPTC-02 | P2: modo padrão | T1 | Implementing |
-| RPTC-03 | P2: alternar preserva filtro | T7 | Implementing |
-| RPTC-04 | P2: filtrar preserva modo | T7 | Implementing |
-| RPTC-05 | P2: composição | T9 | Implementing |
-| RPTC-06 | P2: evolução | T9 | Implementing |
-| RPTC-07 | P2: sem tabela no gráfico | T7 | Implementing |
-| RPTC-08 | P2: total igual | T6 | Implementing |
-| RPTC-09 | P2: tooltip com subcategorias | T9 | Implementing |
-| RPTC-10 | P2: tooltip simples | T9 | Implementing |
-| RPTC-11 | P2: sem JavaScript | T9 | Implementing |
-| RPTC-12 | P2: gráfico vazio | T7 | Implementing |
-| RPTC-13 | P2: dados no HTML | T7 | Implementing |
-| RPTC-14 | P2: "Outras" na evolução | T8 | Implementing |
+| RPTF-01 | P1: formulário | T5 | Verified |
+| RPTF-02 | P1: período default | T1 | Verified |
+| RPTF-03 | P1: meses do intervalo | T2 | Verified |
+| RPTF-04 | P1: mês inválido | T1 | Verified |
+| RPTF-05 | P1: um limite só | T1 | Verified |
+| RPTF-06 | P1: troca from/to | T1 | Verified |
+| RPTF-07 | P1: corte em 24 meses | T1 | Verified |
+| RPTF-08 | P1: id inválido ignorado | T1 | Verified |
+| RPTF-09 | P1: nenhum id válido | T1 | Verified |
+| RPTF-10 | P1: mãe inclui subcategorias | T1 | Verified |
+| RPTF-11 | P1: subcategoria sozinha | T2 | Verified |
+| RPTF-12 | P1: Sem categoria | T1 | Verified |
+| RPTF-13 | P1: escopo da soma | T2 | Verified |
+| RPTF-14 | P1: coluna Total | T2 | Verified |
+| RPTF-15 | P1: negativo | T3 | Verified |
+| RPTF-16 | P1: formulário preenchido | T4 | Verified |
+| RPTF-17 | P1: limpar filtros | T4 | Verified |
+| RPTF-18 | P1: sem transações | T3 | Verified |
+| RPTF-19 | P1: período sem gasto | T2 | Verified |
+| RPTF-20 | P1: links inalterados | T3 | Verified |
+| RPTC-01 | P2: links de modo | T7 | Verified |
+| RPTC-02 | P2: modo padrão | T1 | Verified |
+| RPTC-03 | P2: alternar preserva filtro | T7 | Verified |
+| RPTC-04 | P2: filtrar preserva modo | T7 | Verified |
+| RPTC-05 | P2: composição | T9 | Verified |
+| RPTC-06 | P2: evolução | T9 | Verified |
+| RPTC-07 | P2: sem tabela no gráfico | T7 | Verified |
+| RPTC-08 | P2: total igual | T6 | Verified |
+| RPTC-09 | P2: tooltip com subcategorias | T9 | Verified |
+| RPTC-10 | P2: tooltip simples | T9 | Verified |
+| RPTC-11 | P2: sem JavaScript | T9 | Verified |
+| RPTC-12 | P2: gráfico vazio | T7 | Verified |
+| RPTC-13 | P2: dados no HTML | T7 | Verified |
+| RPTC-14 | P2: "Outras" na evolução | T8 | Verified |
 
-**Coverage:** 34 total, 0 mapped to tasks, 33 unmapped ⚠️
+**Coverage:** 34 total, 34 mapped to tasks, 0 unmapped
 
 ---
 

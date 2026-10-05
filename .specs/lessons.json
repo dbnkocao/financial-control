@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 34,
+  "next_id": 39,
   "lessons": [
     {
       "id": "L-001",
@@ -610,6 +610,96 @@
       ],
       "created": "2026-10-03T02:16:38Z",
       "last_seen": "2026-10-03T02:16:38Z"
+    },
+    {
+      "id": "L-034",
+      "key": "gate_fail::scope every capybara find or click on a generic label to the feature s own container because layout chrome like the sidebar can render a control with the same text",
+      "text": "Scope every Capybara find or click on a generic label to the feature's own container, because layout chrome like the sidebar can render a control with the same text",
+      "signal": "gate_fail",
+      "scope": "system",
+      "status": "candidate",
+      "features": [
+        "report_filters"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec/system/report_filter_spec.rb:30 (system)"
+      ],
+      "created": "2026-10-05T01:35:46Z",
+      "last_seen": "2026-10-05T01:35:46Z"
+    },
+    {
+      "id": "L-035",
+      "key": "surviving_mutant::when the spec says how a negative amount appears in a chart tooltip or axis include a negative value in the browser test and assert its signed text",
+      "text": "When the spec says how a negative amount appears in a chart tooltip or axis, include a negative value in the browser test and assert its signed text",
+      "signal": "surviving_mutant",
+      "scope": "system",
+      "status": "candidate",
+      "features": [
+        "report_filters"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M24 app/javascript/controllers/chart_controller.js:19 (system)"
+      ],
+      "created": "2026-10-05T01:35:46Z",
+      "last_seen": "2026-10-05T01:35:46Z"
+    },
+    {
+      "id": "L-036",
+      "key": "spec_precision_gap::when an edge case says the behavior stays as today cite the existing requirement id and restate its exact rule instead of paraphrasing it",
+      "text": "When an edge case says the behavior stays as today, cite the existing requirement id and restate its exact rule instead of paraphrasing it",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "report_filters"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md Edge Cases line 141 (SP1) (spec)"
+      ],
+      "created": "2026-10-05T01:35:46Z",
+      "last_seen": "2026-10-05T01:35:46Z"
+    },
+    {
+      "id": "L-037",
+      "key": "spec_precision_gap::when a tooltip or breakdown lists parts filtered by a nonzero rule state whether each named part including the parent s own share is shown when it is zero",
+      "text": "When a tooltip or breakdown lists parts filtered by a nonzero rule, state whether each named part, including the parent's own share, is shown when it is zero",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "report_filters"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "RPTC-09 (SP2) (spec)"
+      ],
+      "created": "2026-10-05T01:35:46Z",
+      "last_seen": "2026-10-05T01:35:46Z"
+    },
+    {
+      "id": "L-038",
+      "key": "surviving_mutant::when a fix rewrites a requirement to state an exact outcome add an assertion for that exact value in the same fix not only for the surrounding behavior",
+      "text": "When a fix rewrites a requirement to state an exact outcome, add an assertion for that exact value in the same fix, not only for the surrounding behavior",
+      "signal": "surviving_mutant",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "report_filters"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M26 app/services/report_history.rb:21 (spec)"
+      ],
+      "created": "2026-10-05T01:40:34Z",
+      "last_seen": "2026-10-05T01:40:34Z"
     }
   ]
 }

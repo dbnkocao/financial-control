@@ -210,6 +210,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M14 app/controllers/transactions_controller.rb:44; spec/requests/transactions_spec.rb:738 (requests)
 - last seen: 2026-10-03T02:16:38Z
 
+### L-034 - Scope every Capybara find or click on a generic label to the feature's own container, because layout chrome like the sidebar can render a control with the same text
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `system` · harmful: 0
+- features: report_filters
+- evidence: spec/system/report_filter_spec.rb:30 (system)
+- last seen: 2026-10-05T01:35:46Z
+
+### L-035 - When the spec says how a negative amount appears in a chart tooltip or axis, include a negative value in the browser test and assert its signed text
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `system` · harmful: 0
+- features: report_filters
+- evidence: M24 app/javascript/controllers/chart_controller.js:19 (system)
+- last seen: 2026-10-05T01:35:46Z
+
+### L-036 - When an edge case says the behavior stays as today, cite the existing requirement id and restate its exact rule instead of paraphrasing it
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: report_filters
+- evidence: spec.md Edge Cases line 141 (SP1) (spec)
+- last seen: 2026-10-05T01:35:46Z
+
+### L-037 - When a tooltip or breakdown lists parts filtered by a nonzero rule, state whether each named part, including the parent's own share, is shown when it is zero
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: report_filters
+- evidence: RPTC-09 (SP2) (spec)
+- last seen: 2026-10-05T01:35:46Z
+
+### L-038 - When a fix rewrites a requirement to state an exact outcome, add an assertion for that exact value in the same fix, not only for the surrounding behavior
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: report_filters
+- evidence: M26 app/services/report_history.rb:21 (spec)
+- last seen: 2026-10-05T01:40:34Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

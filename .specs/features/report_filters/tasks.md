@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/report_filters/spec.md`
 **Design**: `.specs/features/report_filters/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ---
 
