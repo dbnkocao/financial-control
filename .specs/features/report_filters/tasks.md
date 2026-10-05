@@ -287,11 +287,11 @@ T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [ ] `vendor/javascript/chart.umd.min.js` (4.5.1) + `pin "chart.js", to: "chart.umd.min.js"`; controller usa `window.Chart`, remove o fallback, destrói o gráfico no `disconnect`
-- [ ] Composição `indexAxis: "y"`; evolução empilhada; eixo e tooltip em `Intl.NumberFormat("pt-BR", BRL)`; `afterLabel` com a quebra
-- [ ] `spec/system/report_chart_spec.rb`: com dados, abrir `/reports?view=chart`, ver os dois `canvas` desenhados (largura > 0) e o fallback ausente; clicar "Tabela" e ver a tabela com o mesmo período
-- [ ] Verificação manual do tooltip (Mercado → Hortifruti) registrada no commit ou no relatório
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec` + rubocop + brakeman (build)
+- [x] `vendor/javascript/chart.umd.min.js` (4.5.1) + `pin "chart.js", to: "chart.umd.min.js"`; controller usa `window.Chart`, remove o fallback, destrói o gráfico no `disconnect`
+- [x] Composição `indexAxis: "y"`; evolução empilhada; eixo e tooltip em `Intl.NumberFormat("pt-BR", BRL)`; `afterLabel` com a quebra
+- [x] `spec/system/report_chart_spec.rb`: com dados, abrir `/reports?view=chart`, ver os dois `canvas` desenhados (largura > 0) e o fallback ausente; clicar "Tabela" e ver a tabela com o mesmo período
+- [x] Tooltip (Mercado → Hortifruti) verificado no system spec pela API do Chart.js, e screenshot conferido à mão
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec` + rubocop + brakeman (build)
 
 **Tests**: system
 **Gate**: build

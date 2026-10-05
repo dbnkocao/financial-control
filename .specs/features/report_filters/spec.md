@@ -172,13 +172,13 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | RPTC-02 | P2: modo padrão | T1 | Implementing |
 | RPTC-03 | P2: alternar preserva filtro | T7 | Implementing |
 | RPTC-04 | P2: filtrar preserva modo | T7 | Implementing |
-| RPTC-05 | P2: composição | T6 | Implementing |
-| RPTC-06 | P2: evolução | T6 | Implementing |
+| RPTC-05 | P2: composição | T9 | Implementing |
+| RPTC-06 | P2: evolução | T9 | Implementing |
 | RPTC-07 | P2: sem tabela no gráfico | T7 | Implementing |
 | RPTC-08 | P2: total igual | T6 | Implementing |
-| RPTC-09 | P2: tooltip com subcategorias | T6 | Implementing |
-| RPTC-10 | P2: tooltip simples | T6 | Implementing |
-| RPTC-11 | P2: sem JavaScript | Design | Pending |
+| RPTC-09 | P2: tooltip com subcategorias | T9 | Implementing |
+| RPTC-10 | P2: tooltip simples | T9 | Implementing |
+| RPTC-11 | P2: sem JavaScript | T9 | Implementing |
 | RPTC-12 | P2: gráfico vazio | T7 | Implementing |
 | RPTC-13 | P2: dados no HTML | T7 | Implementing |
 | RPTC-14 | P2: "Outras" na evolução | T8 | Implementing |
