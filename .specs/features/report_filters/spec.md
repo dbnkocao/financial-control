@@ -124,7 +124,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 6. WHILE `view=chart` the system SHALL mostrar o gráfico "Gasto por mês" com uma barra por mês do período (`mm/aaaa`), empilhada por categoria de topo na ordem do AC 5, com zero nos meses sem gasto.
 7. WHILE `view=chart` the system SHALL não mostrar a tabela.
 8. The system SHALL fazer a soma das barras do gráfico "Gasto por categoria no período" igual ao total do período da tabela (RPTF-14) para o mesmo filtro.
-9. WHEN o usuário passa o mouse numa barra ou segmento de categoria mãe com gasto em subcategoria THEN o sistema SHALL mostrar no tooltip o total da mãe e, abaixo, a parte direta da mãe e cada subcategoria com valor diferente de zero, em `R$ 1.234,56`.
+9. WHEN o usuário passa o mouse numa barra ou segmento de categoria mãe com gasto em subcategoria THEN o sistema SHALL mostrar no tooltip o total da mãe e, abaixo, a parte direta da mãe e cada subcategoria, listando só as partes com valor diferente de zero (parte direta zero não aparece), em `R$ 1.234,56`.
 10. WHEN o usuário passa o mouse numa barra ou segmento de categoria sem gasto em subcategoria THEN o sistema SHALL mostrar no tooltip só o nome e o valor.
 11. IF o JavaScript ou a biblioteca de gráfico não carrega THEN o sistema SHALL mostrar "Ative o JavaScript para ver o gráfico ou use o modo Tabela." no lugar de cada gráfico.
 12. IF o período e as categorias filtradas não têm gasto WHILE `view=chart` THEN o sistema SHALL mostrar "Nenhum gasto no período" sem gráfico.
@@ -138,7 +138,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 ## Edge Cases
 
 - IF a única transação do período é transferência ou receita THEN o sistema SHALL mostrar "Nenhum gasto no período" (RPTF-19).
-- IF uma categoria tem gasto líquido zero no período inteiro THEN o sistema SHALL omitir a linha, como hoje (regra "hide categories with no net spending").
+- IF uma categoria tem gasto líquido zero em todos os meses do período THEN o sistema SHALL omitir a linha (regra REP-25 da slice `reports`); IF ela só soma zero entre meses (ex.: -R$ 1,00 num mês e +R$ 1,00 em outro) THEN o sistema SHALL manter a linha, com Total `R$ 0,00`.
 - WHEN o período tem um só mês THEN o sistema SHALL mostrar uma coluna de mês e a coluna Total com o mesmo valor.
 - IF a categoria filtrada é de tipo `transfer` ou `income` THEN o sistema SHALL ignorá-la (RPTF-08).
 

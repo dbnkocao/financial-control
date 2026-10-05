@@ -27,8 +27,10 @@ RSpec.describe "Report filter", type: :system do
     expect(page.all("tbody tr").map { |row| row.all("th, td").first.text }).to eq([ "Mercado", "— Hortifruti", "Total" ])
     expect(page.all("tbody tr").last.all("td").last.text).to eq("R$ 12,00")
 
-    find("button", text: "Categorias").click
-    expect(page).to have_checked_field("Mercado")
-    expect(page).to have_unchecked_field("Transporte")
+    within("form[action='#{reports_path}']") do
+      find("button", text: "Categorias").click
+      expect(page).to have_checked_field("Mercado")
+      expect(page).to have_unchecked_field("Transporte")
+    end
   end
 end

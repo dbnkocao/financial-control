@@ -8,7 +8,8 @@ RSpec.describe "Report chart", type: :system do
     groceries = create(:category, user: user, name: "Mercado")
     produce = create(:category, user: user, name: "Hortifruti", parent: groceries)
     transport = create(:category, user: user, name: "Transporte")
-    [ [ groceries, -1000, 7 ], [ produce, -700, 8 ], [ transport, -2000, 8 ] ].each do |category, cents, number|
+    refunds = create(:category, user: user, name: "Lazer")
+    [ [ groceries, -1000, 7 ], [ produce, -700, 8 ], [ transport, -2000, 8 ], [ refunds, 3000, 8 ] ].each do |category, cents, number|
       create(:transaction, import: import, account: account, category: category, category_source: "rule",
         amount_cents: cents, reference_month: Date.new(2026, number, 1))
     end
@@ -41,11 +42,17 @@ RSpec.describe "Report chart", type: :system do
     expect(tooltip.call("composition", 0, 1)).to eq([ "Mercado: R$ 17,00", "  Mercado: R$ 10,00", "  Hortifruti: R$ 7,00" ])
     expect(tooltip.call("composition", 0, 0)).to eq([ "Transporte: R$ 20,00" ])
     expect(tooltip.call("evolution", 1, 1)).to eq([ "Mercado: R$ 7,00", "  Hortifruti: R$ 7,00" ])
+    expect(tooltip.call("composition", 0, 2)).to eq([ "Lazer: -R$ 30,00" ])
+    expect(tooltip.call("evolution", 2, 1)).to eq([ "Lazer: -R$ 30,00" ])
+    plotted = page.evaluate_script(<<~JS)
+      window.Chart.getChart(document.querySelector("[data-chart-kind-value=composition] canvas")).data.datasets[0].data
+    JS
+    expect(plotted).to eq([ 20, 17, -30 ])
 
     click_on "Tabela"
 
     expect(page).to have_css("thead th", text: "07/2026")
     expect(page).to have_css("thead th", text: "08/2026")
-    expect(page.all("tbody tr").last.all("td").last.text).to eq("R$ 37,00")
+    expect(page.all("tbody tr").last.all("td").last.text).to eq("R$ 7,00")
   end
 end

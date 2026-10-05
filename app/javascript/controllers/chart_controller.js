@@ -24,8 +24,8 @@ export default class extends Controller {
   static values = { kind: String, data: Object }
 
   connect() {
-    this.fallbackTarget.hidden = true
     this.chart = new window.Chart(this.canvasTarget, this.kindValue === "evolution" ? this.evolution() : this.composition())
+    this.fallbackTarget.hidden = true
   }
 
   disconnect() {
