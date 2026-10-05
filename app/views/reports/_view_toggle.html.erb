@@ -1,0 +1,7 @@
+<div role="group" aria-label="Modo de visão" class="inline-flex overflow-hidden rounded-md text-sm font-medium shadow-sm ring-1 ring-gray-300">
+  <% { "table" => "Tabela", "chart" => "Gráfico" }.each do |view, text| %>
+    <%= link_to text, reports_path(filter.to_params(view: view)),
+          aria: { current: ("page" if filter.view == view) },
+          class: class_names("px-4 py-2", filter.view == view ? "bg-emerald-700 text-white" : "bg-white text-gray-700 hover:bg-gray-50") %>
+  <% end %>
+</div>

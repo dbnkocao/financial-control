@@ -234,9 +234,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Partials `_view_toggle` e `_charts`; controller monta `ReportChart` só em `view=chart`
-- [ ] Request spec cobre: links com `aria-current="page"` no modo atual; hrefs com `from`/`to` efetivos e `category_ids[]` válidos, mudando só `view`; `view=chart` sem tabela, com os dois títulos exatos e JSON igual a `ReportChart`; `view` inválido = tabela; formulário em modo gráfico com `view=chart` oculto; texto exato do fallback; "Nenhum gasto no período" em modo gráfico sem elemento de gráfico
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Partials `_view_toggle` e `_charts`; controller monta `ReportChart` só em `view=chart`
+- [x] Request spec cobre: links com `aria-current="page"` no modo atual; hrefs com `from`/`to` efetivos e `category_ids[]` válidos, mudando só `view`; `view=chart` sem tabela, com os dois títulos exatos e JSON igual a `ReportChart`; `view` inválido = tabela; formulário em modo gráfico com `view=chart` oculto; texto exato do fallback; "Nenhum gasto no período" em modo gráfico sem elemento de gráfico
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: request
 **Gate**: full

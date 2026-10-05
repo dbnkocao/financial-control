@@ -3,12 +3,15 @@
 <h1 class="text-2xl font-bold">Relatórios</h1>
 
 <% if @imported %>
+  <%= render "view_toggle", filter: @filter %>
   <%= render "filter", filter: @filter, categories: @categories %>
 
   <% if @history.empty? %>
     <%= empty_state_tag "Nenhum gasto no período" do %>
       <%= link_button_tag "Limpar filtros", reports_path(view: @filter.view) %>
     <% end %>
+  <% elsif @filter.chart? %>
+    <%= render "charts", chart: @chart %>
   <% else %>
     <%= render "table", history: @history %>
   <% end %>

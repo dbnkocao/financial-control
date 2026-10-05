@@ -418,6 +418,87 @@ RSpec.describe "Reports", type: :request do
     end
   end
 
+  describe "GET /reports view modes" do
+    let(:produce) { create(:category, user: user, name: "Hortifruti", parent: groceries) }
+    let(:fallback) { "Ative o JavaScript para ver o gráfico ou use o modo Tabela." }
+
+    before do
+      transaction(-1000, category: groceries, reference_month: Date.new(2026, 7, 1))
+      transaction(-700, category: produce, reference_month: Date.new(2026, 8, 1))
+      transaction(-2000, category: transport, reference_month: Date.new(2026, 8, 1))
+    end
+
+    def chart_data(kind)
+      JSON.parse(css_select("[data-controller=chart][data-chart-kind-value=#{kind}]").first["data-chart-data-value"])
+    end
+
+    def expected_chart(params)
+      filter = ReportFilter.new(user, **params)
+      chart = ReportChart.new(ReportHistory.new(user, filter))
+      { "composition" => JSON.parse(chart.composition.to_json), "evolution" => JSON.parse(chart.evolution.to_json) }
+    end
+
+    it "links Tabela and Gráfico, marking the table as current by default" do
+      get reports_path(from: "2026-07", to: "2026-08")
+
+      assert_select "[role=group] a[aria-current=page]", text: "Tabela"
+      assert_select "[role=group] a:not([aria-current])", text: "Gráfico"
+      assert_select "table"
+      assert_select "[data-controller=chart]", count: 0
+    end
+
+    it "shows the table for an unknown view" do
+      get reports_path(from: "2026-07", to: "2026-08", view: "pizza")
+
+      assert_select "[role=group] a[aria-current=page]", text: "Tabela"
+      assert_select "table"
+    end
+
+    it "switches the view keeping the effective period and the valid categories" do
+      get reports_path(from: "2026-08", to: "2026-07", category_ids: [ groceries.id.to_s, "999999", "none" ])
+
+      assert_select "[role=group] a[href=?]", reports_path(from: "2026-07", to: "2026-08", category_ids: [ groceries.id.to_s, "none" ], view: "chart"), text: "Gráfico"
+      assert_select "[role=group] a[href=?]", reports_path(from: "2026-07", to: "2026-08", category_ids: [ groceries.id.to_s, "none" ], view: "table"), text: "Tabela"
+    end
+
+    it "shows both charts with the embedded data and no table in chart view" do
+      params = { from: "2026-07", to: "2026-08", view: "chart" }
+
+      get reports_path(params)
+
+      assert_select "[role=group] a[aria-current=page]", text: "Gráfico"
+      assert_select "table", count: 0
+      assert_select "h2", text: "Gasto por categoria no período"
+      assert_select "h2", text: "Gasto por mês"
+      expect(chart_data("composition")).to eq(expected_chart(params)["composition"])
+      expect(chart_data("evolution")).to eq(expected_chart(params)["evolution"])
+      expect(chart_data("composition")).to eq(
+        "labels" => [ "Transporte", "Mercado" ],
+        "values" => [ 2000, 1700 ],
+        "breakdowns" => [ [], [ { "label" => "Mercado", "cents" => 1000 }, { "label" => "Hortifruti", "cents" => 700 } ] ]
+      )
+    end
+
+    it "shows the fallback text inside each chart" do
+      get reports_path(from: "2026-07", to: "2026-08", view: "chart")
+
+      assert_select "[data-controller=chart] p", text: fallback, count: 2
+    end
+
+    it "keeps the chart view in the filter form" do
+      get reports_path(from: "2026-07", to: "2026-08", view: "chart")
+
+      assert_select "form input[type=hidden][name=view][value=chart]"
+    end
+
+    it "shows the no-spending empty state without charts in chart view" do
+      get reports_path(from: "2026-01", to: "2026-02", view: "chart")
+
+      assert_select "[data-component=empty-state] p", text: "Nenhum gasto no período"
+      assert_select "[data-controller=chart]", count: 0
+    end
+  end
+
   describe "GET /reports without transactions" do
     it "shows the empty state with a link to import, even when another user has transactions" do
       create(:transaction, reference_month: month)
