@@ -1,5 +1,9 @@
 class ReportChart
   UNCATEGORIZED_LABEL = "Sem categoria".freeze
+  OTHERS_LABEL = "Outras".freeze
+  # The categorical palette has 8 colors and never repeats one, so the evolution chart keeps
+  # 7 series and folds the rest into "Outras" (dataviz skill).
+  MAX_SERIES = 8
 
   Group = Data.define(:category, :subcategories)
 
@@ -18,13 +22,7 @@ class ReportChart
   def evolution
     {
       labels: months.map { |month| month.strftime("%m/%Y") },
-      datasets: groups.map do |group|
-        {
-          label: label(group.category),
-          values: months.map { |month| cents(group, [ month ]) },
-          breakdowns: months.map { |month| breakdown(group, [ month ]) }
-        }
-      end
+      datasets: series_groups.map { |group| dataset(group) } + others_datasets
     }
   end
 
@@ -40,6 +38,32 @@ class ReportChart
 
         top_level.map { |category| Group.new(category, children_by_parent_id[category&.id] || []) }
           .each_with_index.sort_by { |group, index| [ -cents(group, months), index ] }.map(&:first)
+      end
+    end
+
+    def series_groups = groups.size > MAX_SERIES ? groups.first(MAX_SERIES - 1) : groups
+
+    def dataset(group)
+      {
+        label: label(group.category),
+        values: months.map { |month| cents(group, [ month ]) },
+        breakdowns: months.map { |month| breakdown(group, [ month ]) }
+      }
+    end
+
+    def others_datasets
+      others = groups - series_groups
+
+      if others.any?
+        [ {
+          label: OTHERS_LABEL,
+          values: months.map { |month| others.sum { |group| cents(group, [ month ]) } },
+          breakdowns: months.map do |month|
+            others.map { |group| { label: label(group.category), cents: cents(group, [ month ]) } }.select { |part| part[:cents].nonzero? }
+          end
+        } ]
+      else
+        []
       end
     end
 

@@ -57,7 +57,7 @@ T3 → T4 → T5
 ### Phase 3: Gráficos
 
 ```
-T6 → T7 → T8
+T6 → T7 → T8 → T9
 ```
 
 ---
@@ -245,11 +245,38 @@ T6 → T7 → T8
 
 ---
 
-### T8: Chart.js e chart_controller
+### T8: "Outras" no gráfico de evolução
+
+**What**: `ReportChart#evolution` mantém as 7 primeiras categorias de topo e soma as demais em "Outras" quando há mais de 8.
+**Where**: `app/services/report_chart.rb`
+**Depends on**: T7
+**Reuses**: grupos já ordenados de `ReportChart`
+**Requirement**: RPTC-14
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `rails-dev`, `dataviz`
+
+**Done when**:
+
+- [x] Com 9 grupos, `evolution[:datasets]` tem 8 entradas: as 7 primeiras na ordem da composição e "Outras" com a soma das demais por mês
+- [x] Breakdown de "Outras" por mês lista cada categoria agrupada com valor ≠ 0
+- [x] Com exatamente 8 grupos nada é agrupado; `composition` nunca agrupa
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(reports): fold extra evolution chart categories into Outras`
+
+---
+
+### T9: Chart.js e chart_controller
 
 **What**: vendorizar Chart.js 4.5.1 UMD, pin no importmap e controller Stimulus que desenha composição e evolução com tooltip da quebra.
 **Where**: `app/javascript/controllers/chart_controller.js`
-**Depends on**: T7
+**Depends on**: T8
 **Reuses**: padrão dos controllers existentes; paleta da skill `dataviz`
 **Requirement**: RPTC-05, RPTC-06, RPTC-09, RPTC-10, RPTC-11
 
@@ -280,7 +307,7 @@ Phase 1 → Phase 2 → Phase 3
 
 Phase 1:  T1 ------→ T2
 Phase 2:  T3 ------→ T4 ------→ T5
-Phase 3:  T6 ------→ T7 ------→ T8
+Phase 3:  T6 ------→ T7 ------→ T8 ------→ T9
 ```
 
 ---
@@ -296,7 +323,8 @@ Phase 3:  T6 ------→ T7 ------→ T8
 | T5: System spec do filtro | 1 spec | ✅ Granular |
 | T6: ReportChart | 1 service | ✅ Granular |
 | T7: Modo gráfico no HTML | 2 partials + linha no controller (coesos) | ⚠️ OK, coeso |
-| T8: Chart.js + controller | pin + 1 controller | ⚠️ OK, coeso |
+| T8: "Outras" na evolução | 1 método de service | ✅ Granular |
+| T9: Chart.js + controller | pin + 1 controller | ⚠️ OK, coeso |
 
 ## Diagram-Definition Cross-Check
 
@@ -310,6 +338,7 @@ Phase 3:  T6 ------→ T7 ------→ T8
 | T6 | None (fase anterior) | início da Phase 3 | ✅ Match |
 | T7 | T6 | T6 → T7 | ✅ Match |
 | T8 | T7 | T7 → T8 | ✅ Match |
+| T9 | T8 | T8 → T9 | ✅ Match |
 
 ## Test Co-location Validation
 
@@ -322,4 +351,5 @@ Phase 3:  T6 ------→ T7 ------→ T8
 | T5 | Stimulus (disclosure existente) | system | system | ✅ OK |
 | T6 | Service | unit | unit | ✅ OK |
 | T7 | Controller / view | request | request | ✅ OK |
-| T8 | Stimulus / importmap | system | system | ✅ OK |
+| T8 | Service | unit | unit | ✅ OK |
+| T9 | Stimulus / importmap | system | system | ✅ OK |
