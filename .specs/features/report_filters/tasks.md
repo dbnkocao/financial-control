@@ -208,9 +208,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `composition` e `evolution` no formato do design
-- [ ] `spec/services/report_chart_spec.rb` cobre: subcategoria somada na mãe; ordem decrescente; empate na ordem por nome; "Sem categoria" como grupo; soma de `composition[:values]` = `history.period_total_cents`; mês sem gasto = 0 em cada dataset; datasets na ordem da composição; breakdown com parte direta + subcategorias ≠ 0; breakdown vazio sem subcategoria com gasto; breakdown por mês na evolução; valor negativo preservado
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
+- [x] `composition` e `evolution` no formato do design
+- [x] `spec/services/report_chart_spec.rb` cobre: subcategoria somada na mãe; ordem decrescente; empate na ordem por nome; "Sem categoria" como grupo; soma de `composition[:values]` = `history.period_total_cents`; mês sem gasto = 0 em cada dataset; datasets na ordem da composição; breakdown com parte direta + subcategorias ≠ 0; breakdown vazio sem subcategoria com gasto; breakdown por mês na evolução; valor negativo preservado
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
 
 **Tests**: unit
 **Gate**: quick
