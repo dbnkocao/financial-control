@@ -338,6 +338,86 @@ RSpec.describe "Reports", type: :request do
     end
   end
 
+  describe "GET /reports filter form" do
+    let!(:fruits) { create(:category, user: user, name: "Frutas", parent: groceries) }
+    let!(:transfer) { create(:category, user: user, name: "Transferência", kind: "transfer") }
+
+    before do
+      transport
+      transaction(-1000, category: groceries, reference_month: Date.new(2026, 8, 1))
+    end
+
+    def checkbox(value) = css_select("input[type=checkbox][name='category_ids[]'][value='#{value}']").first
+
+    it "has month fields De and Até, the Categorias panel, Filtrar and Limpar filtros in a GET form" do
+      get reports_path(from: "2026-07", to: "2026-09")
+
+      assert_select "form[action=?][method=get]", reports_path do
+        assert_select "label[for=from]", text: "De"
+        assert_select "input[type=month][name=from][value=?]", "2026-07"
+        assert_select "label[for=to]", text: "Até"
+        assert_select "input[type=month][name=to][value=?]", "2026-09"
+        assert_select "button[type=button][aria-controls=report_categories]", text: "Categorias"
+        assert_select "input[type=submit][value=?]", "Filtrar"
+        assert_select "a[href=?]", reports_path(view: "table"), text: "Limpar filtros"
+        assert_select "input[type=hidden][name=view][value=table]"
+      end
+    end
+
+    it "offers only the user's expense categories, parents then subcategories, and Sem categoria" do
+      create(:category, name: "Categoria alheia")
+
+      get reports_path(from: "2026-07", to: "2026-09")
+
+      labels = css_select("#report_categories label").map { |label| label.text.strip }
+      expect(labels).to eq([ "Mercado", "Frutas", "Transporte", "Sem categoria" ])
+      expect(checkbox(transfer.id)).to be_nil
+      expect(checkbox("none")).to be_present
+    end
+
+    it "checks only the valid chosen categories" do
+      other = create(:category, name: "Categoria alheia")
+
+      get reports_path(from: "2026-07", to: "2026-09", category_ids: [ groceries.id.to_s, "none", other.id.to_s, transfer.id.to_s ])
+
+      expect(checkbox(groceries.id)["checked"]).to eq("checked")
+      expect(checkbox("none")["checked"]).to eq("checked")
+      expect(checkbox(fruits.id)["checked"]).to be_nil
+      expect(checkbox(transport.id)["checked"]).to be_nil
+    end
+
+    it "fills De and Até with the swapped period" do
+      get reports_path(from: "2026-09", to: "2026-07")
+
+      assert_select "input[name=from][value=?]", "2026-07"
+      assert_select "input[name=to][value=?]", "2026-09"
+    end
+
+    it "fills De with the adjusted month when the range is longer than 24 months" do
+      get reports_path(from: "2023-01", to: "2026-09")
+
+      assert_select "input[name=from][value=?]", "2024-10"
+      expect(css_select("thead th").size).to eq(26)
+    end
+
+    it "answers 200 with the default period for a malformed month" do
+      travel_to Date.new(2026, 10, 4) do
+        get reports_path(from: "lixo", to: "2026-13")
+      end
+
+      expect(response).to have_http_status(:ok)
+      assert_select "input[name=from][value=?]", "2025-09"
+      assert_select "input[name=to][value=?]", "2026-08"
+    end
+
+    it "keeps the chart view in the hidden field and in Limpar filtros" do
+      get reports_path(from: "2026-07", to: "2026-09", view: "chart")
+
+      assert_select "form input[type=hidden][name=view][value=chart]"
+      assert_select "form a[href=?]", reports_path(view: "chart"), text: "Limpar filtros"
+    end
+  end
+
   describe "GET /reports without transactions" do
     it "shows the empty state with a link to import, even when another user has transactions" do
       create(:transaction, reference_month: month)

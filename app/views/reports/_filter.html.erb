@@ -1,0 +1,46 @@
+<%
+  field_classes = "block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+  label_classes = "block text-sm font-medium text-gray-700"
+%>
+
+<%= form_with url: reports_path, method: :get, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200" do %>
+  <%= hidden_field_tag :view, filter.view, id: nil %>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="space-y-1">
+      <%= label_tag :from, "De", class: label_classes %>
+      <%= month_field_tag :from, filter.from.strftime("%Y-%m"), class: field_classes %>
+    </div>
+    <div class="space-y-1">
+      <%= label_tag :to, "Até", class: label_classes %>
+      <%= month_field_tag :to, filter.to.strftime("%Y-%m"), class: field_classes %>
+    </div>
+    <div class="relative space-y-1" data-controller="disclosure"
+         data-disclosure-open-class="block" data-disclosure-closed-class="hidden">
+      <span class="<%= label_classes %>">Filtrar categorias</span>
+      <button type="button" data-disclosure-target="trigger" data-action="disclosure#toggle"
+              aria-expanded="false" aria-controls="report_categories" class="<%= field_classes %> text-left">Categorias</button>
+      <fieldset id="report_categories" data-disclosure-target="panel"
+                class="hidden absolute z-10 mt-1 max-h-72 w-full space-y-2 overflow-y-auto rounded-md bg-white p-3 shadow-lg ring-1 ring-gray-200">
+        <legend class="sr-only">Categorias</legend>
+        <% categories.each do |category| %>
+          <label class="flex items-center gap-2 text-sm text-gray-900 <%= "pl-6" if category.subcategory? %>">
+            <%= check_box_tag "category_ids[]", category.id, filter.selected_category_ids.include?(category.id),
+                  id: "category_ids_#{category.id}", class: "rounded border-gray-300 text-emerald-700 focus:ring-emerald-600" %>
+            <%= category.name %>
+          </label>
+        <% end %>
+        <label class="flex items-center gap-2 text-sm text-gray-900">
+          <%= check_box_tag "category_ids[]", ReportFilter::UNCATEGORIZED, filter.uncategorized_selected?,
+                id: "category_ids_none", class: "rounded border-gray-300 text-emerald-700 focus:ring-emerald-600" %>
+          Sem categoria
+        </label>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= submit_tag "Filtrar", name: nil, class: button_classes(:primary) %>
+    <%= link_to "Limpar filtros", reports_path(view: filter.view), class: "text-sm text-emerald-700 hover:underline" %>
+  </div>
+<% end %>

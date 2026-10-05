@@ -157,9 +157,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Formulário `GET` para `/reports` com `month_field_tag` `from`/`to`, checkboxes `category_ids[]` (só `expense`, mãe → subcategorias, "Sem categoria" = `none`), `view` oculto
-- [ ] Request spec cobre: campos e rótulos exatos; "De"/"Até" com período efetivo (inclusive após troca e após corte em 24 meses); checkboxes marcados só para ids válidos; categoria `transfer` e de outro usuário fora das opções; "Limpar filtros" aponta para `/reports?view=<atual>`; `from=lixo` responde 200
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Formulário `GET` para `/reports` com `month_field_tag` `from`/`to`, checkboxes `category_ids[]` (só `expense`, mãe → subcategorias, "Sem categoria" = `none`), `view` oculto
+- [x] Request spec cobre: campos e rótulos exatos; "De"/"Até" com período efetivo (inclusive após troca e após corte em 24 meses); checkboxes marcados só para ids válidos; categoria `transfer` e de outro usuário fora das opções; "Limpar filtros" aponta para `/reports?view=<atual>`; `from=lixo` responde 200
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: request
 **Gate**: full
