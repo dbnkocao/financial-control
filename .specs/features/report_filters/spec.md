@@ -52,7 +52,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | Sem JavaScript | o modo gráfico mostra "Ative o JavaScript para ver o gráfico ou use o modo Tabela." dentro do elemento do gráfico | design: dados ficam acessíveis no modo tabela | y |
 | "Limpar filtros" | volta a `/reports` mantendo só `view` | o modo é escolha de visão, não filtro | y |
 | Links da alternância | levam o `from` e `to` efetivos (já normalizados) e os `category_ids[]` válidos | o link reproduz exatamente a tela vista | y |
-| Mais de 8 categorias de topo no gráfico "Gasto por mês" | as 7 maiores do período mantêm série própria; as demais somam no segmento "Outras", cujo tooltip lista cada categoria agrupada com valor diferente de zero | paleta categórica tem 8 cores e não se repete (skill `dataviz`); escolha de Daniel em 2026-10-04 | y |
+| Mais de 8 categorias de topo no gráfico "Gasto por mês" | as 7 maiores do período mantêm série própria; as demais somam no segmento "Demais categorias" (não "Outras", que se confunde com a categoria padrão "Outros"), cujo tooltip lista cada categoria agrupada com valor diferente de zero | paleta categórica tem 8 cores e não se repete (skill `dataviz`); escolha de Daniel em 2026-10-04 | y |
 | Links de célula e cabeçalho de mês | inalterados (`/transactions?month=&category_id=` e `/reports/aaaa-mm`) | Boundary › Unchanged | y |
 
 **Open questions:** none - all resolved or logged above.
@@ -129,7 +129,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 11. IF o JavaScript ou a biblioteca de gráfico não carrega THEN o sistema SHALL mostrar "Ative o JavaScript para ver o gráfico ou use o modo Tabela." no lugar de cada gráfico.
 12. IF o período e as categorias filtradas não têm gasto WHILE `view=chart` THEN o sistema SHALL mostrar "Nenhum gasto no período" sem gráfico.
 13. The system SHALL entregar os dados dos gráficos já somados no HTML, sem endpoint JSON; o JavaScript só desenha e formata.
-14. IF o gráfico "Gasto por mês" tem mais de 8 categorias de topo (contando "Sem categoria") THEN o sistema SHALL manter as 7 primeiras na ordem do AC 5 e somar as demais no segmento "Outras", com tooltip listando cada categoria agrupada com valor diferente de zero naquele mês.
+14. IF o gráfico "Gasto por mês" tem mais de 8 categorias de topo (contando "Sem categoria") THEN o sistema SHALL manter as 7 primeiras na ordem do AC 5 e somar as demais no segmento "Demais categorias", com tooltip listando cada categoria agrupada com valor diferente de zero naquele mês.
 
 **Independent Test**: com o cenário do P1, abrir `/reports?view=chart&from=2026-07&to=2026-09`, ver os dois gráficos desenhados, passar o mouse na barra Mercado e ver a quebra Mercado/Hortifruti; clicar "Tabela" e ver o mesmo período.
 
@@ -181,7 +181,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 | RPTC-11 | P2: sem JavaScript | T9 | Verified |
 | RPTC-12 | P2: gráfico vazio | T7 | Verified |
 | RPTC-13 | P2: dados no HTML | T7 | Verified |
-| RPTC-14 | P2: "Outras" na evolução | T8 | Verified |
+| RPTC-14 | P2: "Demais categorias" na evolução | T8 | Verified |
 
 **Coverage:** 34 total, 34 mapped to tasks, 0 unmapped
 

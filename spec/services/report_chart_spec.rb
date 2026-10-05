@@ -123,17 +123,17 @@ RSpec.describe ReportChart do
     end
   end
 
-  describe "Outras in #evolution" do
+  describe "Demais categorias in #evolution" do
     def categories(count) = (1..count).map { |n| create(:category, user: user, name: format("Categoria %02d", n)) }
 
-    it "keeps the first 7 groups and folds the rest into Outras when there are more than 8" do
+    it "keeps the first 7 groups and folds the rest into Demais categorias when there are more than 8" do
       nine = categories(9)
       nine.each_with_index { |category, index| transaction(-(1000 - index * 10), category: category, reference_month: month(7)) }
       transaction(-5, category: nine[8], reference_month: month(8))
 
       datasets = chart.evolution[:datasets]
 
-      expect(datasets.map { |dataset| dataset[:label] }).to eq(nine.first(7).map(&:name) + [ "Outras" ])
+      expect(datasets.map { |dataset| dataset[:label] }).to eq(nine.first(7).map(&:name) + [ "Demais categorias" ])
       expect(datasets.last[:values]).to eq([ 930 + 920, 5, 0 ])
       expect(datasets.last[:breakdowns]).to eq([
         [ { label: "Categoria 08", cents: 930 }, { label: "Categoria 09", cents: 920 } ],
@@ -153,7 +153,7 @@ RSpec.describe ReportChart do
     it "does not fold exactly 8 groups" do
       categories(8).each { |category| transaction(-100, category: category, reference_month: month(7)) }
 
-      expect(chart.evolution[:datasets].map { |dataset| dataset[:label] }).not_to include("Outras")
+      expect(chart.evolution[:datasets].map { |dataset| dataset[:label] }).not_to include("Demais categorias")
       expect(chart.evolution[:datasets].size).to eq(8)
     end
 

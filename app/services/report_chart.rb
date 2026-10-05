@@ -1,8 +1,8 @@
 class ReportChart
   UNCATEGORIZED_LABEL = "Sem categoria".freeze
-  OTHERS_LABEL = "Outras".freeze
+  OTHERS_LABEL = "Demais categorias".freeze
   # The categorical palette has 8 colors and never repeats one, so the evolution chart keeps
-  # 7 series and folds the rest into "Outras" (dataviz skill).
+  # 7 series and folds the rest into "Demais categorias" (dataviz skill).
   MAX_SERIES = 8
 
   Group = Data.define(:category, :subcategories)
