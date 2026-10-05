@@ -147,7 +147,7 @@ O histórico `/reports` mostra sempre os 12 meses mais recentes com dado e todas
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| RPTF-01 | P1: formulário | T4 | Implementing |
+| RPTF-01 | P1: formulário | T5 | Implementing |
 | RPTF-02 | P1: período default | T1 | Implementing |
 | RPTF-03 | P1: meses do intervalo | T2 | Implementing |
 | RPTF-04 | P1: mês inválido | T1 | Implementing |

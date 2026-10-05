@@ -183,8 +183,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Painel abre pelo botão (disclosure), checkbox marcado, "Filtrar" leva à URL com `category_ids[]` e a tabela mostra só Mercado e Hortifruti
-- [ ] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
+- [x] Painel abre pelo botão (disclosure), checkbox marcado, "Filtrar" leva à URL com `category_ids[]` e a tabela mostra só Mercado e Hortifruti
+- [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: system
 **Gate**: full
