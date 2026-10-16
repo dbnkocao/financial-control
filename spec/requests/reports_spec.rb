@@ -414,11 +414,11 @@ RSpec.describe "Reports", type: :request do
       assert_select "input[name=to][value=?]", "2026-09"
     end
 
-    it "fills De with the adjusted month when the range is longer than 24 months" do
+    it "keeps De when the range is longer than 24 months" do
       get reports_path(from: "2023-01", to: "2026-09")
 
-      assert_select "input[name=from][value=?]", "2024-10"
-      expect(css_select("thead th").size).to eq(26)
+      assert_select "input[name=from][value=?]", "2023-01"
+      expect(css_select("thead th").size).to eq(47)
     end
 
     it "answers 200 with the default period for a malformed month" do

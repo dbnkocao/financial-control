@@ -1,6 +1,5 @@
 class ReportFilter
   DEFAULT_MONTHS = 12
-  MAX_MONTHS = 24
   VIEWS = %w[ table chart ].freeze
   UNCATEGORIZED = "none".freeze
 
@@ -44,9 +43,7 @@ class ReportFilter
       default_to = MonthlyReport.initial_month_for(@user, today: today)
       from ||= default_to.months_ago(DEFAULT_MONTHS - 1)
       to ||= default_to
-      from, to = to, from if from > to
-
-      [ [ from, to.months_ago(MAX_MONTHS - 1) ].max, to ]
+      from > to ? [ to, from ] : [ from, to ]
     end
 
     def selected_categories

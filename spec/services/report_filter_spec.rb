@@ -53,15 +53,11 @@ RSpec.describe ReportFilter do
         .to eq([ month(2026, 7), month(2026, 9) ])
     end
 
-    it "keeps the 24 months ending in to when the range is longer" do
+    it "keeps a range longer than 24 months" do
       result = filter(from: "2023-01", to: "2026-09")
 
-      expect([ result.from, result.to ]).to eq([ month(2024, 10), month(2026, 9) ])
-      expect(result.months.size).to eq(24)
-    end
-
-    it "keeps a range of exactly 24 months" do
-      expect(filter(from: "2024-10", to: "2026-09").from).to eq(month(2024, 10))
+      expect([ result.from, result.to ]).to eq([ month(2023, 1), month(2026, 9) ])
+      expect(result.months.size).to eq(45)
     end
   end
 
