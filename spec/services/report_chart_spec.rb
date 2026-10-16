@@ -123,6 +123,46 @@ RSpec.describe ReportChart do
     end
   end
 
+  describe "Demais categorias in #composition" do
+    def categories(count) = (1..count).map { |n| create(:category, user: user, name: format("Categoria %02d", n)) }
+
+    it "keeps the first 5 slices and folds the rest into Demais categorias when there are more than 6" do
+      seven = categories(7)
+      seven.each_with_index { |category, index| transaction(-(1000 - index * 10), category: category, reference_month: month(7)) }
+
+      composition = chart.composition
+
+      expect(composition[:labels]).to eq(seven.first(5).map(&:name) + [ "Demais categorias" ])
+      expect(composition[:values].last).to eq(950 + 940)
+      expect(composition[:breakdowns].last).to eq([ { label: "Categoria 06", cents: 950 }, { label: "Categoria 07", cents: 940 } ])
+      expect(composition[:others]).to be(true)
+    end
+
+    it "keeps the period total when folding" do
+      categories(9).each_with_index { |category, index| transaction(-(100 + index), category: category, reference_month: month(8)) }
+
+      expect(chart.composition[:values].sum).to eq(history.period_total_cents)
+    end
+
+    it "does not fold exactly 6 slices" do
+      categories(6).each { |category| transaction(-100, category: category, reference_month: month(7)) }
+
+      composition = chart.composition
+
+      expect(composition[:labels]).not_to include("Demais categorias")
+      expect(composition[:others]).to be(false)
+    end
+
+    it "gives a category the same rank in both charts" do
+      categories(9).each_with_index { |category, index| transaction(-(1000 - index * 10), category: category, reference_month: month(7)) }
+
+      pie = chart.composition[:labels].first(5)
+      lines = chart.evolution[:datasets].map { |dataset| dataset[:label] }.first(5)
+
+      expect(pie).to eq(lines)
+    end
+  end
+
   describe "Demais categorias in #evolution" do
     def categories(count) = (1..count).map { |n| create(:category, user: user, name: format("Categoria %02d", n)) }
 
@@ -134,6 +174,8 @@ RSpec.describe ReportChart do
       datasets = chart.evolution[:datasets]
 
       expect(datasets.map { |dataset| dataset[:label] }).to eq(nine.first(7).map(&:name) + [ "Demais categorias" ])
+      expect(datasets.last[:others]).to be(true)
+      expect(datasets.first(7).pluck(:others)).to all(be_nil)
       expect(datasets.last[:values]).to eq([ 930 + 920, 5, 0 ])
       expect(datasets.last[:breakdowns]).to eq([
         [ { label: "Categoria 08", cents: 930 }, { label: "Categoria 09", cents: 920 } ],
@@ -155,12 +197,6 @@ RSpec.describe ReportChart do
 
       expect(chart.evolution[:datasets].map { |dataset| dataset[:label] }).not_to include("Demais categorias")
       expect(chart.evolution[:datasets].size).to eq(8)
-    end
-
-    it "never folds the composition" do
-      categories(9).each { |category| transaction(-100, category: category, reference_month: month(7)) }
-
-      expect(chart.composition[:labels].size).to eq(9)
     end
   end
 end

@@ -1,8 +1,10 @@
 class ReportChart
   UNCATEGORIZED_LABEL = "Sem categoria".freeze
   OTHERS_LABEL = "Demais categorias".freeze
-  # The categorical palette has 8 colors and never repeats one, so the evolution chart keeps
-  # 7 series and folds the rest into "Demais categorias" (dataviz skill).
+  # A pie reads at a glance only up to 6 slices; the palette has 8 colors and never repeats one.
+  # Past those limits the smallest groups fold into "Demais categorias" (dataviz skill).
+  # Both charts rank groups the same way, so a category keeps its color in each.
+  PIE_SLICES = 6
   MAX_SERIES = 8
 
   Group = Data.define(:category, :subcategories)
@@ -12,17 +14,28 @@ class ReportChart
   end
 
   def composition
+    shown, others = fold(PIE_SLICES)
+    slices = shown.map { |group| { label: label(group.category), cents: cents(group, months), breakdown: breakdown(group, months) } }
+    if others.any?
+      slices << { label: OTHERS_LABEL, cents: others.sum { |group| cents(group, months) }, breakdown: others_breakdown(others, months) }
+    end
+
     {
-      labels: groups.map { |group| label(group.category) },
-      values: groups.map { |group| cents(group, months) },
-      breakdowns: groups.map { |group| breakdown(group, months) }
+      labels: slices.pluck(:label),
+      values: slices.pluck(:cents),
+      breakdowns: slices.pluck(:breakdown),
+      others: others.any?
     }
   end
 
   def evolution
+    shown, others = fold(MAX_SERIES)
+    datasets = shown.map { |group| dataset(group) }
+    datasets << others_dataset(others) if others.any?
+
     {
       labels: months.map { |month| month.strftime("%m/%Y") },
-      datasets: series_groups.map { |group| dataset(group) } + others_datasets
+      datasets: datasets
     }
   end
 
@@ -41,7 +54,13 @@ class ReportChart
       end
     end
 
-    def series_groups = groups.size > MAX_SERIES ? groups.first(MAX_SERIES - 1) : groups
+    def fold(limit)
+      if groups.size > limit
+        [ groups.first(limit - 1), groups.drop(limit - 1) ]
+      else
+        [ groups, [] ]
+      end
+    end
 
     def dataset(group)
       {
@@ -51,20 +70,17 @@ class ReportChart
       }
     end
 
-    def others_datasets
-      others = groups - series_groups
+    def others_dataset(others)
+      {
+        label: OTHERS_LABEL,
+        values: months.map { |month| others.sum { |group| cents(group, [ month ]) } },
+        breakdowns: months.map { |month| others_breakdown(others, [ month ]) },
+        others: true
+      }
+    end
 
-      if others.any?
-        [ {
-          label: OTHERS_LABEL,
-          values: months.map { |month| others.sum { |group| cents(group, [ month ]) } },
-          breakdowns: months.map do |month|
-            others.map { |group| { label: label(group.category), cents: cents(group, [ month ]) } }.select { |part| part[:cents].nonzero? }
-          end
-        } ]
-      else
-        []
-      end
+    def others_breakdown(others, months)
+      others.map { |group| { label: label(group.category), cents: cents(group, months) } }.select { |part| part[:cents].nonzero? }
     end
 
     def label(category) = category&.name || UNCATEGORIZED_LABEL

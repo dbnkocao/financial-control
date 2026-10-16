@@ -20,13 +20,17 @@ RSpec.describe "Report chart", type: :system do
 
     expect(page).to have_current_path(/view=chart/)
     expect(page).to have_css("h2", text: "Gasto por categoria no período")
-    expect(page).to have_css("h2", text: "Gasto por mês")
+    expect(page).to have_css("h2", text: "Evolução do gasto por categoria")
     expect(page).to have_no_text("Ative o JavaScript para ver o gráfico ou use o modo Tabela.")
     drawn = page.evaluate_script(<<~JS)
       Array.from(document.querySelectorAll("[data-controller=chart] canvas"))
         .map((canvas) => window.Chart.getChart(canvas) !== undefined && canvas.width > 0)
     JS
     expect(drawn).to eq([ true, true ])
+    types = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll("[data-controller=chart] canvas")).map((canvas) => window.Chart.getChart(canvas).config.type)
+    JS
+    expect(types).to eq([ "pie", "line" ])
     expect(page).to have_no_css("table")
 
     tooltip = ->(kind, dataset_index, index) do
@@ -44,10 +48,12 @@ RSpec.describe "Report chart", type: :system do
     expect(tooltip.call("evolution", 1, 1)).to eq([ "Mercado: R$ 7,00", "  Hortifruti: R$ 7,00" ])
     expect(tooltip.call("composition", 0, 2)).to eq([ "Lazer: -R$ 30,00" ])
     expect(tooltip.call("evolution", 2, 1)).to eq([ "Lazer: -R$ 30,00" ])
-    plotted = page.evaluate_script(<<~JS)
-      window.Chart.getChart(document.querySelector("[data-chart-kind-value=composition] canvas")).data.datasets[0].data
+    pie = <<~JS
+      window.Chart.getChart(document.querySelector("[data-chart-kind-value=composition] canvas"))
     JS
-    expect(plotted).to eq([ 20, 17, -30 ])
+    expect(page.evaluate_script("#{pie.strip}.data.datasets[0].data")).to eq([ 20, 17, 0 ])
+    legend = page.evaluate_script("#{pie.strip}.legend.legendItems.map((item) => item.text)")
+    expect(legend).to eq([ "Transporte", "Mercado" ])
 
     click_on "Tabela"
 

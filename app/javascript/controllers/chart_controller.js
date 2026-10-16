@@ -8,10 +8,12 @@ import "chart.js"
 //     <p data-chart-target="fallback">Ative o JavaScript...</p>
 //   </div>
 //
-// "composition" is one horizontal bar per label; "evolution" is one stacked bar per month.
-// Values arrive in cents; each bar or segment may carry a breakdown shown in the tooltip.
-// Categorical colors follow the dataviz reference palette, in its fixed order.
+// "composition" is a pie with one slice per label; "evolution" is one line per category across the months.
+// Values arrive in cents; each slice or point may carry a breakdown shown in the tooltip.
+// Categorical colors follow the dataviz reference palette, in its fixed order, so the same rank
+// gets the same color in both charts; "Demais categorias" is always the neutral gray.
 const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
+const OTHERS = "#9ca3af"
 const SURFACE = "#ffffff"
 const GRID = "#e5e7eb"
 const TEXT = "#374151"
@@ -33,29 +35,27 @@ export default class extends Controller {
     this.fallbackTarget.hidden = false
   }
 
+  // A slice cannot be negative, so a category with more refunds than spending is drawn as
+  // nothing and left out of the legend; its tooltip still shows the real total.
   composition() {
-    const { labels, values, breakdowns } = this.dataValue
+    const { labels, values, breakdowns, others } = this.dataValue
+    const colors = labels.map((_, index) => (others && index === labels.length - 1 ? OTHERS : PALETTE[index]))
 
     return {
-      type: "bar",
+      type: "pie",
       data: {
         labels,
-        datasets: [{ data: values.map((cents) => cents / 100), backgroundColor: PALETTE[0], borderRadius: 4, maxBarThickness: 28 }]
+        datasets: [{ data: values.map((cents) => Math.max(cents, 0) / 100), backgroundColor: colors, borderColor: SURFACE, borderWidth: 2 }]
       },
       options: this.options({
-        indexAxis: "y",
         plugins: {
-          legend: { display: false },
+          legend: { position: "bottom", labels: { color: TEXT, boxWidth: 12, filter: (item) => values[item.index] > 0 } },
           tooltip: {
             callbacks: {
               label: (context) => `${context.label}: ${money(values[context.dataIndex])}`,
               afterLabel: (context) => breakdownLines(breakdowns[context.dataIndex])
             }
           }
-        },
-        scales: {
-          x: { grid: { color: GRID }, ticks: { color: TEXT, callback: (value) => currency.format(value) } },
-          y: { grid: { display: false }, ticks: { color: TEXT } }
         }
       })
     }
@@ -65,20 +65,29 @@ export default class extends Controller {
     const { labels, datasets } = this.dataValue
 
     return {
-      type: "bar",
+      type: "line",
       data: {
         labels,
-        datasets: datasets.map((dataset, index) => ({
-          label: dataset.label,
-          data: dataset.values.map((cents) => cents / 100),
-          backgroundColor: PALETTE[index],
-          borderColor: SURFACE,
-          borderWidth: 2,
-          borderRadius: 4,
-          maxBarThickness: 48
-        }))
+        datasets: datasets.map((dataset, index) => {
+          const color = dataset.others ? OTHERS : PALETTE[index]
+
+          return {
+            label: dataset.label,
+            data: dataset.values.map((cents) => cents / 100),
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: 2,
+            borderCapStyle: "round",
+            borderJoinStyle: "round",
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBorderColor: SURFACE,
+            pointBorderWidth: 2
+          }
+        })
       },
       options: this.options({
+        interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { position: "bottom", labels: { color: TEXT, boxWidth: 12 } },
           tooltip: {
@@ -89,8 +98,8 @@ export default class extends Controller {
           }
         },
         scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { color: TEXT } },
-          y: { stacked: true, grid: { color: GRID }, ticks: { color: TEXT, callback: (value) => currency.format(value) } }
+          x: { grid: { display: false }, ticks: { color: TEXT } },
+          y: { grid: { color: GRID }, ticks: { color: TEXT, callback: (value) => currency.format(value) } }
         }
       })
     }

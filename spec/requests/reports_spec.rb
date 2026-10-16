@@ -490,13 +490,14 @@ RSpec.describe "Reports", type: :request do
       assert_select "[role=group] a[aria-current=page]", text: "Gráfico"
       assert_select "table", count: 0
       assert_select "h2", text: "Gasto por categoria no período"
-      assert_select "h2", text: "Gasto por mês"
+      assert_select "h2", text: "Evolução do gasto por categoria"
       expect(chart_data("composition")).to eq(expected_chart(params)["composition"])
       expect(chart_data("evolution")).to eq(expected_chart(params)["evolution"])
       expect(chart_data("composition")).to eq(
         "labels" => [ "Transporte", "Mercado" ],
         "values" => [ 2000, 1700 ],
-        "breakdowns" => [ [], [ { "label" => "Mercado", "cents" => 1000 }, { "label" => "Hortifruti", "cents" => 700 } ] ]
+        "breakdowns" => [ [], [ { "label" => "Mercado", "cents" => 1000 }, { "label" => "Hortifruti", "cents" => 700 } ] ],
+        "others" => false
       )
     end
 
