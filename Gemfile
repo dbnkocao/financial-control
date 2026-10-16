@@ -73,6 +73,8 @@ end
 gem "rails-i18n", "~> 8.1"
 
 gem "tailwindcss-rails", "~> 4.6"
+# 4.3.3 ships a Bun build that dies with "Illegal instruction" on older x86_64 CPUs.
+gem "tailwindcss-ruby", "4.3.2"
 
 group :test do
   gem "capybara", "~> 3.40"
