@@ -1,0 +1,5 @@
+#!/bin/bash -e
+
+bundle check > /dev/null || bundle install --jobs "$(nproc)"
+
+exec "${@}"
