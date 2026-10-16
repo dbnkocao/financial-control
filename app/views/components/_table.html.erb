@@ -1,9 +1,12 @@
-<div class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
-  <table class="w-full table-fixed break-words text-left text-sm">
+<%# With sticky_edges the first and last columns stay put while the ones between scroll sideways. %>
+<div class="<%= class_names("rounded-lg bg-white shadow-sm ring-1 ring-gray-200", sticky_edges ? "overflow-x-auto" : "overflow-hidden") %>">
+  <table class="<%= class_names("w-full text-left text-sm", sticky_edges ? "whitespace-nowrap" : "table-fixed break-words") %>">
     <thead class="bg-gray-50 text-gray-600">
       <tr>
-        <% headers.each do |header| %>
-          <th scope="col" class="px-4 py-3 font-semibold"><%= header %></th>
+        <% headers.each_with_index do |header, index| %>
+          <th scope="col" class="<%= class_names("px-4 py-3 font-semibold",
+            "sticky left-0 z-10 bg-gray-50 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-gray-200": sticky_edges && index.zero?,
+            "sticky right-0 z-10 bg-gray-50 after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-gray-200": sticky_edges && index == headers.size - 1) %>"><%= header %></th>
         <% end %>
       </tr>
     </thead>

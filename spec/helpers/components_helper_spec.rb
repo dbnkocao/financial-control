@@ -134,6 +134,20 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(table.css("th").map { |th| th.text.strip }).to eq([ "Nome", "Tipo" ])
       expect(table.at_css("tbody td").text).to eq("Nubank")
       expect(table["class"]).to include("break-words")
+      expect(table.css("th[class*=sticky]")).to be_empty
+    end
+
+    it "keeps cells on one line and pins the first and last columns when sticky_edges is set" do
+      html = fragment(helper.table_tag(headers: [ "Categoria", "08/2026", "Total" ], sticky_edges: true) { "" })
+
+      table = html.at_css("table")
+      expect(table.parent["class"]).to include("overflow-x-auto")
+      expect(table["class"]).to include("whitespace-nowrap")
+      expect(table["class"]).not_to include("break-words")
+      first, middle, last = table.css("th").map { |th| th["class"].split }
+      expect(first).to include("sticky", "left-0")
+      expect(middle).not_to include("sticky")
+      expect(last).to include("sticky", "right-0")
     end
   end
 

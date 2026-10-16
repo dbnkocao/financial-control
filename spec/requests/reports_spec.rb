@@ -200,6 +200,17 @@ RSpec.describe "Reports", type: :request do
       end
     end
 
+    it "pins the category and total cells of every row while the months scroll" do
+      get reports_path(period)
+
+      css_select("tbody tr").each do |row|
+        first, *months, last = row.css("th, td").map { |cell| cell["class"].split }
+        expect(first).to include("sticky", "left-0")
+        months.each { |classes| expect(classes).not_to include("sticky") }
+        expect(last).to include("sticky", "right-0")
+      end
+    end
+
     it "defaults to the 12 consecutive months ending in the most recent month with data" do
       travel_to Date.new(2026, 10, 4) do
         get reports_path

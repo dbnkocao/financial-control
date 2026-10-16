@@ -1,7 +1,9 @@
-<%= table_tag headers: [ "Categoria", *history.months.map { |month| link_to month.strftime("%m/%Y"), report_path(month_param(month)), class: "hover:underline" }, "Total" ] do %>
+<% first_cell = "sticky left-0 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-gray-200" %>
+<% last_cell = "sticky right-0 after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-gray-200" %>
+<%= table_tag sticky_edges: true, headers: [ "Categoria", *history.months.map { |month| link_to month.strftime("%m/%Y"), report_path(month_param(month)), class: "hover:underline" }, "Total" ] do %>
   <% history.rows.each do |category| %>
     <tr>
-      <td class="px-4 py-3 font-medium <%= "pl-8" if category&.subcategory? %>"><%= category ? category.select_label : "Sem categoria" %></td>
+      <td class="px-4 py-3 font-medium bg-white <%= first_cell %> <%= "pl-8" if category&.subcategory? %>"><%= category ? category.select_label : "Sem categoria" %></td>
       <% history.months.each do |month| %>
         <td class="px-4 py-3 text-right tabular-nums">
           <% if (cents = history.cell_cents(category, month)) %>
@@ -9,7 +11,7 @@
           <% end %>
         </td>
       <% end %>
-      <td class="px-4 py-3 text-right font-semibold tabular-nums">
+      <td class="px-4 py-3 text-right font-semibold tabular-nums bg-white <%= last_cell %>">
         <% if (cents = history.row_total_cents(category)) %>
           <%= money(cents) %>
         <% end %>
@@ -17,10 +19,10 @@
     </tr>
   <% end %>
   <tr class="bg-gray-50 font-semibold">
-    <th scope="row" class="px-4 py-3">Total</th>
+    <th scope="row" class="px-4 py-3 bg-gray-50 <%= first_cell %>">Total</th>
     <% history.months.each do |month| %>
       <td class="px-4 py-3 text-right tabular-nums"><%= money(history.total_cents(month)) %></td>
     <% end %>
-    <td class="px-4 py-3 text-right tabular-nums"><%= money(history.period_total_cents) %></td>
+    <td class="px-4 py-3 text-right tabular-nums bg-gray-50 <%= last_cell %>"><%= money(history.period_total_cents) %></td>
   </tr>
 <% end %>

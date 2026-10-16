@@ -30,8 +30,8 @@ module ComponentsHelper
     render layout: "components/card", locals: { width: width }, &block
   end
 
-  def table_tag(headers:, &block)
-    render layout: "components/table", locals: { headers: headers }, &block
+  def table_tag(headers:, sticky_edges: false, &block)
+    render layout: "components/table", locals: { headers: headers, sticky_edges: sticky_edges }, &block
   end
 
   def empty_state_tag(message, &block)
