@@ -160,10 +160,10 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | TEL-02 | P1 engine: chaves da linha | T1 | Implementing |
 | TEL-03 | P1 engine: timestamp e service | T1 | Implementing |
 | TEL-04 | P1 engine: nomes do Rails | T1 | Implementing |
-| TEL-05 | P1 engine: request_id | - | Pending |
-| TEL-06 | P1 engine: user_id | - | Pending |
+| TEL-05 | P1 engine: request_id | T3 | Implementing |
+| TEL-06 | P1 engine: user_id | T3 | Implementing |
 | TEL-07 | P1 engine: payload de error.reported | T2 | Implementing |
-| TEL-08 | P1 engine: exceção de ação uma vez | - | Pending |
+| TEL-08 | P1 engine: exceção de ação uma vez | T3 | Implementing |
 | TEL-09 | P1 engine: exceção de job uma vez | T2 | Implementing |
 | TEL-10 | P1 engine: erro tratado | T2 | Implementing |
 | TEL-11 | P1 engine: desligado sem service | T1 | Implementing |

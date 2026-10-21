@@ -136,9 +136,9 @@ T5
 
 **Done when**:
 
-- [ ] Middleware inserido depois de `ActionDispatch::RequestId` pelo engine; `app/models/current.rb` põe `user_id` ao atribuir a sessão
-- [ ] `spec/requests/telemetry_spec.rb` (telemetria ligada num diretório temporário) cobre: `GET /transactions` logado escreve `action_controller.request_completed` com `context.request_id` igual ao `X-Request-Id` e `context.user_id` igual ao id do usuário da sessão (com outro usuário criado antes e depois); `GET /session/new` sem sessão não tem `user_id`; login (`POST /session`) já leva `user_id` na `request_completed`; uma ação que lança exceção gera exatamente uma `error.reported` com `handled: false` e o mesmo `request_id` da `request_completed`
-- [ ] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec`
+- [x] Middleware inserido depois de `ActionDispatch::RequestId` pelo engine; `app/models/current.rb` põe `user_id` ao atribuir a sessão
+- [x] `spec/requests/telemetry_spec.rb` (telemetria ligada num diretório temporário) cobre: `GET /transactions` logado escreve `action_controller.request_completed` com `context.request_id` igual ao `X-Request-Id` e `context.user_id` igual ao id do usuário da sessão (com outro usuário criado antes e depois); `GET /session/new` sem sessão não tem `user_id`; login (`POST /session`) já leva `user_id` na `request_completed`; uma ação que lança exceção gera exatamente uma `error.reported` com `handled: false` e o mesmo `request_id` da `request_completed`
+- [x] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: request
 **Gate**: full

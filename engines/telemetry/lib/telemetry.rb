@@ -1,5 +1,6 @@
 require "telemetry/event_subscriber"
 require "telemetry/error_subscriber"
+require "telemetry/request_context"
 require "telemetry/engine"
 
 module Telemetry
