@@ -109,10 +109,10 @@ T5
 
 **Done when**:
 
-- [ ] `Telemetry.start` também assina o `ErrorSubscriber`, e `stop` remove a assinatura
-- [ ] `spec/telemetry/error_subscriber_spec.rb` cobre: `Rails.error.report(e, handled: true)` gera `error.reported` com `exception_class`, `message`, `handled: true`, `severity: "warning"`, `source` informado; `handled: false` gera `severity: "error"`; backtrace com 30 linhas sai com 20, limpo pelo cleaner; erro sem backtrace sai com `[]`; sem job no contexto, não há `job_class` nem `job_id`; o mesmo erro reportado duas vezes gera uma linha
-- [ ] `spec/jobs/telemetry_job_errors_spec.rb` cobre: job que lança exceção gera exatamente uma `error.reported` com `handled: false`, `job_class` e `job_id` do job
-- [ ] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec`
+- [x] `Telemetry.start` também assina o `ErrorSubscriber`, e `stop` remove a assinatura
+- [x] `spec/telemetry/error_subscriber_spec.rb` cobre: `Rails.error.report(e, handled: true)` gera `error.reported` com `exception_class`, `message`, `handled: true`, `severity: "warning"`, `source` informado; `handled: false` gera `severity: "error"`; backtrace com 30 linhas sai com 20, limpo pelo cleaner; erro sem backtrace sai com `[]`; sem job no contexto, não há `job_class` nem `job_id`; o mesmo erro reportado duas vezes gera uma linha
+- [x] `spec/jobs/telemetry_job_errors_spec.rb` cobre: job que lança exceção gera exatamente uma `error.reported` com `handled: false`, `job_class` e `job_id` do job
+- [x] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec`
 
 **Tests**: unit, job
 **Gate**: full

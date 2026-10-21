@@ -162,10 +162,10 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | TEL-04 | P1 engine: nomes do Rails | T1 | Implementing |
 | TEL-05 | P1 engine: request_id | - | Pending |
 | TEL-06 | P1 engine: user_id | - | Pending |
-| TEL-07 | P1 engine: payload de error.reported | - | Pending |
+| TEL-07 | P1 engine: payload de error.reported | T2 | Implementing |
 | TEL-08 | P1 engine: exceção de ação uma vez | - | Pending |
-| TEL-09 | P1 engine: exceção de job uma vez | - | Pending |
-| TEL-10 | P1 engine: erro tratado | - | Pending |
+| TEL-09 | P1 engine: exceção de job uma vez | T2 | Implementing |
+| TEL-10 | P1 engine: erro tratado | T2 | Implementing |
 | TEL-11 | P1 engine: desligado sem service | T1 | Implementing |
 | TEL-12 | P1 engine: falha de escrita sem laço | T1 | Implementing |
 | TEL-13 | P1 engine: campos filtrados | T1 | Implementing |
