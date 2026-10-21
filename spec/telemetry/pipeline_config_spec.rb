@@ -1,0 +1,56 @@
+require "rails_helper"
+
+RSpec.describe "Telemetry pipeline config" do
+  let(:compose) { YAML.load_file(Rails.root.join("compose.yaml")) }
+  let(:services) { compose.fetch("services") }
+  let(:alloy) { Rails.root.join("config/telemetry/config.alloy").read }
+  let(:datasources) { YAML.load_file(Rails.root.join("config/telemetry/grafana/provisioning/datasources/loki.yaml")).fetch("datasources") }
+  let(:loki) { YAML.load_file(Rails.root.join("config/telemetry/loki.yaml"), permitted_classes: [ Date ]) }
+
+  it "runs loki, alloy and grafana with exact image tags" do
+    expect(services.slice("loki", "alloy", "grafana").transform_values { it["image"] }).to eq(
+      "loki" => "grafana/loki:3.7.9", "alloy" => "grafana/alloy:v1.20.1", "grafana" => "grafana/grafana:13.2.4"
+    )
+  end
+
+  it "declares TELEMETRY_SERVICE web and jobs on the app services" do
+    expect(services.dig("web", "environment", "TELEMETRY_SERVICE")).to eq("web")
+    expect(services.dig("jobs", "environment", "TELEMETRY_SERVICE")).to eq("jobs")
+  end
+
+  it "publishes only Grafana among the telemetry services, on host port 3001 by default" do
+    expect(services.slice("loki", "alloy", "grafana").transform_values { it["ports"] }).to eq(
+      "loki" => nil, "alloy" => nil, "grafana" => [ "${GRAFANA_PORT:-3001}:3000" ]
+    )
+  end
+
+  it "keeps the Alloy read positions in a named volume and reads the app log directory read-only" do
+    expect(services.dig("alloy", "command")).to include("--storage.path=/var/lib/alloy/data")
+    expect(services.dig("alloy", "volumes")).to include("alloy_data:/var/lib/alloy/data", "./log:/var/log/app:ro")
+    expect(compose.fetch("volumes")).to include("alloy_data", "loki_data")
+  end
+
+  it "provisions the default Loki datasource with uid loki" do
+    expect(datasources).to contain_exactly(
+      include("name" => "Loki", "uid" => "loki", "type" => "loki", "url" => "http://loki:3100", "isDefault" => true)
+    )
+  end
+
+  it "opens Grafana to anonymous viewers and keeps admin/admin for editing" do
+    expect(services.dig("grafana", "environment")).to include(
+      "GF_AUTH_ANONYMOUS_ENABLED" => "true", "GF_AUTH_ANONYMOUS_ORG_ROLE" => "Viewer",
+      "GF_SECURITY_ADMIN_USER" => "admin", "GF_SECURITY_ADMIN_PASSWORD" => "admin"
+    )
+  end
+
+  it "labels lines only with service, taken from the file name, and name, falling back to unparsed" do
+    expect(alloy).to include(%(target_label  = "service"), %(regex         = ".*/([^/]+)\\\\.jsonl"))
+    expect(alloy.scan(/stage\.labels \{\s*values = \{([^}]*)\}/m).flatten.map(&:strip)).to eq([ %(name = "") ])
+    expect(alloy).to include(%({{ if .Value }}{{ .Value }}{{ else }}unparsed{{ end }}))
+    expect(alloy).to match(/stage\.label_drop \{\s*values = \["filename"\]/m)
+  end
+
+  it "turns off the automatic service_name label in Loki" do
+    expect(loki.dig("limits_config", "discover_service_name")).to eq([])
+  end
+end

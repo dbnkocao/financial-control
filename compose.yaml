@@ -23,6 +23,7 @@ services:
       DATABASE_HOST: db
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
+      TELEMETRY_SERVICE: web
     ports:
       - "3000:3000"
     volumes:
@@ -41,6 +42,7 @@ services:
       DATABASE_HOST: db
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
+      TELEMETRY_SERVICE: jobs
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
@@ -48,6 +50,40 @@ services:
       db:
         condition: service_healthy
 
+  loki:
+    image: grafana/loki:3.7.9
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./config/telemetry/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki_data:/loki
+
+  alloy:
+    image: grafana/alloy:v1.20.1
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./config/telemetry/config.alloy:/etc/alloy/config.alloy:ro
+      - ./log:/var/log/app:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:13.2.4
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./config/telemetry/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/telemetry/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - loki
+
 volumes:
   postgres_data:
   bundle:
+  loki_data:
+  alloy_data:

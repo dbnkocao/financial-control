@@ -163,10 +163,10 @@ T5
 
 **Done when**:
 
-- [ ] `config/telemetry/loki.yaml`, `config/telemetry/config.alloy`, `config/telemetry/grafana/provisioning/datasources/loki.yaml`, `config/telemetry/grafana/provisioning/dashboards/dashboards.yaml` como no design; imagens `grafana/loki:3.7.9`, `grafana/alloy:v1.20.1`, `grafana/grafana:13.2.4`; só a porta `3001:3000` exposta
-- [ ] `spec/telemetry/pipeline_config_spec.rb` cobre: `compose.yaml` tem os 3 serviços, as tags exatas, `TELEMETRY_SERVICE` `web`/`jobs`, só a porta 3001 publicada, volume de posições do Alloy; datasource uid `loki`, `isDefault`; env de acesso anônimo `Viewer`; `config.alloy` define labels só `service` e `name`, descarta `filename` e tem o fallback `unparsed`; `loki.yaml` desliga `discover_service_name`
-- [ ] Live check: `docker compose up -d`; 3 páginas logado → `{service="web", name="action_controller.request_completed"}` devolve 3 linhas; `/loki/api/v1/labels` lista só `service` e `name` (além de `__stream_shard__` interno, se houver); linha `não json` escrita à mão aparece com `name="unparsed"`; `docker compose stop alloy`, navegar, `start alloy` → as linhas chegam; `docker compose stop loki` → app responde 200; Grafana anônimo abre sem login e sem botão de editar
-- [ ] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/telemetry`
+- [x] `config/telemetry/loki.yaml`, `config/telemetry/config.alloy`, `config/telemetry/grafana/provisioning/datasources/loki.yaml`, `config/telemetry/grafana/provisioning/dashboards/dashboards.yaml` como no design; imagens `grafana/loki:3.7.9`, `grafana/alloy:v1.20.1`, `grafana/grafana:13.2.4`; só a porta `3001:3000` exposta
+- [x] `spec/telemetry/pipeline_config_spec.rb` cobre: `compose.yaml` tem os 3 serviços, as tags exatas, `TELEMETRY_SERVICE` `web`/`jobs`, só a porta 3001 publicada, volume de posições do Alloy; datasource uid `loki`, `isDefault`; env de acesso anônimo `Viewer`; `config.alloy` define labels só `service` e `name`, descarta `filename` e tem o fallback `unparsed`; `loki.yaml` desliga `discover_service_name`
+- [x] Live check: `docker compose up -d`; 3 páginas logado → `{service="web", name="action_controller.request_completed"}` devolve 3 linhas; `/loki/api/v1/labels` lista só `service` e `name` (além de `__stream_shard__` interno, se houver); linha `não json` escrita à mão aparece com `name="unparsed"`; `docker compose stop alloy`, navegar, `start alloy` → as linhas chegam; `docker compose stop loki` → app responde 200; Grafana anônimo abre sem login e sem botão de editar
+- [x] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/telemetry`
 
 **Tests**: unit (arquivo), manual
 **Gate**: quick

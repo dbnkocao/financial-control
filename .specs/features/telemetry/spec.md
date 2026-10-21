@@ -47,7 +47,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | Labels no Loki | exatamente `service` e `name`; a detecção automática de `service_name` do Loki é desligada e o label `filename` do Alloy é descartado | KD3 | y |
 | Linha que não é JSON | enviada com `service` do nome do arquivo e `name="unparsed"` | slice Log pipeline | y |
 | Acesso ao Grafana | anônimo com papel `Viewer`; login `admin`/`admin` para editar | design, default 1 da slice Log pipeline | y |
-| Portas no host | só o Grafana (`3001:3000`); Loki e Alloy ficam na rede interna do compose | nada além do Grafana precisa ser acessado do host | y |
+| Portas no host | só o Grafana (`${GRAFANA_PORT:-3001}:3000`); Loki e Alloy ficam na rede interna do compose | nada além do Grafana precisa ser acessado do host; `GRAFANA_PORT` existe porque a 3001 já estava em uso por outro projeto na máquina de Daniel | y |
 | Versões de imagem | tag exata para `grafana/loki`, `grafana/alloy` e `grafana/grafana`, conferida no Docker Hub na implementação | convenção do `compose.yaml` (`postgres:17`) | y |
 | Intervalo padrão do dashboard | últimas 24 horas, atualização a cada 30 s | o Goal fala em "últimas 24h" | y |
 | Nome da ação nos painéis | `<controller>#<action>` como o Rails entrega, ex. `TransactionsController#index` | KD7 | y |
@@ -169,13 +169,13 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | TEL-11 | P1 engine: desligado sem service | T1 | Implementing |
 | TEL-12 | P1 engine: falha de escrita sem laço | T1 | Implementing |
 | TEL-13 | P1 engine: campos filtrados | T1 | Implementing |
-| PIPE-01 | P1 pipeline: serviços no compose | - | Pending |
-| PIPE-02 | P1 pipeline: datasource provisionado | - | Pending |
-| PIPE-03 | P1 pipeline: Alloy retoma posição | - | Pending |
-| PIPE-04 | P1 pipeline: Loki fora do ar | - | Pending |
-| PIPE-05 | P1 pipeline: linha inválida | - | Pending |
-| PIPE-06 | P1 pipeline: labels service e name | - | Pending |
-| PIPE-07 | P1 pipeline: acesso ao Grafana | - | Pending |
+| PIPE-01 | P1 pipeline: serviços no compose | T4 | Implementing |
+| PIPE-02 | P1 pipeline: datasource provisionado | T4 | Implementing |
+| PIPE-03 | P1 pipeline: Alloy retoma posição | T4 | Implementing |
+| PIPE-04 | P1 pipeline: Loki fora do ar | T4 | Implementing |
+| PIPE-05 | P1 pipeline: linha inválida | T4 | Implementing |
+| PIPE-06 | P1 pipeline: labels service e name | T4 | Implementing |
+| PIPE-07 | P1 pipeline: acesso ao Grafana | T4 | Implementing |
 | DASH-01 | P1 dashboard: provisionado | - | Pending |
 | DASH-02 | P1 dashboard: três linhas | - | Pending |
 | DASH-03 | P1 dashboard: latência por ação | - | Pending |
