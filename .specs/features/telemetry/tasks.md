@@ -85,6 +85,7 @@ T5
 - [x] `spec/telemetry/event_subscriber_spec.rb` cobre: linha com exatamente as 7 chaves e `\n` no fim; `timestamp` `2026-10-21T14:03:07.123Z` a partir de um timestamp em ns fixo; `service`; `name`/`payload`/`tags`/`source_location` sem renomear; `context` com chave filtrada (`email`) vira `"[FILTERED]"`; payload com `password` chega `"[FILTERED]"` (via `Rails.event.notify`); diretório criado se ausente; arquivo apagado é recriado; escrita que lança `Errno::ENOSPC` não propaga, escreve `Rails.logger.error "Telemetry write failed: Errno::ENOSPC: No space left on device"` e não gera `error.reported`
 - [x] `spec/telemetry/telemetry_spec.rb` cobre: `service` nil e `""` não criam diretório nem arquivo e não escrevem `warn`; `"Web-1"` não cria nada e escreve `warn "Telemetry disabled: invalid TELEMETRY_SERVICE=Web-1"` uma vez; `"web"` assina e escreve; `stop` remove a assinatura
 - [x] `docker compose build web` passa
+- [x] Emenda (2026-10-21, checagem ao vivo da T4): eventos só de debug não são escritos (`telemetry_spec.rb`, contexto de debug mode)
 - [x] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/telemetry`
 
 **Tests**: unit

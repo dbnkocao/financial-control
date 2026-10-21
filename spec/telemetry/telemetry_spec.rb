@@ -48,6 +48,28 @@ RSpec.describe Telemetry do
     expect(line["payload"]).to eq("password" => "[FILTERED]", "amount" => 1)
   end
 
+  context "when Rails.event is in debug mode, as in development" do
+    before { Rails.event.debug_mode = true }
+    after { Rails.event.debug_mode = false }
+
+    it "skips debug-only events and keeps the others" do
+      described_class.start(service: "web", dir:)
+
+      Rails.event.debug("active_record.sql", sql: "SELECT 1")
+      Rails.event.notify("demo.happened", amount: 1)
+
+      names = dir.join("web.jsonl").readlines.map { JSON.parse(it)["name"] }
+      expect(names).to eq([ "demo.happened" ])
+    end
+
+    it "restores debug mode after stop" do
+      described_class.start(service: "web", dir:)
+      described_class.stop
+
+      expect(Rails.event.debug_mode?).to be(true)
+    end
+  end
+
   it "stops writing after stop" do
     described_class.start(service: "web", dir:)
     described_class.stop

@@ -35,7 +35,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | `TELEMETRY_SERVICE` em `RAILS_ENV=test` | ignorado; os specs ligam a telemetria por exemplo, num diretório temporário | o compose aplica a variável também a `docker compose run web rspec`, e a suíte não pode escrever em `log/telemetry/` | y |
 | Valor de `TELEMETRY_SERVICE` fora de `^[a-z][a-z0-9_]*$` | engine desligado e uma linha `Rails.logger.warn` "Telemetry disabled: invalid TELEMETRY_SERVICE=<valor>" | o valor vira nome de arquivo e label; vazio também desliga, sem aviso | y |
 | Arquivo de saída | `log/telemetry/<service>.jsonl`, diretório criado se não existe, escrita em append | design, default 2 da slice Telemetry | y |
-| Eventos escritos | todo evento recebido pelo `Rails.event`, sem filtro por nome | KD2: um evento nativo novo aparece sem mexer no engine | y |
+| Eventos escritos | todo evento recebido pelo `Rails.event`, sem filtro por nome, exceto os só de debug: o engine desliga `Rails.event.debug_mode` ao ligar e o restaura no `stop` | KD2: um evento nativo novo aparece sem mexer no engine; medido ao vivo em 2026-10-21, o polling do Solid Queue gerava ~200 linhas/min de SQL debug com o app parado (~170 MB/dia). Daniel escolheu ignorar | y |
 | `timestamp` | ISO 8601 UTC com milissegundos, ex. `2026-10-21T14:03:07.123Z`, a partir do timestamp do evento | KD2 | y |
 | `source_location` | objeto `{filepath, lineno, label}` como o Rails entrega, ou `null` | KD2; nomes do Rails, sem renomear | y |
 | `context.request_id` | igual ao header `X-Request-Id` da resposta, posto pelo engine antes de qualquer evento da requisição | design, default 3 da slice Telemetry | y |
@@ -81,7 +81,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 
 **Acceptance Criteria**:
 
-1. WHERE `TELEMETRY_SERVICE` tem um valor válido the system SHALL acrescentar uma linha JSON por evento recebido pelo `Rails.event` ao arquivo `log/telemetry/<TELEMETRY_SERVICE>.jsonl`, criando o diretório se ele não existe.
+1. WHERE `TELEMETRY_SERVICE` tem um valor válido the system SHALL acrescentar uma linha JSON por evento recebido pelo `Rails.event`, exceto os emitidos só em modo debug (`Rails.event.debug`, como `active_record.sql` e `action_view.render_*`), ao arquivo `log/telemetry/<TELEMETRY_SERVICE>.jsonl`, criando o diretório se ele não existe.
 2. The system SHALL escrever cada linha como um objeto JSON com exatamente as chaves `timestamp`, `service`, `name`, `payload`, `context`, `tags` e `source_location`, terminado por `\n`.
 3. The system SHALL escrever `timestamp` em ISO 8601 UTC com 3 casas de milissegundo e sufixo `Z` (ex. `2026-10-21T14:03:07.123Z`), e `service` igual ao valor de `TELEMETRY_SERVICE`.
 4. The system SHALL escrever `name`, `payload`, `tags` e `source_location` com os nomes e valores entregues pelo `Rails.event`, sem renomear chaves.
