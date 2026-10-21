@@ -80,3 +80,6 @@ group :test do
   gem "capybara", "~> 3.40"
   gem "capybara-playwright-driver", "~> 0.5"
 end
+
+# Writes Rails events and errors as JSON lines for Loki (engines/telemetry)
+gem "telemetry", path: "engines/telemetry"

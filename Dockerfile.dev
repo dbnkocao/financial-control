@@ -21,6 +21,7 @@ USER app
 WORKDIR /app
 
 COPY --chown=app:app Gemfile Gemfile.lock ./
+COPY --chown=app:app engines ./engines
 RUN bundle install --jobs "$(nproc)"
 
 # Installs gems added to the Gemfile after the image was built.

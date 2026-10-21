@@ -1,3 +1,9 @@
+PATH
+  remote: engines/telemetry
+  specs:
+    telemetry (0.1.0)
+      rails (>= 8.1)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -472,6 +478,7 @@ DEPENDENCIES
   stimulus-rails
   tailwindcss-rails (~> 4.6)
   tailwindcss-ruby (= 4.3.2)
+  telemetry!
   thruster
   turbo-rails
   tzinfo-data
@@ -622,6 +629,7 @@ CHECKSUMS
   tailwindcss-ruby (4.3.2-aarch64-linux-musl) sha256=f1c7e13f5c59b738ff737f8192d79624e2e7dd81fa23f71ae563f1831599af6e
   tailwindcss-ruby (4.3.2-x86_64-linux-gnu) sha256=47d30e115b518baccf81113e0ceef081df851a6feee457a24c06d7c1d4394183
   tailwindcss-ruby (4.3.2-x86_64-linux-musl) sha256=3f5d630cca7a5e43e20d5ea77f71045cf2ecef9138571f146ea29495706c28bc
+  telemetry (0.1.0)
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   thruster (0.1.26) sha256=6e45e807086b29d51404841bd1ad493b67cd95892fd65dc5afcdd32e82e94ce8
   thruster (0.1.26-aarch64-linux) sha256=2171cb34928c0250830008f535c4ab2ee57846cc3f5d3e96c3475f7b3de7a541

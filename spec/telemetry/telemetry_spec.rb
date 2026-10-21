@@ -1,0 +1,76 @@
+require "rails_helper"
+
+RSpec.describe Telemetry do
+  let(:dir) { Pathname(Dir.mktmpdir("telemetry")).join("telemetry") }
+
+  before { allow(Rails.logger).to receive(:warn) }
+
+  after do
+    described_class.stop
+    FileUtils.rm_rf(dir.dirname)
+  end
+
+  [ nil, "" ].each do |service|
+    it "stays off without writing or warning when TELEMETRY_SERVICE is #{service.inspect}" do
+      expect(described_class.start(service:, dir:)).to be_nil
+
+      Rails.event.notify("demo.happened", amount: 1)
+
+      expect(dir).not_to exist
+      expect(Rails.logger).not_to have_received(:warn)
+    end
+  end
+
+  it "stays off and warns once when TELEMETRY_SERVICE has an invalid value" do
+    expect(described_class.start(service: "Web-1", dir:)).to be_nil
+
+    Rails.event.notify("demo.happened", amount: 1)
+
+    expect(dir).not_to exist
+    expect(Rails.logger).to have_received(:warn).with("Telemetry disabled: invalid TELEMETRY_SERVICE=Web-1").once
+  end
+
+  it "writes every Rails event to <dir>/<service>.jsonl when the service is valid" do
+    described_class.start(service: "jobs", dir:)
+
+    Rails.event.notify("demo.happened", amount: 1)
+
+    line = JSON.parse(dir.join("jobs.jsonl").readlines.last)
+    expect(line).to include("service" => "jobs", "name" => "demo.happened", "payload" => { "amount" => 1 })
+  end
+
+  it "masks payload values whose key matches filter_parameters" do
+    described_class.start(service: "web", dir:)
+
+    Rails.event.notify("user.signed_up", password: "secret", amount: 1)
+
+    line = JSON.parse(dir.join("web.jsonl").readlines.last)
+    expect(line["payload"]).to eq("password" => "[FILTERED]", "amount" => 1)
+  end
+
+  it "stops writing after stop" do
+    described_class.start(service: "web", dir:)
+    described_class.stop
+
+    Rails.event.notify("demo.happened", amount: 1)
+
+    expect(dir).not_to exist
+  end
+
+  it "does not hand a failed write to Rails.error" do
+    reports = []
+    collector = Object.new.tap { |c| c.define_singleton_method(:report) { |error, **| reports << error } }
+    Rails.error.subscribe(collector)
+    allow(File).to receive(:open).and_call_original
+    allow(File).to receive(:open).with(dir.join("web.jsonl"), "a").and_raise(Errno::ENOSPC)
+    allow(Rails.logger).to receive(:error)
+    described_class.start(service: "web", dir:)
+
+    expect { Rails.event.notify("demo.happened", amount: 1) }.not_to raise_error
+
+    expect(reports).to be_empty
+    expect(Rails.logger).to have_received(:error).with("Telemetry write failed: Errno::ENOSPC: No space left on device").once
+  ensure
+    Rails.error.unsubscribe(collector)
+  end
+end

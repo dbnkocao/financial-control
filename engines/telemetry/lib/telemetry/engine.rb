@@ -1,0 +1,8 @@
+module Telemetry
+  class Engine < ::Rails::Engine
+    # Specs turn telemetry on per example, and compose sets TELEMETRY_SERVICE even for `docker compose run`.
+    config.after_initialize do
+      Telemetry.start(service: ENV["TELEMETRY_SERVICE"], dir: Rails.root.join("log/telemetry")) unless Rails.env.test?
+    end
+  end
+end
