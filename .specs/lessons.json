@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 39,
+  "next_id": 56,
   "lessons": [
     {
       "id": "L-001",
@@ -700,6 +700,316 @@
       ],
       "created": "2026-10-05T01:40:34Z",
       "last_seen": "2026-10-05T01:40:34Z"
+    },
+    {
+      "id": "L-039",
+      "key": "surviving_mutant::test the boot time wiring that reads environment variables and builds paths not only the method it calls",
+      "text": "Test the boot-time wiring that reads environment variables and builds paths, not only the method it calls",
+      "signal": "surviving_mutant",
+      "scope": "engine",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "E13, E15 engines/telemetry/lib/telemetry/engine.rb:9 (engine)",
+        "M1, M2 engines/telemetry/lib/telemetry/engine.rb:7, telemetry.rb:12 (round 2) (engine)"
+      ],
+      "created": "2026-10-22T13:52:16Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-040",
+      "key": "surviving_mutant::assert every path mount and url that links one service config to another not only the values each file sets",
+      "text": "Assert every path, mount and URL that links one service config to another, not only the values each file sets",
+      "signal": "surviving_mutant",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C3, C5, C6 config/telemetry/config.alloy:4,51 compose.yaml loki volumes (config)",
+        "N5 compose.yaml alloy config mount (round 2) (config)"
+      ],
+      "created": "2026-10-22T13:52:16Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-041",
+      "key": "surviving_mutant::assert every transformation a dashboard panel depends on including joins not only renames sort and limit",
+      "text": "Assert every transformation a dashboard panel depends on, including joins, not only renames, sort and limit",
+      "signal": "surviving_mutant",
+      "scope": "dashboard",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C4 config/telemetry/grafana/dashboards/financial-control.json joinByField (dashboard)"
+      ],
+      "created": "2026-10-22T13:52:16Z",
+      "last_seen": "2026-10-22T13:52:16Z"
+    },
+    {
+      "id": "L-042",
+      "key": "spec_precision_gap::when an acceptance criterion limits log labels state whether structured metadata counts as a label",
+      "text": "When an acceptance criterion limits log labels, state whether structured metadata counts as a label",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PIPE-06 (spec)"
+      ],
+      "created": "2026-10-22T13:52:16Z",
+      "last_seen": "2026-10-22T13:52:16Z"
+    },
+    {
+      "id": "L-043",
+      "key": "spec_precision_gap::when an acceptance criterion asks for a count per time unit on a chart state the query step so no interval is skipped",
+      "text": "When an acceptance criterion asks for a count per time unit on a chart, state the query step so no interval is skipped",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DASH-07 (spec)",
+        "DASH-09 (round 2) (spec)"
+      ],
+      "created": "2026-10-22T13:52:17Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-044",
+      "key": "surviving_mutant::assert each dashboard query s full expression including its range window and query type not only its prefix",
+      "text": "Assert each dashboard query's full expression, including its range window and query type, not only its prefix",
+      "signal": "surviving_mutant",
+      "scope": "dashboard",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N1, N2, N7, N8, N9 config/telemetry/grafana/dashboards/financial-control.json (round 2) (dashboard)"
+      ],
+      "created": "2026-10-22T14:28:20Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-045",
+      "key": "surviving_mutant::assert the panel display options a requirement depends on such as one bar per row not only the query",
+      "text": "Assert the panel display options a requirement depends on, such as one bar per row, not only the query",
+      "signal": "surviving_mutant",
+      "scope": "dashboard",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N3, N10 financial-control.json reduceOptions.values (round 2) (dashboard)",
+        "validation.md V5 V6 V7 financial-control.json:126,57,453 (DASH-04, DASH-03, DASH-10) (dashboard)"
+      ],
+      "created": "2026-10-22T14:28:20Z",
+      "last_seen": "2026-10-22T15:03:57Z"
+    },
+    {
+      "id": "L-046",
+      "key": "surviving_mutant::when a requirement says a field is shown assert it appears in the rendered output not only that it is extracted",
+      "text": "When a requirement says a field is shown, assert it appears in the rendered output, not only that it is extracted",
+      "signal": "surviving_mutant",
+      "scope": "dashboard",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N4 financial-control.json:462 line_format (round 2) (dashboard)"
+      ],
+      "created": "2026-10-22T14:28:20Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-047",
+      "key": "surviving_mutant::assert the log pipeline takes each line s timestamp from the event not from the time it is read",
+      "text": "Assert the log pipeline takes each line's timestamp from the event, not from the time it is read",
+      "signal": "surviving_mutant",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "N6 config/telemetry/config.alloy:37-40 stage.timestamp (round 2) (config)"
+      ],
+      "created": "2026-10-22T14:28:20Z",
+      "last_seen": "2026-10-22T14:28:20Z"
+    },
+    {
+      "id": "L-048",
+      "key": "surviving_mutant::assert how pipeline components connect each targets and forward to reference and the stage order not only that each component exists",
+      "text": "Assert how pipeline components connect, each targets and forward_to reference and the stage order, not only that each component exists",
+      "signal": "surviving_mutant",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md R3,R4,R5 (config/telemetry/config.alloy:18-35) (config)"
+      ],
+      "created": "2026-10-22T14:46:21Z",
+      "last_seen": "2026-10-22T14:46:21Z"
+    },
+    {
+      "id": "L-049",
+      "key": "surviving_mutant::test an input format rule with one invalid value per rule it enforces not one value that breaks several rules at once",
+      "text": "Test an input format rule with one invalid value per rule it enforces, not one value that breaks several rules at once",
+      "signal": "surviving_mutant",
+      "scope": "engine",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md R1,R2 (engines/telemetry/lib/telemetry.rb:7) (engine)"
+      ],
+      "created": "2026-10-22T14:46:21Z",
+      "last_seen": "2026-10-22T14:46:21Z"
+    },
+    {
+      "id": "L-050",
+      "key": "surviving_mutant::assert the panel level datasource of every dashboard panel not only the datasource of each query",
+      "text": "Assert the panel-level datasource of every dashboard panel, not only the datasource of each query",
+      "signal": "surviving_mutant",
+      "scope": "dashboard",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md R6 (financial-control.json:70) (dashboard)"
+      ],
+      "created": "2026-10-22T14:46:22Z",
+      "last_seen": "2026-10-22T14:46:22Z"
+    },
+    {
+      "id": "L-051",
+      "key": "ac_gap::when a test boots the real app to check a file it writes redirect the output away from directories the running stack reads",
+      "text": "When a test boots the real app to check a file it writes, redirect the output away from directories the running stack reads",
+      "signal": "ac_gap",
+      "scope": "engine",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md Fix 2 (spec/telemetry/telemetry_spec.rb:15-27) (engine)"
+      ],
+      "created": "2026-10-22T14:46:22Z",
+      "last_seen": "2026-10-22T14:46:22Z"
+    },
+    {
+      "id": "L-052",
+      "key": "surviving_mutant::assert every attribute of each log pipeline rule or the whole config file not only selected lines so one changed attribute cannot drop a label unseen",
+      "text": "Assert every attribute of each log pipeline rule, or the whole config file, not only selected lines, so one changed attribute cannot drop a label unseen",
+      "signal": "surviving_mutant",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md V2 config/telemetry/config.alloy:11 (PIPE-06) (config)"
+      ],
+      "created": "2026-10-22T15:03:57Z",
+      "last_seen": "2026-10-22T15:03:57Z"
+    },
+    {
+      "id": "L-053",
+      "key": "surviving_mutant::test an error path that must handle any exception with at least two unrelated exception classes not one",
+      "text": "Test an error path that must handle any exception with at least two unrelated exception classes, not one",
+      "signal": "surviving_mutant",
+      "scope": "engine",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md V3 engines/telemetry/lib/telemetry/event_subscriber.rb:13 (TEL-12) (engine)"
+      ],
+      "created": "2026-10-22T15:03:57Z",
+      "last_seen": "2026-10-22T15:03:57Z"
+    },
+    {
+      "id": "L-054",
+      "key": "surviving_mutant::assert a service s environment with eq not include so an added setting that breaks a required behavior fails the test",
+      "text": "Assert a service's environment with eq, not include, so an added setting that breaks a required behavior fails the test",
+      "signal": "surviving_mutant",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md V4 compose.yaml:76 (PIPE-07) (config)"
+      ],
+      "created": "2026-10-22T15:03:57Z",
+      "last_seen": "2026-10-22T15:03:57Z"
+    },
+    {
+      "id": "L-055",
+      "key": "ac_gap::when a requirement says a log shipper resends lines after its backend returns check the shipper s retry limit with an outage longer than its default retry budget",
+      "text": "When a requirement says a log shipper resends lines after its backend returns, check the shipper's retry limit with an outage longer than its default retry budget",
+      "signal": "ac_gap",
+      "scope": "config",
+      "status": "candidate",
+      "features": [
+        "telemetry"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G1 PIPE-04 (config/telemetry/config.alloy:49-53 loki.write default retries) (config)"
+      ],
+      "created": "2026-10-22T15:41:06Z",
+      "last_seen": "2026-10-22T15:41:06Z"
     }
   ]
 }

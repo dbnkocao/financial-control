@@ -108,12 +108,23 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-09-29
 - **Status**: active
 
+### AD-014
+- **Decision**: Monitoramento só em desenvolvimento. O engine `Telemetry` (Rails::Engine, gem local em `engines/telemetry`) assina `Rails.event` e `Rails.error`. Ele escreve uma linha JSON por evento em `log/telemetry/<TELEMETRY_SERVICE>.jsonl`, ignorando os eventos só de debug. O Grafana Alloy envia essas linhas ao Loki, só com os labels de índice `service` e `name`, e retenta sem limite. O Grafana tem o datasource e o dashboard "Financial Control" provisionados. Toda config de telemetria é fixada numa cópia revisada em `spec/fixtures/files/telemetry/`.
+- **Reason**: monitoramento estudado na pós; Daniel quis experimentar o Grafana e confirmou a discovery `.design/monitoramento-grafana.md` em 2026-10-21. O Rails 8.1 já emite os eventos de requisição e de job e reporta as exceções, então o engine só serializa.
+- **Trade-off**: o formato da linha é o contrato com o dashboard: renomear um campo exige reescrever as consultas. Não há métricas, traces, alertas nem produção. Mudar uma config de telemetria exige atualizar a cópia fixada junto.
+- **Scope**: telemetry (engine, `compose.yaml`, `config/telemetry/`, `Current`, os dois Dockerfiles)
+- **Date**: 2026-10-22
+- **Status**: active
+
 ## Handoff
 
-- **Updated**: 2026-10-05
-- **Done**: feature `report_filters` (`.design/relatorios-filtros-graficos.md` → `tlc-spec-driven` completo), T1-T9 + 2 fixes, Verifier PASS na rodada 3 (34/34 ACs, 27/27 mutações mortas), `.specs/features/report_filters/validation.md`. `/reports` filtra por intervalo de meses e por várias categorias, tem coluna Total e alterna tabela/gráfico (Chart.js 4.5.1 UMD vendorizado, `chart_controller.js`). Antes disso: as slices originais, `import_formats`, `subcategories`, `transaction_listing`, `categorization_modal`. 633 exemplos; rubocop e brakeman limpos. Nada foi enviado ao remoto.
-- **Since then (2026-10-05)**: a WIP de Daniel foi revisada e commitada: sidebar agrupada em Visão geral / Movimentação / Cadastros (`afb61ff`, `categories_dropdown_spec.rb` removido por testar o dropdown que saiu), formulário de formato de importação em pt-BR com dicas (`8309fd9`, `field_tag hint:`, `card_tag width:`), seed da conta XP (`c885e6c`). 637 exemplos, 0 falhas; rubocop e brakeman limpos. Working tree limpo.
-- **Next step**: CI e deploy (o rótulo do agrupamento do gráfico de evolução virou "Demais categorias" em 2026-10-05) (`.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
-- **Pending decisions (Daniel)**:
-  1. **Diferença negativa na fatura (IMP-36)**: `app/views/imports/_import.html.erb` mostra hoje "Diferença de R$ -12,34 entre o total da fatura e as linhas importadas". Alternativa: "As linhas importadas somam R$ 12,34 a mais que o total da fatura".
-  2. **Valores reais no histórico do git**: amostras reais foram trocadas nas fixtures (`2fa81e6`) e nos docs (`83c5c71`), mas continuam em commits antigos. Remover exige reescrever o histórico, antes do primeiro push e só com pedido explícito.
+- **Updated**: 2026-10-22
+- **Done**: feature `telemetry` (`.design/monitoramento-grafana.md` → `.specs/features/telemetry/`). Foram T1–T5 mais a emenda de debug events e as correções de 6 rodadas do Verifier, que terminou em PASS (32/32 ACs; 29/29 mutantes não equivalentes mortos; queda de 8 min do Loki sem perda). O relatório está em `.specs/features/telemetry/validation.md`. A suíte tem 722 exemplos, 0 falhas; rubocop e `bundle exec brakeman` limpos. Nada foi enviado ao remoto.
+- **Next step**: decidir com Daniel o merge de `telemetry` em `master`. Depois, o CI/deploy que estava pendente desde 2026-10-05.
+- **Blockers**: none
+- **Notes**:
+  - Porta 3001 ocupada nesta máquina pelo `agronomo-web`; subir com `GRAFANA_PORT=3030 docker compose up -d`.
+  - `bin/brakeman` sai com 5 só por exigir a versão 8.1.0 (`--ensure-latest`, pré-existente; branch do dependabot aberto).
+  - Lições candidatas L-039..L-055 registradas pelo Verifier (`.specs/LESSONS.md`).
+  - Pendências antigas (IMP-36, valores reais no histórico do git, CI em `main`) continuam abertas.
+- **Branch**: `telemetry`

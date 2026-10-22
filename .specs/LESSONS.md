@@ -240,6 +240,108 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M26 app/services/report_history.rb:21 (spec)
 - last seen: 2026-10-05T01:40:34Z
 
+### L-039 - Test the boot-time wiring that reads environment variables and builds paths, not only the method it calls
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `engine` · harmful: 0
+- features: telemetry
+- evidence: E13, E15 engines/telemetry/lib/telemetry/engine.rb:9 (engine) (+1 more)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-040 - Assert every path, mount and URL that links one service config to another, not only the values each file sets
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: C3, C5, C6 config/telemetry/config.alloy:4,51 compose.yaml loki volumes (config) (+1 more)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-041 - Assert every transformation a dashboard panel depends on, including joins, not only renames, sort and limit
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `dashboard` · harmful: 0
+- features: telemetry
+- evidence: C4 config/telemetry/grafana/dashboards/financial-control.json joinByField (dashboard)
+- last seen: 2026-10-22T13:52:16Z
+
+### L-042 - When an acceptance criterion limits log labels, state whether structured metadata counts as a label
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: telemetry
+- evidence: PIPE-06 (spec)
+- last seen: 2026-10-22T13:52:16Z
+
+### L-043 - When an acceptance criterion asks for a count per time unit on a chart, state the query step so no interval is skipped
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: telemetry
+- evidence: DASH-07 (spec) (+1 more)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-044 - Assert each dashboard query's full expression, including its range window and query type, not only its prefix
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `dashboard` · harmful: 0
+- features: telemetry
+- evidence: N1, N2, N7, N8, N9 config/telemetry/grafana/dashboards/financial-control.json (round 2) (dashboard)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-045 - Assert the panel display options a requirement depends on, such as one bar per row, not only the query
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `dashboard` · harmful: 0
+- features: telemetry
+- evidence: N3, N10 financial-control.json reduceOptions.values (round 2) (dashboard) (+1 more)
+- last seen: 2026-10-22T15:03:57Z
+
+### L-046 - When a requirement says a field is shown, assert it appears in the rendered output, not only that it is extracted
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `dashboard` · harmful: 0
+- features: telemetry
+- evidence: N4 financial-control.json:462 line_format (round 2) (dashboard)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-047 - Assert the log pipeline takes each line's timestamp from the event, not from the time it is read
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: N6 config/telemetry/config.alloy:37-40 stage.timestamp (round 2) (config)
+- last seen: 2026-10-22T14:28:20Z
+
+### L-048 - Assert how pipeline components connect, each targets and forward_to reference and the stage order, not only that each component exists
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: validation.md R3,R4,R5 (config/telemetry/config.alloy:18-35) (config)
+- last seen: 2026-10-22T14:46:21Z
+
+### L-049 - Test an input format rule with one invalid value per rule it enforces, not one value that breaks several rules at once
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `engine` · harmful: 0
+- features: telemetry
+- evidence: validation.md R1,R2 (engines/telemetry/lib/telemetry.rb:7) (engine)
+- last seen: 2026-10-22T14:46:21Z
+
+### L-050 - Assert the panel-level datasource of every dashboard panel, not only the datasource of each query
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `dashboard` · harmful: 0
+- features: telemetry
+- evidence: validation.md R6 (financial-control.json:70) (dashboard)
+- last seen: 2026-10-22T14:46:22Z
+
+### L-051 - When a test boots the real app to check a file it writes, redirect the output away from directories the running stack reads
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `engine` · harmful: 0
+- features: telemetry
+- evidence: validation.md Fix 2 (spec/telemetry/telemetry_spec.rb:15-27) (engine)
+- last seen: 2026-10-22T14:46:22Z
+
+### L-052 - Assert every attribute of each log pipeline rule, or the whole config file, not only selected lines, so one changed attribute cannot drop a label unseen
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: validation.md V2 config/telemetry/config.alloy:11 (PIPE-06) (config)
+- last seen: 2026-10-22T15:03:57Z
+
+### L-053 - Test an error path that must handle any exception with at least two unrelated exception classes, not one
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `engine` · harmful: 0
+- features: telemetry
+- evidence: validation.md V3 engines/telemetry/lib/telemetry/event_subscriber.rb:13 (TEL-12) (engine)
+- last seen: 2026-10-22T15:03:57Z
+
+### L-054 - Assert a service's environment with eq, not include, so an added setting that breaks a required behavior fails the test
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: validation.md V4 compose.yaml:76 (PIPE-07) (config)
+- last seen: 2026-10-22T15:03:57Z
+
+### L-055 - When a requirement says a log shipper resends lines after its backend returns, check the shipper's retry limit with an outage longer than its default retry budget
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `config` · harmful: 0
+- features: telemetry
+- evidence: validation.md G1 PIPE-04 (config/telemetry/config.alloy:49-53 loki.write default retries) (config)
+- last seen: 2026-10-22T15:41:06Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

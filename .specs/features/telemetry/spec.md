@@ -160,38 +160,38 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TEL-01 | P1 engine: arquivo por processo | T1 | Implementing |
-| TEL-02 | P1 engine: chaves da linha | T1 | Implementing |
-| TEL-03 | P1 engine: timestamp e service | T1 | Implementing |
-| TEL-04 | P1 engine: nomes do Rails | T1 | Implementing |
-| TEL-05 | P1 engine: request_id | T3 | Implementing |
-| TEL-06 | P1 engine: user_id | T3 | Implementing |
-| TEL-07 | P1 engine: payload de error.reported | T2 | Implementing |
-| TEL-08 | P1 engine: exceção de ação uma vez | T3 | Implementing |
-| TEL-09 | P1 engine: exceção de job uma vez | T2 | Implementing |
-| TEL-10 | P1 engine: erro tratado | T2 | Implementing |
-| TEL-11 | P1 engine: desligado sem service | T1 | Implementing |
-| TEL-12 | P1 engine: falha de escrita sem laço | T1 | Implementing |
-| TEL-13 | P1 engine: campos filtrados | T1 | Implementing |
-| PIPE-01 | P1 pipeline: serviços no compose | T4 | Implementing |
-| PIPE-02 | P1 pipeline: datasource provisionado | T4 | Implementing |
-| PIPE-03 | P1 pipeline: Alloy retoma posição | T4 | Implementing |
-| PIPE-04 | P1 pipeline: Loki fora do ar | T4 | Implementing |
-| PIPE-05 | P1 pipeline: linha inválida | T4 | Implementing |
-| PIPE-06 | P1 pipeline: labels service e name | T4 | Implementing |
-| PIPE-07 | P1 pipeline: acesso ao Grafana | T4 | Implementing |
-| DASH-01 | P1 dashboard: provisionado | T5 | Implementing |
-| DASH-02 | P1 dashboard: três linhas | T5 | Implementing |
-| DASH-03 | P1 dashboard: latência por ação | T5 | Implementing |
-| DASH-04 | P1 dashboard: ações mais lentas | T5 | Implementing |
-| DASH-05 | P1 dashboard: duração de jobs | T5 | Implementing |
-| DASH-06 | P1 dashboard: top 10 ações | T5 | Implementing |
-| DASH-07 | P1 dashboard: requisições por minuto | T5 | Implementing |
-| DASH-08 | P1 dashboard: status HTTP | T5 | Implementing |
-| DASH-09 | P1 dashboard: exceções por classe | T5 | Implementing |
-| DASH-10 | P1 dashboard: últimas exceções | T5 | Implementing |
-| DASH-11 | P1 dashboard: só labels service e name | T5 | Implementing |
-| DASH-12 | P1 dashboard: sem dados | T5 | Implementing |
+| TEL-01 | P1 engine: arquivo por processo | T1 | Verified |
+| TEL-02 | P1 engine: chaves da linha | T1 | Verified |
+| TEL-03 | P1 engine: timestamp e service | T1 | Verified |
+| TEL-04 | P1 engine: nomes do Rails | T1 | Verified |
+| TEL-05 | P1 engine: request_id | T3 | Verified |
+| TEL-06 | P1 engine: user_id | T3 | Verified |
+| TEL-07 | P1 engine: payload de error.reported | T2 | Verified |
+| TEL-08 | P1 engine: exceção de ação uma vez | T3 | Verified |
+| TEL-09 | P1 engine: exceção de job uma vez | T2 | Verified |
+| TEL-10 | P1 engine: erro tratado | T2 | Verified |
+| TEL-11 | P1 engine: desligado sem service | T1 | Verified |
+| TEL-12 | P1 engine: falha de escrita sem laço | T1 | Verified |
+| TEL-13 | P1 engine: campos filtrados | T1 | Verified |
+| PIPE-01 | P1 pipeline: serviços no compose | T4 | Verified |
+| PIPE-02 | P1 pipeline: datasource provisionado | T4 | Verified |
+| PIPE-03 | P1 pipeline: Alloy retoma posição | T4 | Verified |
+| PIPE-04 | P1 pipeline: Loki fora do ar | T4 | Verified |
+| PIPE-05 | P1 pipeline: linha inválida | T4 | Verified |
+| PIPE-06 | P1 pipeline: labels service e name | T4 | Verified |
+| PIPE-07 | P1 pipeline: acesso ao Grafana | T4 | Verified |
+| DASH-01 | P1 dashboard: provisionado | T5 | Verified |
+| DASH-02 | P1 dashboard: três linhas | T5 | Verified |
+| DASH-03 | P1 dashboard: latência por ação | T5 | Verified |
+| DASH-04 | P1 dashboard: ações mais lentas | T5 | Verified |
+| DASH-05 | P1 dashboard: duração de jobs | T5 | Verified |
+| DASH-06 | P1 dashboard: top 10 ações | T5 | Verified |
+| DASH-07 | P1 dashboard: requisições por minuto | T5 | Verified |
+| DASH-08 | P1 dashboard: status HTTP | T5 | Verified |
+| DASH-09 | P1 dashboard: exceções por classe | T5 | Verified |
+| DASH-10 | P1 dashboard: últimas exceções | T5 | Verified |
+| DASH-11 | P1 dashboard: só labels service e name | T5 | Verified |
+| DASH-12 | P1 dashboard: sem dados | T5 | Verified |
 
 **Coverage:** 32 total, 32 mapped to tasks, 0 unmapped
 
