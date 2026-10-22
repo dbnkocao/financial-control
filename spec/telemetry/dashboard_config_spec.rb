@@ -57,6 +57,7 @@ RSpec.describe "Financial Control dashboard config" do
     expect(exprs[1]).to include("count_over_time")
     expect(exprs[2]).to include("avg_over_time").and include("unwrap payload_db_runtime")
     expect(renames).to eq("route" => "Ação", "Value #A" => "p95 (ms)", "Value #B" => "Requisições", "Value #C" => "DB médio (ms)")
+    expect(table["transformations"].first).to eq("id" => "joinByField", "options" => { "byField" => "route", "mode" => "inner" })
     expect(table["transformations"]).to include(
       { "id" => "sortBy", "options" => { "sort" => [ { "field" => "p95 (ms)", "desc" => true } ] } },
       { "id" => "limit", "options" => { "limitField" => 10 } }

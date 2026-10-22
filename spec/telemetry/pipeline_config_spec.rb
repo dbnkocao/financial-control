@@ -63,6 +63,16 @@ RSpec.describe "Telemetry pipeline config" do
     expect(alloy).to match(/stage\.label_drop \{\s*values = \["filename"\]/m)
   end
 
+  it "tails the telemetry files of the mounted app log directory and pushes them to the loki service" do
+    expect(alloy).to include(%(path_targets = [{"__path__" = "/var/log/app/telemetry/*.jsonl"}]))
+    expect(alloy).to include(%(url = "http://loki:3100/loki/api/v1/push"))
+  end
+
+  it "runs Loki with the repository config" do
+    expect(services.dig("loki", "command")).to eq("-config.file=/etc/loki/loki.yaml")
+    expect(services.dig("loki", "volumes")).to contain_exactly("./config/telemetry/loki.yaml:/etc/loki/loki.yaml:ro", "loki_data:/loki")
+  end
+
   it "turns off the automatic service_name label in Loki" do
     expect(loki.dig("limits_config", "discover_service_name")).to eq([])
   end
