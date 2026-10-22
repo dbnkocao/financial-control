@@ -50,6 +50,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | Portas no host | só o Grafana (`${GRAFANA_PORT:-3001}:3000`); Loki e Alloy ficam na rede interna do compose | nada além do Grafana precisa ser acessado do host; `GRAFANA_PORT` existe porque a 3001 já estava em uso por outro projeto na máquina de Daniel | y |
 | Versões de imagem | tag exata para `grafana/loki`, `grafana/alloy` e `grafana/grafana`, conferida no Docker Hub na implementação | convenção do `compose.yaml` (`postgres:17`) | y |
 | Intervalo padrão do dashboard | últimas 24 horas, atualização a cada 30 s | o Goal fala em "últimas 24h" | y |
+| "Status HTTP" sem requisições numa classe ou no intervalo | a classe aparece com 0 (as quatro barras sempre presentes), inclusive num intervalo vazio | DASH-08 pede sempre as quatro classes; decisão de Daniel em 2026-10-22, após o Verifier apontar o conflito com DASH-12 | y |
 | Nome da ação nos painéis | `<controller>#<action>` como o Rails entrega, ex. `TransactionsController#index` | KD7 | y |
 | Como testar dashboard e pipeline | spec RSpec que lê os arquivos provisionados (JSON e YAML) e verifica estrutura e consultas; o comportamento ao vivo é verificado subindo o compose | LogQL não roda na suíte | y |
 
@@ -138,7 +139,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 9. The system SHALL mostrar em "Exceções" o painel de série temporal "Exceções por classe" com a contagem de `error.reported` por `exception_class` e `handled`.
 10. The system SHALL mostrar em "Exceções" o painel de logs "Últimas exceções" com as linhas `error.reported` do intervalo, mais recentes primeiro, exibindo `exception_class`, `message`, `backtrace`, `context.request_id`, `job_id` e `context.user_id`.
 11. The system SHALL consultar o Loki em todos os painéis só pelos labels `service` e `name`, extraindo os demais campos do corpo JSON.
-12. IF não há dados no intervalo THEN the system SHALL mostrar cada painel vazio no estado padrão do Grafana, sem erro de consulta.
+12. IF não há dados no intervalo THEN the system SHALL mostrar cada painel vazio no estado padrão do Grafana, sem erro de consulta, exceto "Status HTTP", que SHALL mostrar 0 nas quatro classes (DASH-08).
 
 **Independent Test**: com o compose no ar, navegar por 5 ações, forçar uma exceção numa ação e uma num `ImportJob`; o dashboard mostra as 5 ações no "Top 10", a latência das mesmas e as 2 exceções em "Últimas exceções".
 
