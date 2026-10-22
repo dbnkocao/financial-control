@@ -129,20 +129,22 @@ RSpec.describe Telemetry do
     expect(dir).not_to exist
   end
 
-  it "does not hand a failed write to Rails.error" do
-    reports = []
-    collector = Object.new.tap { |c| c.define_singleton_method(:report) { |error, **| reports << error } }
-    Rails.error.subscribe(collector)
-    allow(File).to receive(:open).and_call_original
-    allow(File).to receive(:open).with(dir.join("web.jsonl"), "a").and_raise(Errno::ENOSPC)
-    allow(Rails.logger).to receive(:error)
-    described_class.start(service: "web", dir:)
+  TelemetryHelpers::WRITE_FAILURES.each do |failure, logged|
+    it "does not hand a failed write to Rails.error when it raises #{failure.class}" do
+      reports = []
+      collector = Object.new.tap { |c| c.define_singleton_method(:report) { |error, **| reports << error } }
+      Rails.error.subscribe(collector)
+      allow(File).to receive(:open).and_call_original
+      allow(File).to receive(:open).with(dir.join("web.jsonl"), "a").and_raise(failure)
+      allow(Rails.logger).to receive(:error)
+      described_class.start(service: "web", dir:)
 
-    expect { Rails.event.notify("demo.happened", amount: 1) }.not_to raise_error
+      expect { Rails.event.notify("demo.happened", amount: 1) }.not_to raise_error
 
-    expect(reports).to be_empty
-    expect(Rails.logger).to have_received(:error).with("Telemetry write failed: Errno::ENOSPC: No space left on device").once
-  ensure
-    Rails.error.unsubscribe(collector)
+      expect(reports).to be_empty
+      expect(Rails.logger).to have_received(:error).with("Telemetry write failed: #{logged}").once
+    ensure
+      Rails.error.unsubscribe(collector)
+    end
   end
 end

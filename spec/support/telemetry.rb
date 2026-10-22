@@ -1,4 +1,11 @@
 module TelemetryHelpers
+  # Unrelated failure classes, so a rescue narrowed to one of them fails the spec.
+  WRITE_FAILURES = {
+    Errno::ENOSPC.new => "Errno::ENOSPC: No space left on device",
+    Errno::EACCES.new => "Errno::EACCES: Permission denied",
+    IOError.new("closed stream") => "IOError: closed stream"
+  }.freeze
+
   def telemetry_path = @telemetry_path
 
   def telemetry_lines(name = nil)

@@ -1,0 +1,53 @@
+// Ships log/telemetry/<service>.jsonl to Loki with only the service and name labels.
+
+local.file_match "telemetry" {
+  path_targets = [{"__path__" = "/var/log/app/telemetry/*.jsonl"}]
+}
+
+discovery.relabel "telemetry" {
+  targets = local.file_match.telemetry.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = ".*/([^/]+)\\.jsonl"
+    target_label  = "service"
+  }
+}
+
+loki.source.file "telemetry" {
+  targets    = discovery.relabel.telemetry.output
+  forward_to = [loki.process.telemetry.receiver]
+}
+
+loki.process "telemetry" {
+  stage.json {
+    expressions = {name = "", timestamp = ""}
+  }
+
+  // A line that is not JSON has no name and arrives as "unparsed".
+  stage.template {
+    source   = "name"
+    template = "{{ if .Value }}{{ .Value }}{{ else }}unparsed{{ end }}"
+  }
+
+  stage.labels {
+    values = {name = ""}
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -77,17 +77,19 @@ RSpec.describe Telemetry::EventSubscriber do
     expect(lines.size).to eq(1)
   end
 
-  context "when writing the line fails" do
-    before do
-      allow(File).to receive(:open).and_call_original
-      allow(File).to receive(:open).with(path, "a").and_raise(Errno::ENOSPC)
-      allow(Rails.logger).to receive(:error)
-    end
+  TelemetryHelpers::WRITE_FAILURES.each do |failure, logged|
+    context "when writing the line raises #{failure.class}" do
+      before do
+        allow(File).to receive(:open).and_call_original
+        allow(File).to receive(:open).with(path, "a").and_raise(failure)
+        allow(Rails.logger).to receive(:error)
+      end
 
-    it "does not raise and logs the failure" do
-      expect { subscriber.emit(event) }.not_to raise_error
+      it "does not raise and logs the failure" do
+        expect { subscriber.emit(event) }.not_to raise_error
 
-      expect(Rails.logger).to have_received(:error).with("Telemetry write failed: Errno::ENOSPC: No space left on device")
+        expect(Rails.logger).to have_received(:error).with("Telemetry write failed: #{logged}")
+      end
     end
   end
 end
