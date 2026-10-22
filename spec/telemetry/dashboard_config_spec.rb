@@ -134,6 +134,7 @@ RSpec.describe "Financial Control dashboard config" do
 
   it "queries the loki datasource and selects streams only by service and name" do
     expect(targets.map { it["datasource"] }.uniq).to eq([ { "type" => "loki", "uid" => "loki" } ])
+    expect(panels.reject { it["type"] == "row" }.map { it["datasource"] }.uniq).to eq([ { "type" => "loki", "uid" => "loki" } ])
 
     selectors = targets.flat_map { it["expr"].scan(/\{([a-z_]+="[^"]*"(?:, [a-z_]+="[^"]*")*)\}/).flatten }
     expect(selectors).not_to be_empty

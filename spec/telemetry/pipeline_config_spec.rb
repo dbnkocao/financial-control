@@ -81,6 +81,28 @@ RSpec.describe "Telemetry pipeline config" do
     expect(alloy).to match(/stage\.timestamp \{\s*source = "timestamp"\s*format = "RFC3339Nano"\s*\}/m)
   end
 
+  # Top-level Alloy blocks as { "kind \"label\"" => body }.
+  def alloy_blocks = alloy.scan(/^([a-z_.]+ "\w+") \{\n(.*?)^\}/m).to_h
+
+  it "wires file discovery → relabel → file source → process → write" do
+    blocks = alloy_blocks
+
+    expect(blocks.keys).to eq([
+      %(local.file_match "telemetry"), %(discovery.relabel "telemetry"), %(loki.source.file "telemetry"),
+      %(loki.process "telemetry"), %(loki.write "local")
+    ])
+    expect(blocks[%(discovery.relabel "telemetry")]).to match(/^  targets = local\.file_match\.telemetry\.targets$/)
+    expect(blocks[%(loki.source.file "telemetry")]).to match(/^  targets\s+= discovery\.relabel\.telemetry\.output$/)
+    expect(blocks[%(loki.source.file "telemetry")]).to match(/^  forward_to = \[loki\.process\.telemetry\.receiver\]$/)
+    expect(blocks[%(loki.process "telemetry")]).to match(/^  forward_to = \[loki\.write\.local\.receiver\]$/)
+  end
+
+  it "runs the process stages in the order that names unparsed lines before labelling them" do
+    stages = alloy_blocks[%(loki.process "telemetry")].scan(/^  stage\.(\w+) \{/).flatten
+
+    expect(stages).to eq(%w[json template labels timestamp label_drop])
+  end
+
   it "turns off the automatic service_name label in Loki" do
     expect(loki.dig("limits_config", "discover_service_name")).to eq([])
   end

@@ -12,19 +12,32 @@ RSpec.describe Telemetry do
   end
 
   describe "booting the app" do
-    let(:path) { Rails.root.join("log/telemetry/boot_check.jsonl") }
+    # Reports the boot result without emitting events, so nothing lands where the compose Alloy reads.
+    let(:probe) do
+      <<~RUBY
+        subscriber = Telemetry.event_subscriber
+        print JSON.generate(
+          subscribed: Rails.event.subscribers.any? { it[:subscriber].equal?(subscriber) },
+          service: subscriber&.instance_variable_get(:@service),
+          path: subscriber&.instance_variable_get(:@path).to_s
+        )
+      RUBY
+    end
 
-    after { FileUtils.rm_f(path) }
+    it "subscribes for TELEMETRY_SERVICE with log/telemetry when development boots, without writing" do
+      before = Rails.root.glob("log/telemetry/*")
 
-    it "writes events to log/telemetry/<TELEMETRY_SERVICE>.jsonl when development boots with TELEMETRY_SERVICE set" do
       output, status = Open3.capture2e(
         { "RAILS_ENV" => "development", "TELEMETRY_SERVICE" => "boot_check" },
-        "bin/rails", "runner", %(Rails.event.notify("boot.checked", ok: true)),
+        "bin/rails", "runner", probe,
         chdir: Rails.root.to_s
       )
 
       expect(status).to be_success, output
-      expect(path.readlines.map { JSON.parse(it).values_at("service", "name") }).to include([ "boot_check", "boot.checked" ])
+      expect(JSON.parse(output.lines.last)).to eq(
+        "subscribed" => true, "service" => "boot_check", "path" => Rails.root.join("log/telemetry/boot_check.jsonl").to_s
+      )
+      expect(Rails.root.glob("log/telemetry/*")).to eq(before)
     end
   end
 
@@ -55,13 +68,16 @@ RSpec.describe Telemetry do
     end
   end
 
-  it "stays off and warns once when TELEMETRY_SERVICE has an invalid value" do
-    expect(described_class.start(service: "Web-1", dir:)).to be_nil
+  # One value per rule of ^[a-z][a-z0-9_]*$: uppercase, a character outside [a-z0-9_], a leading digit.
+  [ "Web", "web-1", "1web" ].each do |service|
+    it "stays off and warns once when TELEMETRY_SERVICE is #{service.inspect}" do
+      expect(described_class.start(service:, dir:)).to be_nil
 
-    Rails.event.notify("demo.happened", amount: 1)
+      Rails.event.notify("demo.happened", amount: 1)
 
-    expect(dir).not_to exist
-    expect(Rails.logger).to have_received(:warn).with("Telemetry disabled: invalid TELEMETRY_SERVICE=Web-1").once
+      expect(dir).not_to exist
+      expect(Rails.logger).to have_received(:warn).with("Telemetry disabled: invalid TELEMETRY_SERVICE=#{service}").once
+    end
   end
 
   it "writes every Rails event to <dir>/<service>.jsonl when the service is valid" do
