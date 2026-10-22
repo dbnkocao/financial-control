@@ -4,9 +4,6 @@ module Telemetry
       app.middleware.insert_after ActionDispatch::RequestId, Telemetry::RequestContext
     end
 
-    # Specs turn telemetry on per example, and compose sets TELEMETRY_SERVICE even for `docker compose run`.
-    config.after_initialize do
-      Telemetry.start(service: ENV["TELEMETRY_SERVICE"], dir: Rails.root.join("log/telemetry")) unless Rails.env.test?
-    end
+    config.after_initialize { Telemetry.boot }
   end
 end

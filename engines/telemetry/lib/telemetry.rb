@@ -8,6 +8,11 @@ module Telemetry
 
   mattr_accessor :event_subscriber, :error_subscriber, :previous_debug_mode
 
+  # Specs turn telemetry on per example, and compose sets TELEMETRY_SERVICE even for `docker compose run`.
+  def self.boot(env: ENV, rails_env: Rails.env)
+    start(service: env["TELEMETRY_SERVICE"], dir: Rails.root.join("log/telemetry")) unless rails_env.test?
+  end
+
   def self.start(service:, dir:)
     if service.blank?
       nil

@@ -10,6 +10,22 @@ RSpec.describe Telemetry do
     FileUtils.rm_rf(dir.dirname)
   end
 
+  describe ".boot" do
+    before { allow(described_class).to receive(:start) }
+
+    it "starts with TELEMETRY_SERVICE and log/telemetry outside the test environment" do
+      described_class.boot(env: { "TELEMETRY_SERVICE" => "web" }, rails_env: "development".inquiry)
+
+      expect(described_class).to have_received(:start).with(service: "web", dir: Rails.root.join("log/telemetry"))
+    end
+
+    it "does not start in the test environment" do
+      described_class.boot(env: { "TELEMETRY_SERVICE" => "web" }, rails_env: "test".inquiry)
+
+      expect(described_class).not_to have_received(:start)
+    end
+  end
+
   [ nil, "" ].each do |service|
     it "stays off without writing or warning when TELEMETRY_SERVICE is #{service.inspect}" do
       expect(described_class.start(service:, dir:)).to be_nil
