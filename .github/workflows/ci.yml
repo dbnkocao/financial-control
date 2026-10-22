@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 jobs:
   scan_ruby:
@@ -65,3 +65,93 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: financial_control
+          POSTGRES_PASSWORD: financial_control
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready -U financial_control" --health-interval=2s --health-timeout=5s --health-retries=15
+
+    env:
+      RAILS_ENV: test
+      DATABASE_HOST: localhost
+      DATABASE_USERNAME: financial_control
+      DATABASE_PASSWORD: financial_control
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y poppler-utils
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare database
+        run: bin/rails db:test:prepare
+
+      - name: Run tests
+        run: bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"
+
+  system_test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: financial_control
+          POSTGRES_PASSWORD: financial_control
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready -U financial_control" --health-interval=2s --health-timeout=5s --health-retries=15
+
+    env:
+      RAILS_ENV: test
+      DATABASE_HOST: localhost
+      DATABASE_USERNAME: financial_control
+      DATABASE_PASSWORD: financial_control
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y poppler-utils
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Must match Playwright::COMPATIBLE_PLAYWRIGHT_VERSION of the playwright-ruby-client gem (AD-011).
+      - name: Install Playwright and Chromium
+        run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium
+
+      - name: Prepare database
+        run: bin/rails db:test:prepare
+
+      - name: Run system tests
+        run: bundle exec rspec spec/system
+
+      - name: Keep screenshots from failed system tests
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshots
+          path: tmp/capybara
+          if-no-files-found: ignore

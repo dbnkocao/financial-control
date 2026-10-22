@@ -120,7 +120,8 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 
 - **Updated**: 2026-10-22
 - **Done**: feature `telemetry` (`.design/monitoramento-grafana.md` → `.specs/features/telemetry/`). Foram T1–T5 mais a emenda de debug events e as correções de 6 rodadas do Verifier, que terminou em PASS (32/32 ACs; 29/29 mutantes não equivalentes mortos; queda de 8 min do Loki sem perda). O relatório está em `.specs/features/telemetry/validation.md`. A suíte tem 722 exemplos, 0 falhas; rubocop e `bundle exec brakeman` limpos. Merge fast-forward em `master` e push para `origin` em 2026-10-22 (`47a8e2f`).
-- **Next step**: CI/deploy, pendente desde 2026-10-05 (`.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
+- **CI (2026-10-22)**: `.github/workflows/ci.yml` dispara em `master` e em PRs, e ganhou os jobs `test` (RSpec sem `spec/system`, Postgres 17 como service, `poppler-utils`) e `system_test` (Node 24, `playwright@1.63.0` + Chromium, screenshots de falha em `tmp/capybara` como artifact). Brakeman foi para 8.1.0, mantendo o `--ensure-latest`. Os dois jobs foram ensaiados num container `ruby:4.0.7` limpo: 711 e 11 exemplos, 0 falhas.
+- **Next step**: ver o primeiro run do CI no GitHub (o `gh` local está logado em outra conta, sem acesso ao repositório); depois, o deploy.
 - **Blockers**: none
 - **Notes**:
   - Porta 3001 ocupada nesta máquina pelo `agronomo-web`; subir com `GRAFANA_PORT=3030 docker compose up -d`.
