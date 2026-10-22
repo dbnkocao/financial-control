@@ -138,7 +138,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 6. The system SHALL mostrar em "Mais acessadas" o painel "Top 10 ações" com as 10 ações `<controller>#<action>` de maior contagem de `action_controller.request_completed` no intervalo, em ordem decrescente.
 7. The system SHALL mostrar em "Mais acessadas" o painel de série temporal "Requisições por minuto" com a média de requisições por minuto de `action_controller.request_completed` em cada intervalo do gráfico, contando toda requisição do período em algum ponto, em qualquer zoom.
 8. The system SHALL mostrar em "Mais acessadas" o painel "Status HTTP" com a contagem de `action_controller.request_completed` agrupada em `2xx`, `3xx`, `4xx` e `5xx`.
-9. The system SHALL mostrar em "Exceções" o painel de série temporal "Exceções por classe" com a contagem de `error.reported` por `exception_class` e `handled`.
+9. The system SHALL mostrar em "Exceções" o painel de série temporal "Exceções por classe" com a contagem de `error.reported` por `exception_class` e `handled` em cada intervalo do gráfico, contando toda exceção do período em algum ponto, em qualquer zoom.
 10. The system SHALL mostrar em "Exceções" o painel de logs "Últimas exceções" com as linhas `error.reported` do intervalo, mais recentes primeiro, exibindo `exception_class`, `message`, `backtrace`, `context.request_id`, `job_id` e `context.user_id`.
 11. The system SHALL consultar o Loki em todos os painéis só pelos labels `service` e `name`, extraindo os demais campos do corpo JSON.
 12. IF não há dados no intervalo THEN the system SHALL mostrar cada painel vazio no estado padrão do Grafana, sem erro de consulta, exceto "Status HTTP", que SHALL mostrar 0 nas quatro classes (DASH-08).

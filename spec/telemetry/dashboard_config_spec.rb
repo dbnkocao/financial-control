@@ -108,6 +108,30 @@ RSpec.describe "Financial Control dashboard config" do
     )
   end
 
+  # Each query was checked against a live Loki; windows ($__range, $__interval, 1m) and query types matter.
+  it "uses exactly these queries, with their windows and query types" do
+    queries = panels.reject { it["type"] == "row" }.to_h do |p|
+      [ p["title"], p["targets"].map { [ it["queryType"], it["expr"] ] } ]
+    end
+
+    expect(queries).to eq(
+      'Latência por ação (p50/p95)' => [ [ 'range', 'quantile_over_time(0.5, {service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" | unwrap payload_duration_ms | __error__="" [$__interval]) by (route)' ], [ 'range', 'quantile_over_time(0.95, {service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" | unwrap payload_duration_ms | __error__="" [$__interval]) by (route)' ] ],
+      'Ações mais lentas' => [ [ 'instant', 'topk(10, quantile_over_time(0.95, {service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" | unwrap payload_duration_ms | __error__="" [$__range]) by (route))' ], [ 'instant', 'sum by (route) (count_over_time({service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" [$__range]))' ], [ 'instant', 'avg_over_time({service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" | unwrap payload_db_runtime | __error__="" [$__range]) by (route)' ] ],
+      'Duração de jobs (p95)' => [ [ 'range', 'quantile_over_time(0.95, {service="jobs", name="active_job.completed"} | json | unwrap payload_duration | __error__="" [$__interval]) by (payload_job_class)' ] ],
+      'Top 10 ações' => [ [ 'instant', 'sort_desc(topk(10, sum by (route) (count_over_time({service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" [$__range]))))' ] ],
+      'Requisições por minuto' => [ [ 'range', 'sum(rate({service="web", name="action_controller.request_completed"} | json | label_format route="{{.payload_controller}}#{{.payload_action}}" [$__interval])) * 60' ] ],
+      'Status HTTP' => [ [ 'instant', 'sum by (status_class) (count_over_time({service="web", name="action_controller.request_completed"} | json | label_format status_class="{{ substr 0 1 .payload_status }}xx" [$__range])) or label_replace(vector(0), "status_class", "2xx", "", "") or label_replace(vector(0), "status_class", "3xx", "", "") or label_replace(vector(0), "status_class", "4xx", "", "") or label_replace(vector(0), "status_class", "5xx", "", "")' ] ],
+      'Exceções por classe' => [ [ 'range', 'sum by (payload_exception_class, payload_handled) (count_over_time({name="error.reported"} | json [$__interval]))' ] ],
+      'Últimas exceções' => [ [ 'range', '{name="error.reported"} | json exception_class="payload.exception_class", message="payload.message", backtrace="payload.backtrace", request_id="context.request_id", user_id="context.user_id", job_id="payload.job_id" | line_format "{{.exception_class}}: {{.message}} | request_id={{.request_id}} job_id={{.job_id}} user_id={{.user_id}}\\n  {{ .backtrace | trimPrefix \\"[\\\\\\"\\" | trimSuffix \\"\\\\\\"]\\" | replace \\"\\\\\\",\\\\\\"\\" \\"\\\\n  \\" }}"' ] ]
+    )
+  end
+
+  it "draws one bar per row in Top 10 ações and Status HTTP" do
+    [ "Top 10 ações", "Status HTTP" ].each do |title|
+      expect(panel(title).dig("options", "reduceOptions")).to eq("calcs" => [ "lastNotNull" ], "values" => true, "fields" => "/^Value #A$/")
+    end
+  end
+
   it "queries the loki datasource and selects streams only by service and name" do
     expect(targets.map { it["datasource"] }.uniq).to eq([ { "type" => "loki", "uid" => "loki" } ])
 

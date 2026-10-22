@@ -26,7 +26,10 @@ RSpec.describe "Telemetry pipeline config" do
 
   it "keeps the Alloy read positions in a named volume and reads the app log directory read-only" do
     expect(services.dig("alloy", "command")).to include("--storage.path=/var/lib/alloy/data")
-    expect(services.dig("alloy", "volumes")).to include("alloy_data:/var/lib/alloy/data", "./log:/var/log/app:ro")
+    expect(services.dig("alloy", "volumes")).to contain_exactly(
+      "./config/telemetry/config.alloy:/etc/alloy/config.alloy:ro", "./log:/var/log/app:ro", "alloy_data:/var/lib/alloy/data"
+    )
+    expect(services.dig("alloy", "command")).to eq("run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data")
     expect(compose.fetch("volumes")).to include("alloy_data", "loki_data")
   end
 
@@ -71,6 +74,11 @@ RSpec.describe "Telemetry pipeline config" do
   it "runs Loki with the repository config" do
     expect(services.dig("loki", "command")).to eq("-config.file=/etc/loki/loki.yaml")
     expect(services.dig("loki", "volumes")).to contain_exactly("./config/telemetry/loki.yaml:/etc/loki/loki.yaml:ro", "loki_data:/loki")
+  end
+
+  it "takes each line's timestamp from the event, not from the time Alloy read it" do
+    expect(alloy).to include(%(expressions = {name = "", timestamp = ""}))
+    expect(alloy).to match(/stage\.timestamp \{\s*source = "timestamp"\s*format = "RFC3339Nano"\s*\}/m)
   end
 
   it "turns off the automatic service_name label in Loki" do

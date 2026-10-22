@@ -1,4 +1,5 @@
 require "rails_helper"
+require "open3"
 
 RSpec.describe Telemetry do
   let(:dir) { Pathname(Dir.mktmpdir("telemetry")).join("telemetry") }
@@ -8,6 +9,23 @@ RSpec.describe Telemetry do
   after do
     described_class.stop
     FileUtils.rm_rf(dir.dirname)
+  end
+
+  describe "booting the app" do
+    let(:path) { Rails.root.join("log/telemetry/boot_check.jsonl") }
+
+    after { FileUtils.rm_f(path) }
+
+    it "writes events to log/telemetry/<TELEMETRY_SERVICE>.jsonl when development boots with TELEMETRY_SERVICE set" do
+      output, status = Open3.capture2e(
+        { "RAILS_ENV" => "development", "TELEMETRY_SERVICE" => "boot_check" },
+        "bin/rails", "runner", %(Rails.event.notify("boot.checked", ok: true)),
+        chdir: Rails.root.to_s
+      )
+
+      expect(status).to be_success, output
+      expect(path.readlines.map { JSON.parse(it).values_at("service", "name") }).to include([ "boot_check", "boot.checked" ])
+    end
   end
 
   describe ".boot" do
