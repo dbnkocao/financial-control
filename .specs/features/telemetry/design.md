@@ -126,7 +126,7 @@ A base de toda consulta de requisição é `{service="web", name="action_control
 | Ações mais lentas | instant: p95 `[$__range]` by route + `count_over_time` + `avg_over_time(unwrap payload_db_runtime)`, unidos por transformação "join by field" e `topk`/sort por p95, limite 10 |
 | Duração de jobs (p95) | `quantile_over_time(0.95, {name="active_job.completed"} \| json \| unwrap payload_duration [$__interval]) by (payload_job_class)` |
 | Top 10 ações | instant: `topk(10, sum by (route) (count_over_time(<base> [$__range])))`, bar gauge |
-| Requisições por minuto | `sum(count_over_time(<base> [1m]))` |
+| Requisições por minuto | `sum(rate(<base> [$__interval])) * 60`, unidade `reqpm`: média por minuto em cada ponto, sem perder requisições entre pontos (DASH-07) |
 | Status HTTP | `sum by (status_class) (count_over_time(<base> \| label_format status_class=...[$__range]))`, com `2xx`..`5xx` derivado do primeiro dígito de `payload_status`, seguido de `or label_replace(vector(0), "status_class", "Nxx", "", "")` para cada classe: uma classe sem requisições aparece com 0, inclusive num intervalo vazio (DASH-08; exceção registrada em DASH-12). O Grafana 13 entrega a consulta instantânea como tabela, então o painel mostra uma barra por linha (`reduceOptions.values: true`), em ordem de `status_class` |
 | Exceções por classe | `sum by (payload_exception_class, payload_handled) (count_over_time({name="error.reported"} \| json [$__interval]))` |
 | Últimas exceções | logs panel `{name="error.reported"} \| json \| line_format "<exception_class>: <message> req=<request_id> job=<job_id> user=<user_id>\n<backtrace>"`, ordem descendente |

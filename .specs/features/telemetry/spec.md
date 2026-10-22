@@ -51,6 +51,8 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | Versões de imagem | tag exata para `grafana/loki`, `grafana/alloy` e `grafana/grafana`, conferida no Docker Hub na implementação | convenção do `compose.yaml` (`postgres:17`) | y |
 | Intervalo padrão do dashboard | últimas 24 horas, atualização a cada 30 s | o Goal fala em "últimas 24h" | y |
 | "Status HTTP" sem requisições numa classe ou no intervalo | a classe aparece com 0 (as quatro barras sempre presentes), inclusive num intervalo vazio | DASH-08 pede sempre as quatro classes; decisão de Daniel em 2026-10-22, após o Verifier apontar o conflito com DASH-12 | y |
+| Labels no Loki × metadados estruturados | PIPE-06 conta só labels de índice (`/loki/api/v1/labels`); `detected_level`, que o Loki anexa como metadado estruturado, fica permitido | decisão de Daniel em 2026-10-22, após o Verifier apontar a ambiguidade | y |
+| "Requisições por minuto" | média por minuto em cada intervalo do gráfico (`rate` × 60 sobre `$__interval`), não a contagem de uma janela de 1 minuto amostrada | com amostragem, requisições entre pontos sumiam do gráfico em 24h; decisão de Daniel em 2026-10-22 | y |
 | Nome da ação nos painéis | `<controller>#<action>` como o Rails entrega, ex. `TransactionsController#index` | KD7 | y |
 | Como testar dashboard e pipeline | spec RSpec que lê os arquivos provisionados (JSON e YAML) e verifica estrutura e consultas; o comportamento ao vivo é verificado subindo o compose | LogQL não roda na suíte | y |
 
@@ -113,7 +115,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 3. WHEN o Alloy reinicia THEN the system SHALL retomar cada arquivo `log/telemetry/*.jsonl` da última posição gravada (persistida em volume), enviando ao Loki as linhas escritas enquanto ele esteve parado.
 4. IF o Loki está fora do ar THEN the system SHALL manter `web` e `jobs` respondendo normalmente, e o Alloy SHALL reenviar as linhas quando o Loki volta.
 5. IF uma linha do arquivo não é JSON válido THEN the system SHALL enviá-la ao Loki com `service` igual ao nome do arquivo sem extensão e `name` igual a `"unparsed"`.
-6. The system SHALL indexar cada linha no Loki com exatamente os labels `service` (nome do arquivo sem extensão) e `name` (campo `name` da linha, ou `"unparsed"`).
+6. The system SHALL indexar cada linha no Loki com exatamente os labels de índice `service` (nome do arquivo sem extensão) e `name` (campo `name` da linha, ou `"unparsed"`); metadados estruturados que o próprio Loki anexa (ex. `detected_level`) não contam como label.
 7. WHEN alguém abre o Grafana sem login THEN the system SHALL permitir ver dashboards com papel `Viewer`; WHEN entra com `admin`/`admin` THEN the system SHALL permitir editar.
 
 **Independent Test**: `docker compose up`, navegar logado por 3 páginas e, em Explore no Grafana, a consulta `{service="web", name="action_controller.request_completed"}` devolve as 3 requisições.
@@ -134,7 +136,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 4. The system SHALL mostrar em "Desempenho" a tabela "Ações mais lentas" com as 10 ações de maior p95 de `duration_ms` no intervalo, em ordem decrescente de p95, com as colunas "Ação", "p95 (ms)", "Requisições" e "DB médio (ms)" (média de `db_runtime`).
 5. The system SHALL mostrar em "Desempenho" o painel de série temporal "Duração de jobs (p95)" com p95 de `duration` de `active_job.completed`, uma série por `job_class`.
 6. The system SHALL mostrar em "Mais acessadas" o painel "Top 10 ações" com as 10 ações `<controller>#<action>` de maior contagem de `action_controller.request_completed` no intervalo, em ordem decrescente.
-7. The system SHALL mostrar em "Mais acessadas" o painel de série temporal "Requisições por minuto" com a contagem por minuto de `action_controller.request_completed`.
+7. The system SHALL mostrar em "Mais acessadas" o painel de série temporal "Requisições por minuto" com a média de requisições por minuto de `action_controller.request_completed` em cada intervalo do gráfico, contando toda requisição do período em algum ponto, em qualquer zoom.
 8. The system SHALL mostrar em "Mais acessadas" o painel "Status HTTP" com a contagem de `action_controller.request_completed` agrupada em `2xx`, `3xx`, `4xx` e `5xx`.
 9. The system SHALL mostrar em "Exceções" o painel de série temporal "Exceções por classe" com a contagem de `error.reported` por `exception_class` e `handled`.
 10. The system SHALL mostrar em "Exceções" o painel de logs "Últimas exceções" com as linhas `error.reported` do intervalo, mais recentes primeiro, exibindo `exception_class`, `message`, `backtrace`, `context.request_id`, `job_id` e `context.user_id`.

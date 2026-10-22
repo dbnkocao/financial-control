@@ -77,8 +77,11 @@ RSpec.describe "Financial Control dashboard config" do
     expect(top["transformations"]).to eq([ { "id" => "sortBy", "options" => { "sort" => [ { "field" => "Value #A", "desc" => true } ] } } ])
   end
 
-  it "counts requests per minute" do
-    expect(panel("Requisições por minuto")["targets"].sole["expr"]).to start_with("sum(count_over_time(").and end_with("[1m]))")
+  it "plots the average requests per minute of each interval, so no request falls between points" do
+    rpm = panel("Requisições por minuto")
+
+    expect(rpm["targets"].sole["expr"]).to start_with("sum(rate(").and end_with("[$__interval])) * 60")
+    expect(rpm.dig("fieldConfig", "defaults", "unit")).to eq("reqpm")
   end
 
   it "groups requests into 2xx, 3xx, 4xx and 5xx, showing a class with no requests as zero" do

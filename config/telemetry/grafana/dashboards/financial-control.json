@@ -298,10 +298,11 @@
       "title": "Requisições por minuto",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "reqpm",
           "custom": {
             "drawStyle": "bars"
-          }
+          },
+          "decimals": 1
         },
         "overrides": []
       },
@@ -312,7 +313,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({service=\"web\", name=\"action_controller.request_completed\"} | json | label_format route=\"{{.payload_controller}}#{{.payload_action}}\" [1m]))",
+          "expr": "sum(rate({service=\"web\", name=\"action_controller.request_completed\"} | json | label_format route=\"{{.payload_controller}}#{{.payload_action}}\" [$__interval])) * 60",
           "legendFormat": "requisições",
           "queryType": "range"
         }
