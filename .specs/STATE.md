@@ -119,12 +119,12 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 ## Handoff
 
 - **Updated**: 2026-10-22
-- **Done**: feature `telemetry` (`.design/monitoramento-grafana.md` → `.specs/features/telemetry/`). Foram T1–T5 mais a emenda de debug events e as correções de 6 rodadas do Verifier, que terminou em PASS (32/32 ACs; 29/29 mutantes não equivalentes mortos; queda de 8 min do Loki sem perda). O relatório está em `.specs/features/telemetry/validation.md`. A suíte tem 722 exemplos, 0 falhas; rubocop e `bundle exec brakeman` limpos. Nada foi enviado ao remoto.
-- **Next step**: decidir com Daniel o merge de `telemetry` em `master`. Depois, o CI/deploy que estava pendente desde 2026-10-05.
+- **Done**: feature `telemetry` (`.design/monitoramento-grafana.md` → `.specs/features/telemetry/`). Foram T1–T5 mais a emenda de debug events e as correções de 6 rodadas do Verifier, que terminou em PASS (32/32 ACs; 29/29 mutantes não equivalentes mortos; queda de 8 min do Loki sem perda). O relatório está em `.specs/features/telemetry/validation.md`. A suíte tem 722 exemplos, 0 falhas; rubocop e `bundle exec brakeman` limpos. Merge fast-forward em `master` e push para `origin` em 2026-10-22 (`47a8e2f`).
+- **Next step**: CI/deploy, pendente desde 2026-10-05 (`.github/workflows/ci.yml` não roda testes e dispara em `main`, mas o branch é `master`).
 - **Blockers**: none
 - **Notes**:
   - Porta 3001 ocupada nesta máquina pelo `agronomo-web`; subir com `GRAFANA_PORT=3030 docker compose up -d`.
   - `bin/brakeman` sai com 5 só por exigir a versão 8.1.0 (`--ensure-latest`, pré-existente; branch do dependabot aberto).
   - Lições candidatas L-039..L-055 registradas pelo Verifier (`.specs/LESSONS.md`).
   - Pendências antigas (IMP-36, valores reais no histórico do git, CI em `main`) continuam abertas.
-- **Branch**: `telemetry`
+- **Branch**: `master` (o branch `telemetry` ficou local, já incorporado)
