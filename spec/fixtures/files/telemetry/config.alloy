@@ -49,5 +49,9 @@ loki.process "telemetry" {
 loki.write "local" {
   endpoint {
     url = "http://loki:3100/loki/api/v1/push"
+
+    // Keep retrying while Loki is down instead of dropping the batch after 10 tries (~6 min).
+    max_backoff_retries = 0
+    max_backoff_period  = "30s"
   }
 }

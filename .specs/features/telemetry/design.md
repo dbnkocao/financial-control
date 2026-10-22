@@ -108,7 +108,7 @@ Fatos conferidos no código do Rails 8.1.4 e do Solid Queue 1.7.0 (gems no volum
   - `stage.labels` com `name`
   - `stage.timestamp` com `RFC3339Nano`
   - `stage.label_drop` de `filename`
-  - `loki.write` para `http://loki:3100/loki/api/v1/push`
+  - `loki.write` para `http://loki:3100/loki/api/v1/push`, com `max_backoff_retries = 0` (retenta sem limite) e `max_backoff_period = "30s"`, para não descartar linhas numa queda longa do Loki (PIPE-04)
   - As posições ficam em `--storage.path=/var/lib/alloy/data`, no volume `alloy_data`.
 - `config/telemetry/grafana/provisioning/datasources/loki.yaml`: datasource `Loki`, uid `loki`, `isDefault: true`.
 - `config/telemetry/grafana/provisioning/dashboards/dashboards.yaml`: provider apontando para `/var/lib/grafana/dashboards`.

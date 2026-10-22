@@ -53,6 +53,7 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | "Status HTTP" sem requisições numa classe ou no intervalo | a classe aparece com 0 (as quatro barras sempre presentes), inclusive num intervalo vazio | DASH-08 pede sempre as quatro classes; decisão de Daniel em 2026-10-22, após o Verifier apontar o conflito com DASH-12 | y |
 | Labels no Loki × metadados estruturados | PIPE-06 conta só labels de índice (`/loki/api/v1/labels`); `detected_level`, que o Loki anexa como metadado estruturado, fica permitido | decisão de Daniel em 2026-10-22, após o Verifier apontar a ambiguidade | y |
 | "Requisições por minuto" | média por minuto em cada intervalo do gráfico (`rate` × 60 sobre `$__interval`), não a contagem de uma janela de 1 minuto amostrada | com amostragem, requisições entre pontos sumiam do gráfico em 24h; decisão de Daniel em 2026-10-22 | y |
+| Loki fora do ar por muito tempo | o Alloy retenta sem limite (`max_backoff_retries = 0`, no máximo 30 s entre tentativas); enquanto isso as linhas esperam no arquivo | com o padrão (10 tentativas, ~6 min) o Alloy descartava linhas numa queda longa; achado do Verifier na rodada 5, decisão de Daniel em 2026-10-22 | y |
 | Nome da ação nos painéis | `<controller>#<action>` como o Rails entrega, ex. `TransactionsController#index` | KD7 | y |
 | Como testar dashboard e pipeline | spec RSpec que lê os arquivos provisionados (JSON e YAML) e verifica estrutura e consultas; o comportamento ao vivo é verificado subindo o compose | LogQL não roda na suíte | y |
 
