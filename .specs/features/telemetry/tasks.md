@@ -190,10 +190,10 @@ T5
 
 **Done when**:
 
-- [ ] Dashboard JSON com uid `financial-control`, título "Financial Control", `time` `now-24h`..`now`, `refresh` `30s`, as 3 linhas na ordem e os 8 painéis com os títulos da spec
-- [ ] `spec/telemetry/dashboard_config_spec.rb` cobre: uid, título, tempo e refresh; ordem das linhas; cada título de painel e tipo (`timeseries`, `table`, `bargauge`, `logs`) sob a linha certa; toda consulta usa o datasource uid `loki` e seletor de stream só com `service` e/ou `name`; "Ações mais lentas" e "Top 10 ações" limitam a 10
-- [ ] Live check: com o compose no ar, navegar por 5 ações, forçar uma exceção numa ação e uma num `ImportJob`; nenhum painel mostra erro de consulta; "Top 10 ações" mostra as 5 ações; "Últimas exceções" mostra as 2 exceções uma vez cada, com classe, mensagem, backtrace e `request_id`/`job_id`; num intervalo sem dados (ex. 7 dias atrás) os painéis ficam vazios, sem erro
-- [ ] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/telemetry`
+- [x] Dashboard JSON com uid `financial-control`, título "Financial Control", `time` `now-24h`..`now`, `refresh` `30s`, as 3 linhas na ordem e os 8 painéis com os títulos da spec
+- [x] `spec/telemetry/dashboard_config_spec.rb` cobre: uid, título, tempo e refresh; ordem das linhas; cada título de painel e tipo (`timeseries`, `table`, `bargauge`, `logs`) sob a linha certa; toda consulta usa o datasource uid `loki` e seletor de stream só com `service` e/ou `name`; "Ações mais lentas" e "Top 10 ações" limitam a 10
+- [x] Live check: com o compose no ar, navegar por 5 ações, forçar uma exceção numa ação e uma num `ImportJob`; nenhum painel mostra erro de consulta; "Top 10 ações" mostra as 5 ações; "Últimas exceções" mostra as 2 exceções uma vez cada, com classe, mensagem, backtrace e `request_id`/`job_id`; num intervalo sem dados (ex. 7 dias atrás) os painéis ficam vazios, sem erro
+- [x] Gate check passes: `docker compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/telemetry`
 
 **Tests**: unit (arquivo), manual
 **Gate**: build

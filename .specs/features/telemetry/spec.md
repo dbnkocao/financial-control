@@ -176,20 +176,20 @@ Hoje, responder "qual ação é lenta", "o que é mais acessado" ou "que exceç�
 | PIPE-05 | P1 pipeline: linha inválida | T4 | Implementing |
 | PIPE-06 | P1 pipeline: labels service e name | T4 | Implementing |
 | PIPE-07 | P1 pipeline: acesso ao Grafana | T4 | Implementing |
-| DASH-01 | P1 dashboard: provisionado | - | Pending |
-| DASH-02 | P1 dashboard: três linhas | - | Pending |
-| DASH-03 | P1 dashboard: latência por ação | - | Pending |
-| DASH-04 | P1 dashboard: ações mais lentas | - | Pending |
-| DASH-05 | P1 dashboard: duração de jobs | - | Pending |
-| DASH-06 | P1 dashboard: top 10 ações | - | Pending |
-| DASH-07 | P1 dashboard: requisições por minuto | - | Pending |
-| DASH-08 | P1 dashboard: status HTTP | - | Pending |
-| DASH-09 | P1 dashboard: exceções por classe | - | Pending |
-| DASH-10 | P1 dashboard: últimas exceções | - | Pending |
-| DASH-11 | P1 dashboard: só labels service e name | - | Pending |
-| DASH-12 | P1 dashboard: sem dados | - | Pending |
+| DASH-01 | P1 dashboard: provisionado | T5 | Implementing |
+| DASH-02 | P1 dashboard: três linhas | T5 | Implementing |
+| DASH-03 | P1 dashboard: latência por ação | T5 | Implementing |
+| DASH-04 | P1 dashboard: ações mais lentas | T5 | Implementing |
+| DASH-05 | P1 dashboard: duração de jobs | T5 | Implementing |
+| DASH-06 | P1 dashboard: top 10 ações | T5 | Implementing |
+| DASH-07 | P1 dashboard: requisições por minuto | T5 | Implementing |
+| DASH-08 | P1 dashboard: status HTTP | T5 | Implementing |
+| DASH-09 | P1 dashboard: exceções por classe | T5 | Implementing |
+| DASH-10 | P1 dashboard: últimas exceções | T5 | Implementing |
+| DASH-11 | P1 dashboard: só labels service e name | T5 | Implementing |
+| DASH-12 | P1 dashboard: sem dados | T5 | Implementing |
 
-**Coverage:** 32 total, 0 mapped to tasks, 32 unmapped ⚠️
+**Coverage:** 32 total, 32 mapped to tasks, 0 unmapped
 
 ---
 
