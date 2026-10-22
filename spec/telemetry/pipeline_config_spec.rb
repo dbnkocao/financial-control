@@ -36,6 +36,19 @@ RSpec.describe "Telemetry pipeline config" do
     )
   end
 
+  it "mounts the Grafana provisioning and dashboards directories read-only" do
+    expect(services.dig("grafana", "volumes")).to contain_exactly(
+      "./config/telemetry/grafana/provisioning:/etc/grafana/provisioning:ro",
+      "./config/telemetry/grafana/dashboards:/var/lib/grafana/dashboards:ro"
+    )
+  end
+
+  it "loads dashboards from the mounted dashboards directory" do
+    providers = YAML.load_file(Rails.root.join("config/telemetry/grafana/provisioning/dashboards/dashboards.yaml")).fetch("providers")
+
+    expect(providers).to contain_exactly(include("type" => "file", "options" => { "path" => "/var/lib/grafana/dashboards" }))
+  end
+
   it "opens Grafana to anonymous viewers and keeps admin/admin for editing" do
     expect(services.dig("grafana", "environment")).to include(
       "GF_AUTH_ANONYMOUS_ENABLED" => "true", "GF_AUTH_ANONYMOUS_ORG_ROLE" => "Viewer",
