@@ -30,6 +30,21 @@ RSpec.describe Category, type: :model do
 
       expect(category.reload.name).to eq("Mercado")
     end
+
+    it "cannot be a label the reports use for grouped rows" do
+      category = build(:category, user: user, name: ReportChart::UNCATEGORIZED_LABEL)
+
+      expect(category).not_to be_valid
+      expect(category.errors[:name]).to include("é reservado pelo sistema")
+    end
+
+    it "rejects a reserved label without regard to case" do
+      expect(build(:category, user: user, name: "demais categorias")).not_to be_valid
+    end
+
+    it "accepts Outros" do
+      expect(build(:category, user: user, name: "Outros")).to be_valid
+    end
   end
 
   describe "kind" do

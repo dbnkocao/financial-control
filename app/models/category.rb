@@ -1,5 +1,6 @@
 class Category < ApplicationRecord
   KINDS = %w[expense transfer income].freeze
+  RESERVED_NAMES = [ ReportChart::UNCATEGORIZED_LABEL, ReportChart::OTHERS_LABEL ].freeze
 
   belongs_to :user
   belongs_to :parent, class_name: "Category", optional: true
@@ -8,6 +9,7 @@ class Category < ApplicationRecord
   has_many :subcategories, class_name: "Category", foreign_key: :parent_id, dependent: :destroy, inverse_of: :parent
 
   validates :name, presence: true, uniqueness: { scope: :user_id, case_sensitive: false }
+  validate :name_is_not_reserved
   validate :parent_is_top_level
   validate :parent_is_not_self
   validate :cannot_become_subcategory_with_children
@@ -43,6 +45,10 @@ class Category < ApplicationRecord
 
     def inherit_kind_from_parent
       self.kind = parent.kind if parent
+    end
+
+    def name_is_not_reserved
+      errors.add(:name, "é reservado pelo sistema") if RESERVED_NAMES.any? { |reserved| reserved.casecmp?(name.to_s) }
     end
 
     def parent_is_top_level
