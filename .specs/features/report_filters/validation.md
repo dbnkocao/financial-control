@@ -181,7 +181,7 @@ Os dois têm fix de uma linha no spec ou de um exemplo novo. O código de produ�
 | RPTC-11 | sem JS ou sem biblioteca → "Ative o JavaScript para ver o gráfico ou use o modo Tabela." no lugar de cada gráfico | `spec/requests/reports_spec.rb:485` - `[data-controller=chart] p`, text exato, `count: 2`; `spec/system/report_chart_spec.rb:223` - `have_no_text(...)` com JS | ✅ PASS (nota N1) |
 | RPTC-12 | sem gasto em modo gráfico → "Nenhum gasto no período", sem gráfico | `spec/requests/reports_spec.rb:497-498` - `p` text `"Nenhum gasto no período"`, `[data-controller=chart] count: 0` | ✅ PASS |
 | RPTC-13 | dados já somados no HTML, sem endpoint JSON | `spec/requests/reports_spec.rb:473-479` - `data-chart-data-value` igual a `ReportChart` e aos valores literais `[ 2000, 1700 ]`; o diff não mexe em `config/routes.rb` | ✅ PASS |
-| RPTC-14 | > 8 grupos de topo → as 7 primeiras na ordem do AC 5 e o resto em "Outras", com tooltip listando cada agrupada ≠ 0 no mês | `spec/services/report_chart_spec.rb:136-142` - `labels eq(nine.first(7).map(&:name) + [ "Outras" ])`, `values eq([ 1850, 5, 0 ])`, `breakdowns` por mês; `:150` (total mantido); `:156-157` (8 não agrupa); `:163` (composição nunca agrupa) | ✅ PASS |
+| RPTC-14 | > 8 grupos de topo → as 7 primeiras na ordem do AC 5 e o resto em "Demais categorias", com tooltip listando cada agrupada ≠ 0 no mês | `spec/services/report_chart_spec.rb:136-142` - `labels eq(nine.first(7).map(&:name) + [ ReportChart::OTHERS_LABEL ])`, `values eq([ 1850, 5, 0 ])`, `breakdowns` por mês; `:150` (total mantido); `:156-157` (8 não agrupa); `:163` (composição nunca agrupa) | ✅ PASS |
 
 **Status**: ✅ 34/34 ACs com evidência e valor da spec; ⚠️ 2 spec-precision gaps (SP1, SP2); ❌ 1 teste quebrado em `01ad406` (G1) e 1 requisito da tabela de Assumptions sem teste (G2).
 
@@ -222,7 +222,7 @@ O sensor rodou num `git worktree add --detach tmp/verify-wt 01ad406`, dentro do 
 | M11 | `app/services/report_chart.rb:40` | empate pela ordem inversa do nome (`-index`) | ✅ Killed (`report_chart_spec.rb:38`) |
 | M12 | `app/services/report_chart.rb:40` | ordem crescente em vez de decrescente | ✅ Killed (`report_chart_spec.rb:26,56,91,129`; `reports_spec.rb:464`; `report_chart_spec.rb` (system) `:4`) |
 | M13 | `app/services/report_chart.rb:78` | quebra para todo grupo com valor (não só com subcategoria) | ✅ Killed (`report_chart_spec.rb:81,105`; `reports_spec.rb:464`; system `report_chart_spec.rb:4`) |
-| M14 | `app/services/report_chart.rb:44` | mantém 8 séries + "Outras" (`first(MAX_SERIES)`) | ✅ Killed (`report_chart_spec.rb:129`) |
+| M14 | `app/services/report_chart.rb:44` | mantém 8 séries + "Demais categorias" (`first(MAX_SERIES)`) | ✅ Killed (`report_chart_spec.rb:129`) |
 | M15 | `app/services/report_chart.rb:44` | agrupa já com 8 (`>` → `>=`) | ✅ Killed (`report_chart_spec.rb:153`) |
 | M16 | `app/services/report_chart.rb:24` | rótulo do mês `%m/%Y` → `%Y-%m` | ✅ Killed (`report_chart_spec.rb:91`) |
 | M17 | `app/views/reports/_table.html.erb:24` | célula Total × Total = total do último mês | ✅ Killed (`reports_spec.rb:213,243,252`; system `report_chart_spec.rb:4`) |
@@ -319,7 +319,7 @@ O sensor rodou num `git worktree add --detach tmp/verify-wt 01ad406`, dentro do 
 **Sensor**: 24/25 mutations killed (M24 survived)
 **Gate**: working tree com 632 exemplos e 1 falha fora do escopo; `01ad406` limpo com 1 falha da feature (`report_filter_spec.rb:4`); RuboCop 0 offenses; Brakeman 0 warnings
 
-**What works**: normalização do período (default, mês inválido, um limite só, troca, corte em 24) e do filtro de categorias (ids inválidos, outro usuário, transfer/income, mãe → subcategorias, subcategoria sozinha com stub, `none`); coluna e linha Total, inclusive negativas; formulário, links de modo e "Limpar filtros" preservando `view`; gráficos com dados embutidos, ordem decrescente com empate por nome, "Outras" acima de 8 grupos, tooltip com a quebra por subcategoria verificado no navegador.
+**What works**: normalização do período (default, mês inválido, um limite só, troca, corte em 24) e do filtro de categorias (ids inválidos, outro usuário, transfer/income, mãe → subcategorias, subcategoria sozinha com stub, `none`); coluna e linha Total, inclusive negativas; formulário, links de modo e "Limpar filtros" preservando `view`; gráficos com dados embutidos, ordem decrescente com empate por nome, "Demais categorias" acima de 8 grupos, tooltip com a quebra por subcategoria verificado no navegador.
 
 **Issues found**: G1, o `find` sem escopo em `spec/system/report_filter_spec.rb:30` (Fix 1). G2, o tooltip negativo sem teste, M24 sobrevive (Fix 2). SP1 e SP2 na spec (Fix 3).
 

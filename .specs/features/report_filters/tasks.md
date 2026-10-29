@@ -245,9 +245,9 @@ T6 → T7 → T8 → T9
 
 ---
 
-### T8: "Outras" no gráfico de evolução
+### T8: "Demais categorias" no gráfico de evolução
 
-**What**: `ReportChart#evolution` mantém as 7 primeiras categorias de topo e soma as demais em "Outras" quando há mais de 8.
+**What**: `ReportChart#evolution` mantém as 7 primeiras categorias de topo e soma as demais em "Demais categorias" quando há mais de 8.
 **Where**: `app/services/report_chart.rb`
 **Depends on**: T7
 **Reuses**: grupos já ordenados de `ReportChart`
@@ -260,15 +260,15 @@ T6 → T7 → T8 → T9
 
 **Done when**:
 
-- [x] Com 9 grupos, `evolution[:datasets]` tem 8 entradas: as 7 primeiras na ordem da composição e "Outras" com a soma das demais por mês
-- [x] Breakdown de "Outras" por mês lista cada categoria agrupada com valor ≠ 0
+- [x] Com 9 grupos, `evolution[:datasets]` tem 8 entradas: as 7 primeiras na ordem da composição e "Demais categorias" com a soma das demais por mês
+- [x] Breakdown de "Demais categorias" por mês lista cada categoria agrupada com valor ≠ 0
 - [x] Com exatamente 8 grupos nada é agrupado; `composition` nunca agrupa
 - [x] Gate check passes: `docker compose exec -T -e RAILS_ENV=test web bundle exec rspec spec/services`
 
 **Tests**: unit
 **Gate**: quick
 
-**Commit**: `feat(reports): fold extra evolution chart categories into Outras`
+**Commit**: `feat(reports): fold extra evolution chart categories into Outras` (rótulo renomeado para "Demais categorias" em 3343e2b)
 
 ---
 
@@ -323,7 +323,7 @@ Phase 3:  T6 ------→ T7 ------→ T8 ------→ T9
 | T5: System spec do filtro | 1 spec | ✅ Granular |
 | T6: ReportChart | 1 service | ✅ Granular |
 | T7: Modo gráfico no HTML | 2 partials + linha no controller (coesos) | ⚠️ OK, coeso |
-| T8: "Outras" na evolução | 1 método de service | ✅ Granular |
+| T8: "Demais categorias" na evolução | 1 método de service | ✅ Granular |
 | T9: Chart.js + controller | pin + 1 controller | ⚠️ OK, coeso |
 
 ## Diagram-Definition Cross-Check
