@@ -102,6 +102,14 @@ jobs:
       - name: Run tests
         run: bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"
 
+      - name: Keep coverage report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: ignore
+
   system_test:
     runs-on: ubuntu-latest
 
@@ -120,6 +128,8 @@ jobs:
       DATABASE_HOST: localhost
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
+      # System specs alone cover a fraction of the app; skip coverage here.
+      COVERAGE: "false"
 
     steps:
       - name: Install packages

@@ -39,3 +39,6 @@
 
 
 .tlc/harness*
+
+# SimpleCov report
+/coverage
