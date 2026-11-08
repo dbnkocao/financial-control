@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs the Playwright e2e suite from anywhere in the repo, e.g. `bin/e2e imports --headed`.
+# Uses the @playwright/test pinned in e2e/package.json, never a global playwright CLI.
+set -euo pipefail
+
+cd "$(dirname "$0")/../e2e"
+[ -d node_modules ] || npm ci
+exec npx playwright test "$@"
