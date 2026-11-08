@@ -53,7 +53,7 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Status**: active
 
 ### AD-007
-- **Decision**: Ruby 4.0.7, Rails 8.1.4, PostgreSQL, Solid Queue e Solid Cable (defaults do Rails 8.1), RSpec para unidade/request e Playwright só na jornada principal.
+- **Decision**: Ruby 4.0.7, Rails 8.1.4, PostgreSQL, Solid Queue e Solid Cable (defaults do Rails 8.1), RSpec para unidade/request e Playwright só na jornada principal (a parte do Playwright foi trocada por AD-015 em 2026-11-08).
 - **Reason**: restrição do curso (versão estável segura mais recente em 2026-09-24); PostgreSQL já é a base das regras de CLI do projeto e suporta o índice único parcial de AD-003.
 - **Trade-off**: Rails 8.1.4 saiu em 2026-09-24; compatibilidade com Ruby 4.0 é confirmada no primeiro boot (tarefa de setup).
 - **Scope**: todos os slices
@@ -90,7 +90,7 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Trade-off**: a imagem de desenvolvimento cresce com Node e Chromium; subir o gem `playwright-ruby-client` exige subir a versão do `playwright` no `Dockerfile.dev` junto.
 - **Scope**: reports, deploy
 - **Date**: 2026-09-26
-- **Status**: active
+- **Status**: superseded by AD-015
 
 ### AD-012
 - **Decision**: O importador é escolhido pelo `file_type` (`csv`/`pdf`) de um `ImportFormat` cadastrado pelo usuário, não por `Account#kind`. `Importers::Csv` e `Importers::Pdf` são genéricos, guiados por regex e colunas gravadas em `import_formats`; `Account` referencia um `ImportFormat` em vez de um enum fixo.
@@ -114,6 +114,14 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Trade-off**: o formato da linha é o contrato com o dashboard: renomear um campo exige reescrever as consultas. Não há métricas, traces, alertas nem produção. Mudar uma config de telemetria exige atualizar a cópia fixada junto.
 - **Scope**: telemetry (engine, `compose.yaml`, `config/telemetry/`, `Current`, os dois Dockerfiles)
 - **Date**: 2026-10-22
+- **Status**: active
+
+### AD-015
+- **Decision**: Os testes de navegador usam a biblioteca Node `@playwright/test` (TypeScript) em `e2e/`, com o próprio `package.json` (versão fixada em 1.63.0, a dos browsers do `Dockerfile.dev`). O `webServer` do Playwright sobe `bin/rails server -p 5017` com `RAILS_ENV=test E2E=1`. Esse servidor usa o banco `financial_control_e2e`, roda jobs `:inline` e expõe `/__e2e__/command` (gem `cypress-on-rails`), que só existe com `E2E=1`. Os comandos ficam em `e2e/app_commands`: `clean` (trunca tabelas, limpa cache e e-mails), `factory_bot` (as factories de `spec/factories`), `last_email` e `scenarios/*`. O `eval` gerado pela gem foi removido. Os testes rodam em série (`workers: 1`) e cobrem todas as telas; os specs Capybara de `spec/system` foram portados e removidos.
+- **Reason**: pedido de Daniel em 2026-11-08 ("Quero usar a biblioteca playwright do node, e não os testes de sistema do rails"), com cobertura de todas as funções. Ele escolheu `cypress-on-rails` para criar dados, migrar e remover os specs Capybara e TypeScript.
+- **Trade-off**: dois runners (RSpec e Playwright) e um `package-lock.json`; o servidor E2E é outro processo, então não há rollback transacional nem cobertura SimpleCov dos testes de navegador. O alias `*_id` do FactoryBot não serve para `account` (a factory cria outro usuário), então setups com associações vão para `scenarios/` em Ruby. Subir `@playwright/test` exige subir o `playwright` do `Dockerfile.dev` junto.
+- **Scope**: todos os slices (testes), CI (job `e2e`), `config/database.yml`, `config/environments/test.rb`
+- **Date**: 2026-11-08
 - **Status**: active
 
 ## Handoff
