@@ -38,6 +38,9 @@ Rails.application.configure do
   # ActionMailer::Base.deliveries array.
   config.action_mailer.delivery_method = :test
 
+  # The Playwright suite (E2E=1) talks to a real server, so jobs run right away.
+  config.active_job.queue_adapter = :inline if ENV["E2E"].present?
+
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 

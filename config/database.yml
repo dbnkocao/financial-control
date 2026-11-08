@@ -36,7 +36,8 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: financial_control_test
+  # The Playwright suite (E2E=1) gets its own database so it can run next to RSpec.
+  database: <%= ENV["E2E"].present? ? "financial_control_e2e" : "financial_control_test" %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
