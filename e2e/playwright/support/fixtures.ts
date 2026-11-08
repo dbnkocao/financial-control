@@ -36,9 +36,14 @@ export function fixtureFile(name: string) {
   return path.join(__dirname, "..", "..", "..", "spec", "fixtures", "files", name)
 }
 
-// Accepts or dismisses the next turbo_confirm dialog.
-export function answerNextConfirm(page: Page, accept: boolean) {
-  page.once("dialog", (dialog) => accept ? dialog.accept() : dialog.dismiss())
+// Accepts or dismisses the next turbo_confirm dialog and resolves with its message.
+export function answerNextConfirm(page: Page, accept: boolean): Promise<string> {
+  return new Promise((resolve) => {
+    page.once("dialog", async (dialog) => {
+      resolve(dialog.message())
+      await (accept ? dialog.accept() : dialog.dismiss())
+    })
+  })
 }
 
 export type Signed = { email_address: string }
