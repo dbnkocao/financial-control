@@ -1,0 +1,84 @@
+import { test, expect, app, createUser, signIn, type Email } from "../support/fixtures"
+
+test.describe("Authentication", () => {
+  test("signs in with the right password and rejects a wrong one", async ({ page }) => {
+    const user = await createUser()
+
+    await page.goto("/session/new")
+    await page.getByLabel("E-mail").fill(user.email_address)
+    await page.getByLabel("Senha", { exact: true }).fill("senha-errada")
+    await page.getByRole("button", { name: "Entrar" }).click()
+    await expect(page.getByRole("alert")).toHaveText("E-mail ou senha inválidos")
+    await expect(page.getByLabel("E-mail")).toHaveValue(user.email_address)
+
+    await signIn(page, user)
+  })
+
+  test("signs out and asks to sign in again on a protected page", async ({ page }) => {
+    await signIn(page, await createUser())
+
+    await page.getByRole("button", { name: "Sair" }).click()
+    await expect(page).toHaveURL(/\/session\/new$/)
+
+    await page.goto("/accounts")
+    await expect(page).toHaveURL(/\/session\/new$/)
+    await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible()
+  })
+
+  test("links between sign in, sign up and password reset", async ({ page }) => {
+    await page.goto("/session/new")
+    await page.getByRole("link", { name: "Criar conta" }).click()
+    await expect(page).toHaveURL(/\/registration\/new$/)
+    await page.getByRole("link", { name: "Já tenho conta" }).click()
+    await page.getByRole("link", { name: "Esqueceu a senha?" }).click()
+    await expect(page).toHaveURL(/\/passwords\/new$/)
+    await page.getByRole("link", { name: "Voltar para o login" }).click()
+    await expect(page).toHaveURL(/\/session\/new$/)
+  })
+
+  test("shows the error when the sign up confirmation does not match", async ({ page }) => {
+    await page.goto("/registration/new")
+    await page.getByLabel("E-mail").fill("pessoa@example.com")
+    await page.getByLabel("Senha", { exact: true }).fill("senha-segura")
+    await page.getByLabel("Confirmação da senha").fill("outra-senha")
+    await page.getByRole("button", { name: "Criar conta" }).click()
+
+    await expect(page.locator("#password_confirmation_error")).toContainText("não é igual a Senha")
+    await expect(page.locator("[data-component=sidebar]")).toHaveCount(0)
+  })
+
+  test("resets the password through the e-mailed link", async ({ page }) => {
+    const user = await createUser()
+
+    await page.goto("/passwords/new")
+    await page.getByLabel("E-mail").fill(user.email_address)
+    await page.getByRole("button", { name: "Enviar instruções" }).click()
+    await expect(page.getByRole("status")).toHaveText("Se o e-mail estiver cadastrado, você receberá as instruções")
+
+    const email = await app<Email>("last_email")
+    expect(email.to).toEqual([ user.email_address ])
+    const link = email.text.match(/https?:\/\/\S+\/passwords\/\S+\/edit/)
+    expect(link).not.toBeNull()
+    const path = new URL(link![0]).pathname
+
+    await page.goto(path)
+    await page.getByLabel("Nova senha", { exact: true }).fill("nova-senha-1")
+    await page.getByLabel("Confirmação da nova senha").fill("outra-senha")
+    await page.getByRole("button", { name: "Salvar" }).click()
+    await expect(page.getByRole("alert")).toHaveText("As senhas não conferem ou têm menos de 8 caracteres.")
+
+    await page.getByLabel("Nova senha", { exact: true }).fill("nova-senha-1")
+    await page.getByLabel("Confirmação da nova senha").fill("nova-senha-1")
+    await page.getByRole("button", { name: "Salvar" }).click()
+    await expect(page.getByRole("status")).toHaveText("Senha redefinida")
+
+    await signIn(page, user, "nova-senha-1")
+  })
+
+  test("rejects an invalid reset link", async ({ page }) => {
+    await page.goto("/passwords/token-invalido/edit")
+
+    await expect(page).toHaveURL(/\/passwords\/new$/)
+    await expect(page.getByRole("alert")).toHaveText("Link de redefinição inválido ou expirado")
+  })
+})

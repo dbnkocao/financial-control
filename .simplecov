@@ -5,6 +5,6 @@ SimpleCov.configure do
   skip "/spec/"
   group "Services", "app/services"
   group "Telemetry", "engines/telemetry"
-  # Only CI's unit job runs the whole non-system suite; partial local runs would always fail it.
+  # Only CI runs the whole RSpec suite; partial local runs would always fail it.
   minimum_coverage line: 98, branch: 93 if ENV["CI"]
 end

@@ -63,6 +63,8 @@ group :development, :test do
 
   gem "rspec-rails", "~> 8.0"
   gem "factory_bot_rails", "~> 6.5"
+  # Lets the Playwright e2e suite in e2e/ reset the database and call factories (only with E2E=1)
+  gem "cypress-on-rails", "~> 1.20"
 end
 
 group :development do
@@ -77,8 +79,6 @@ gem "tailwindcss-rails", "~> 4.6"
 gem "tailwindcss-ruby", "4.3.2"
 
 group :test do
-  gem "capybara", "~> 3.40"
-  gem "capybara-playwright-driver", "~> 0.5"
   # Test coverage report in coverage/; configured in .simplecov
   gem "simplecov", require: false
 end

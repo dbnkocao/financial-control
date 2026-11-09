@@ -100,7 +100,7 @@ jobs:
         run: bin/rails db:test:prepare
 
       - name: Run tests
-        run: bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"
+        run: bundle exec rspec
 
       - name: Keep coverage report
         uses: actions/upload-artifact@v7
@@ -110,7 +110,7 @@ jobs:
           path: coverage
           if-no-files-found: ignore
 
-  system_test:
+  e2e:
     runs-on: ubuntu-latest
 
     services:
@@ -125,11 +125,10 @@ jobs:
 
     env:
       RAILS_ENV: test
+      E2E: "1"
       DATABASE_HOST: localhost
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
-      # System specs alone cover a fraction of the app; skip coverage here.
-      COVERAGE: "false"
 
     steps:
       - name: Install packages
@@ -147,21 +146,26 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
 
-      # Must match Playwright::COMPATIBLE_PLAYWRIGHT_VERSION of the playwright-ruby-client gem (AD-011).
       - name: Install Playwright and Chromium
-        run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium
+        working-directory: e2e
+        run: npm ci && npx playwright install --with-deps chromium
 
       - name: Prepare database
         run: bin/rails db:test:prepare
 
-      - name: Run system tests
-        run: bundle exec rspec spec/system
+      - name: Run e2e tests
+        working-directory: e2e
+        run: npx playwright test
 
-      - name: Keep screenshots from failed system tests
+      - name: Keep the Playwright report from failed runs
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: screenshots
-          path: tmp/capybara
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
           if-no-files-found: ignore

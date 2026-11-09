@@ -5,10 +5,9 @@ RUN apt-get update -qq && \
       build-essential curl git libpq-dev libyaml-dev pkg-config postgresql-client poppler-utils nodejs npm && \
     rm -rf /var/lib/apt/lists/*
 
-# Must match Playwright::COMPATIBLE_PLAYWRIGHT_VERSION of the playwright-ruby-client gem.
+# Must match the @playwright/test version in e2e/package.json, so the e2e suite finds these browsers.
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-RUN npm install -g playwright@1.63.0 && \
-    playwright install --with-deps chromium && \
+RUN npx --yes playwright@1.63.0 install --with-deps chromium && \
     rm -rf /var/lib/apt/lists/* /root/.npm
 
 ARG UID=1000
