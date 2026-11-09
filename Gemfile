@@ -43,7 +43,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 # Reads the Nubank checking statement; no longer a default gem since Ruby 3.4.
 gem "csv"
@@ -74,9 +74,10 @@ end
 
 gem "rails-i18n", "~> 8.1"
 
-gem "tailwindcss-rails", "~> 4.6"
-# 4.3.3 ships a Bun build that dies with "Illegal instruction" on older x86_64 CPUs.
-gem "tailwindcss-ruby", "4.3.2"
+gem "tailwindcss-rails", "~> 4.7"
+# Pinned exactly: 4.3.3 once shipped a binary that died with "Illegal instruction"
+# on older x86_64 CPUs. Check `bin/rails tailwindcss:watch` boots before bumping.
+gem "tailwindcss-ruby", "4.3.3"
 
 group :test do
   # Test coverage report in coverage/; configured in .simplecov
