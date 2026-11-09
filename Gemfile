@@ -76,7 +76,7 @@ gem "rails-i18n", "~> 8.1"
 
 gem "tailwindcss-rails", "~> 4.6"
 # 4.3.3 ships a Bun build that dies with "Illegal instruction" on older x86_64 CPUs.
-gem "tailwindcss-ruby", "4.3.2"
+gem "tailwindcss-ruby", "4.3.3"
 
 group :test do
   # Test coverage report in coverage/; configured in .simplecov
