@@ -61,7 +61,7 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
-  gem "rspec-rails", "~> 8.0"
+  gem "rspec-rails", "~> 8.1"
   gem "factory_bot_rails", "~> 6.5"
   # Lets the Playwright e2e suite in e2e/ reset the database and call factories (only with E2E=1)
   gem "cypress-on-rails", "~> 1.20"
