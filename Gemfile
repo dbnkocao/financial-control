@@ -77,7 +77,7 @@ gem "rails-i18n", "~> 8.1"
 gem "tailwindcss-rails", "~> 4.7"
 # Pinned exactly: 4.3.3 once shipped a binary that died with "Illegal instruction"
 # on older x86_64 CPUs. Check `bin/rails tailwindcss:watch` boots before bumping.
-gem "tailwindcss-ruby", "4.3.3"
+gem "tailwindcss-ruby", "4.3.4"
 
 group :test do
   # Test coverage report in coverage/; configured in .simplecov
