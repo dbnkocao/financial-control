@@ -374,12 +374,12 @@ RSpec.describe "Transactions", type: :request do
     let(:food) { create(:category, user: user, name: "Alimentação") }
     let(:market) { create(:category, user: user, name: "Mercado", parent: food) }
 
-    it "shows a GET form with the filter fields, the Filtrar button and the Limpar filtros link" do
+    it "shows a GET form that submits itself on change, with the filter fields and the Limpar filtros link" do
       transaction
 
       get transactions_path
 
-      assert_select "form[method=get][action=?]", transactions_path do
+      assert_select "form[method=get][action=?][data-controller=auto-submit][data-turbo-action=replace]", transactions_path do
         assert_select "label[for=category_id]", text: "Categoria"
         assert_select "label[for=account_id]", text: "Conta"
         assert_select "label[for=description]", text: "Descrição"
@@ -389,7 +389,10 @@ RSpec.describe "Transactions", type: :request do
         assert_select "input[type=text][name=description]"
         assert_select "input[type=date][name=from]"
         assert_select "input[type=date][name=to]"
-        assert_select "input[type=submit][value=Filtrar]"
+        assert_select "input[type=submit], button", count: 0
+        assert_select "select[data-action=?]", "change->auto-submit#submit", count: 3
+        assert_select "input[type=date][data-action=?]", "change->auto-submit#submit", count: 2
+        assert_select "input#description[data-action=?]", "input->auto-submit#debouncedSubmit"
         assert_select "a[href=?]", transactions_path, text: "Limpar filtros"
       end
     end
@@ -789,6 +792,47 @@ RSpec.describe "Transactions", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(pending_one.reload.category_id).to be_nil
+    end
+  end
+
+  describe "DELETE /transactions/:id" do
+    it "deletes the transaction and goes back to the filtered list" do
+      record = transaction(description: "UBER TRIP")
+      filtered = transactions_path(description: "uber", page: 2)
+
+      expect { delete transaction_path(record), headers: { "HTTP_REFERER" => filtered } }.to change(Transaction, :count).by(-1)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(filtered)
+      expect(flash[:notice]).to eq("Transação apagada")
+    end
+
+    it "redirects to the list when there is no referer" do
+      record = transaction
+
+      delete transaction_path(record)
+
+      expect(response).to redirect_to(transactions_path)
+    end
+
+    it "asks for confirmation from the list before deleting" do
+      record = transaction(description: "UBER TRIP")
+
+      get transactions_path
+
+      assert_select "##{ActionView::RecordIdentifier.dom_id(record)} form[action=?][data-turbo-confirm=?]",
+        transaction_path(record), "Apagar a transação UBER TRIP?" do
+        assert_select "input[name=_method][value=delete]"
+        assert_select "button", text: "Apagar"
+      end
+    end
+
+    it "responds 404 for another user's transaction without deleting it" do
+      record = create(:transaction)
+
+      expect { delete transaction_path(record) }.not_to change(Transaction, :count)
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

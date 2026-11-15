@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   end
   resources :categories, only: %i[ index new create edit update destroy ]
   resources :imports, only: %i[ index new create show destroy ]
-  resources :transactions, only: %i[ index update ]
+  resources :transactions, only: %i[ index update destroy ]
   resources :category_rules, only: %i[ index edit update destroy ]
   resources :reports, only: %i[ index show ], param: :month, constraints: { month: /\d{4}-(0[1-9]|1[0-2])/ }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -9,6 +9,8 @@
       <button type="button" class="<%= button_classes(:secondary) %>" data-action="modal#open"
               data-url="<%= transaction_path(transaction) %>" data-description="<%= transaction.description %>"
               data-category-id="<%= transaction.category_id %>">Categorizar</button>
+      <%= action_button_tag "Apagar", transaction_path(transaction), method: :delete,
+            confirm: "Apagar a transação #{transaction.description}?" %>
     </div>
   </td>
 </tr>

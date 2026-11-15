@@ -1,4 +1,5 @@
 <% content_for :title, @queue ? "Sem categoria" : "Transações" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <h1 class="text-2xl font-bold"><%= @queue ? "Sem categoria" : "Transações" %></h1>
 
@@ -13,40 +14,42 @@
   selected_category = @queue ? TransactionsController::UNCATEGORIZED : params[:category_id]
 %>
 
-<%= form_with url: transactions_path, method: :get, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200" do %>
+<%= form_with url: transactions_path, method: :get, class: "space-y-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200",
+      data: { controller: "auto-submit", turbo_action: "replace" } do %>
   <%= hidden_field_tag :month, params[:month], id: nil if params[:month].present? %>
 
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     <div class="space-y-1">
       <%= label_tag :category_id, "Categoria", class: label_classes %>
       <%= select_tag :category_id, options_for_select(category_options, selected_category),
-            include_blank: "Todas", class: field_classes %>
+            include_blank: "Todas", class: field_classes, data: { action: "change->auto-submit#submit" } %>
     </div>
     <div class="space-y-1">
       <%= label_tag :account_id, "Conta", class: label_classes %>
       <%= select_tag :account_id, options_for_select(@accounts.map { |account| [ account.name, account.id ] }, params[:account_id]),
-            include_blank: "Todas", class: field_classes %>
+            include_blank: "Todas", class: field_classes, data: { action: "change->auto-submit#submit" } %>
     </div>
     <div class="space-y-1">
       <%= label_tag :description, "Descrição", class: label_classes %>
-      <%= text_field_tag :description, params[:description], class: field_classes %>
+      <%= text_field_tag :description, params[:description], class: field_classes,
+            data: { action: "input->auto-submit#debouncedSubmit" } %>
     </div>
     <div class="space-y-1">
       <%= label_tag :from, "De", class: label_classes %>
-      <%= date_field_tag :from, params[:from], class: field_classes %>
+      <%= date_field_tag :from, params[:from], class: field_classes, data: { action: "change->auto-submit#submit" } %>
     </div>
     <div class="space-y-1">
       <%= label_tag :to, "Até", class: label_classes %>
-      <%= date_field_tag :to, params[:to], class: field_classes %>
+      <%= date_field_tag :to, params[:to], class: field_classes, data: { action: "change->auto-submit#submit" } %>
     </div>
     <div class="space-y-1">
       <%= label_tag :per_page, "Por página", class: label_classes %>
-      <%= select_tag :per_page, options_for_select(TransactionsController::PER_PAGE_OPTIONS, @per_page), class: field_classes %>
+      <%= select_tag :per_page, options_for_select(TransactionsController::PER_PAGE_OPTIONS, @per_page), class: field_classes,
+            data: { action: "change->auto-submit#submit" } %>
     </div>
   </div>
 
   <div class="flex flex-wrap items-center gap-3">
-    <%= submit_tag "Filtrar", name: nil, class: button_classes(:primary) %>
     <%= link_to "Limpar filtros", clear_filters_path, class: "text-sm text-emerald-700 hover:underline" %>
   </div>
 <% end %>
