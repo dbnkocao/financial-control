@@ -102,14 +102,14 @@ T4 → T5
 
 **Done when**:
 
-- [ ] Model spec: sem conta e `new_account_name` em branco → erro "não pode ficar em branco" no campo (IFA-05)
-- [ ] Model spec: nome igual (maiúsculas/espaços) a `Account` ou `ImportFormat` do usuário → "Nome já em uso"; de outro usuário → válido (IFA-06)
-- [ ] Model spec: `user_id` obrigatório e a conta precisa ser do mesmo usuário (IFA-11)
-- [ ] Model spec: `status_label` em `processing` sem conta = "Gerando formato com IA", com conta = "Processando" (IFA-14)
-- [ ] Model spec: `account_name` devolve o nome da conta ou `new_account_name`
-- [ ] Migração: backfill de `user_id` a partir da conta
-- [ ] Gate check passes: full (a suíte toda usa a factory `:import`)
-- [ ] Test count: suíte anterior + novos, nenhum removido
+- [x] Model spec: sem conta e `new_account_name` em branco → erro "não pode ficar em branco" no campo (IFA-05)
+- [x] Model spec: nome igual (maiúsculas/espaços) a `Account` ou `ImportFormat` do usuário → "Nome já em uso"; de outro usuário → válido (IFA-06)
+- [x] Model spec: `user_id` obrigatório e a conta precisa ser do mesmo usuário (IFA-11)
+- [x] Model spec: `status_label` em `processing` sem conta = "Gerando formato com IA", com conta = "Processando" (IFA-14)
+- [x] Model spec: `account_name` devolve o nome da conta ou `new_account_name`
+- [x] Migração: backfill de `user_id` a partir da conta
+- [x] Gate check passes: full (a suíte toda usa a factory `:import`)
+- [x] Test count: suíte anterior + novos, nenhum removido
 
 **Tests**: unit
 **Gate**: full

@@ -124,4 +124,98 @@ RSpec.describe Import, type: :model do
         .to eq([ false, false, true, true ])
     end
   end
+
+  describe "owner" do
+    it "requires a user" do
+      import = build(:import, account:, user: nil)
+
+      expect(import).not_to be_valid
+      expect(import.errors[:user]).to be_present
+    end
+
+    it "rejects an account of another user" do
+      import = build(:import, account: create(:account), user: account.user)
+
+      expect(import).not_to be_valid
+      expect(import.errors[:account_id]).to be_present
+    end
+
+    it "stores user_id NOT NULL in the database" do
+      import = create(:import, account:)
+
+      expect { import.update_column(:user_id, nil) }.to raise_error(ActiveRecord::NotNullViolation)
+    end
+  end
+
+  describe "new account name" do
+    let(:user) { create(:user) }
+
+    it "is required when there is no account, with the message on the field" do
+      [ "", "   ", nil ].each do |name|
+        import = build(:import, :with_new_account, user:, new_account_name: name)
+
+        expect(import).not_to be_valid
+        expect(import.errors[:new_account_name]).to eq([ "não pode ficar em branco" ])
+      end
+    end
+
+    it "is stored without surrounding spaces and with a null account" do
+      import = create(:import, :with_new_account, user:, new_account_name: "  Banco Inter  ")
+
+      expect(import.reload.new_account_name).to eq("Banco Inter")
+      expect(import.account_id).to be_nil
+      expect(import.user).to eq(user)
+    end
+
+    it "is taken when it matches an account or an import format of the user, ignoring case and spaces" do
+      create(:account, user:, name: "Banco Inter")
+      create(:import_format, :csv, user:, name: "Cartão C6")
+
+      [ "banco inter", " BANCO INTER ", "cartão c6", "CARTÃO C6" ].each do |name|
+        import = build(:import, :with_new_account, user:, new_account_name: name)
+
+        expect(import).not_to be_valid
+        expect(import.errors[:new_account_name]).to eq([ "Nome já em uso" ])
+      end
+    end
+
+    it "is free when only another user has that account or import format name" do
+      other = create(:user)
+      create(:account, user: other, name: "Banco Inter")
+      create(:import_format, :csv, user: other, name: "Cartão C6")
+
+      expect(build(:import, :with_new_account, user:, new_account_name: "Banco Inter")).to be_valid
+      expect(build(:import, :with_new_account, user:, new_account_name: "Cartão C6")).to be_valid
+    end
+
+    it "is not checked when the import has an account" do
+      import = build(:import, account:, new_account_name: account.name)
+
+      expect(import).to be_valid
+    end
+  end
+
+  describe "#account_name" do
+    it "is the account name, or the new account name when there is no account" do
+      expect(build(:import, account: create(:account, name: "Nubank")).account_name).to eq("Nubank")
+      expect(build(:import, :with_new_account, new_account_name: "Banco Inter").account_name).to eq("Banco Inter")
+    end
+  end
+
+  describe "#status_label" do
+    it "says the format is being generated while an import without account is processing" do
+      with_account = create(:import, account:)
+      without_account = create(:import, :with_new_account)
+      [ with_account, without_account ].each(&:start)
+
+      expect(without_account.status_label).to eq("Gerando formato com IA")
+      expect(with_account.status_label).to eq("Processando")
+    end
+
+    it "keeps the usual labels in the other statuses of an import without account" do
+      labels = %w[pending completed failed].map { |status| build(:import, :with_new_account, status:).status_label }
+
+      expect(labels).to eq([ "Pendente", "Concluído", "Falhou" ])
+    end
+  end
 end

@@ -12,7 +12,7 @@ class ImportsController < ApplicationController
 
   def create
     account = Current.user.accounts.find(import_params[:account_id])
-    @import = account.imports.new(file: import_params[:file])
+    @import = Current.user.imports.new(account:, file: import_params[:file])
 
     if @import.save
       ImportJob.perform_later(@import)

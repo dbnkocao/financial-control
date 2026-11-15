@@ -4,7 +4,8 @@ class Import < ApplicationRecord
   ALLOWED_EXTENSIONS = %w[csv pdf].freeze
   MAX_FILE_SIZE = 5.megabytes
 
-  belongs_to :account
+  belongs_to :user
+  belongs_to :account, optional: true
   has_one_attached :file
   has_many :transactions, dependent: :delete_all
 
@@ -13,12 +14,25 @@ class Import < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
+  normalizes :new_account_name, with: ->(name) { name.strip }
+
   validates :file, presence: true
   validate :file_extension_and_size
+  validate :account_belongs_to_user
+  validates :new_account_name, presence: true, if: -> { account.nil? }
+  validate :new_account_name_available, if: -> { user && account.nil? && new_account_name.present? }
 
   def deletable? = completed? || failed?
 
-  def status_label = I18n.t(status, scope: "imports.statuses")
+  def account_name = account&.name || new_account_name
+
+  def status_label
+    if processing? && account.nil?
+      I18n.t("generating", scope: "imports.statuses")
+    else
+      I18n.t(status, scope: "imports.statuses")
+    end
+  end
 
   def start
     if pending?
@@ -56,4 +70,16 @@ class Import < ApplicationRecord
         errors.add(:file, "Arquivo maior que 5 MB")
       end
     end
+
+    def account_belongs_to_user
+      errors.add(:account_id, :invalid) if account && account.user_id != user_id
+    end
+
+    def new_account_name_available
+      if name_taken?(user.accounts) || name_taken?(user.import_formats)
+        errors.add(:new_account_name, "Nome já em uso")
+      end
+    end
+
+    def name_taken?(records) = records.exists?([ "lower(name) = ?", new_account_name.downcase ])
 end

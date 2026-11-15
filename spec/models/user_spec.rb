@@ -54,4 +54,27 @@ RSpec.describe User, type: :model do
       record.invalid? && record.errors[attribute].present?
     end
   end
+
+  describe "imports" do
+    it "includes imports with and without account, and none of another user" do
+      user = create(:user)
+      with_account = create(:import, account: create(:account, user:))
+      without_account = create(:import, :with_new_account, user:)
+      create(:import, :with_new_account)
+      create(:import)
+
+      expect(user.imports).to contain_exactly(with_account, without_account)
+    end
+
+    it "destroys the user's imports with the user, including imports without account" do
+      user = create(:user)
+      create(:import, account: create(:account, user:))
+      create(:import, :with_new_account, user:)
+      kept = create(:import, :with_new_account)
+
+      user.destroy!
+
+      expect(Import.all).to contain_exactly(kept)
+    end
+  end
 end

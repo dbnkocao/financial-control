@@ -124,6 +124,14 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-11-08
 - **Status**: active
 
+### AD-016
+- **Decision**: Todo `Import` pertence a um `User` por `imports.user_id` (NOT NULL + FK), e `imports.account_id` aceita nulo. `User has_many :imports` é direto, não mais `through: :accounts`. Um `Import` sem conta existe só pelo caminho da IA (`new_account_name`), e todo `Import` `completed` tem conta.
+- **Reason**: um `Import` gerado por IA que falhou nunca terá conta e ainda precisa aparecer e poder ser apagado (`.design/formato-com-ia.md` Key decision 2, confirmado por Daniel em 2026-11-09).
+- **Trade-off**: desfazer exige que todo `Import` volte a ter conta (apagar os de IA que falharam). O escopo de AD-005 para `imports` passa a ser direto pelo usuário.
+- **Scope**: imports, import_format_ai
+- **Date**: 2026-11-15
+- **Status**: active
+
 ## Handoff
 
 - **Updated**: 2026-10-22
