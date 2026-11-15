@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/notifications/spec.md`
 **Design**: inline (plano aprovado por Daniel em 2026-11-15; sem `design.md`)
-**Status**: Verifying
+**Status**: Done
 
 ---
 

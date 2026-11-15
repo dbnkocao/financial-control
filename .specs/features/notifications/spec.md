@@ -108,20 +108,20 @@ A importação roda em segundo plano. Hoje o usuário só sabe que ela terminou 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NOTIF-01 | P1: Ser avisado | T4 | Implementing |
-| NOTIF-02 | P1: Ser avisado | T4 | Implementing |
-| NOTIF-03 | P1: Ser avisado | T2 | Implementing |
-| NOTIF-04 | P1: Ser avisado | T3 | Implementing |
-| NOTIF-05 | P1: Ser avisado | T5 | Implementing |
-| NOTIF-06 | P1: Ser avisado | T5 | Implementing |
-| NOTIF-07 | P1: Ser avisado | T5 | Implementing |
-| NOTIF-08 | P1: Abrir pela notificação | T5 | Implementing |
-| NOTIF-09 | P1: Abrir pela notificação | T5 | Implementing |
-| NOTIF-10 | P1: Abrir pela notificação | T5 | Implementing |
-| NOTIF-11 | P1: Abrir pela notificação | T5 | Implementing |
-| NOTIF-12 | P1: Ciclo de vida | T2 | Implementing |
-| NOTIF-13 | P1: Ciclo de vida | T2 | Implementing |
-| NOTIF-14 | P1: Ciclo de vida | T1 | Implementing |
+| NOTIF-01 | P1: Ser avisado | T4 | Verified |
+| NOTIF-02 | P1: Ser avisado | T4 | Verified |
+| NOTIF-03 | P1: Ser avisado | T2 | Verified |
+| NOTIF-04 | P1: Ser avisado | T3 | Verified |
+| NOTIF-05 | P1: Ser avisado | T5 | Verified |
+| NOTIF-06 | P1: Ser avisado | T5 | Verified |
+| NOTIF-07 | P1: Ser avisado | T5 | Verified |
+| NOTIF-08 | P1: Abrir pela notificação | T5 | Verified |
+| NOTIF-09 | P1: Abrir pela notificação | T5 | Verified |
+| NOTIF-10 | P1: Abrir pela notificação | T5 | Verified |
+| NOTIF-11 | P1: Abrir pela notificação | T5 | Verified |
+| NOTIF-12 | P1: Ciclo de vida | T2 | Verified |
+| NOTIF-13 | P1: Ciclo de vida | T2 | Verified |
+| NOTIF-14 | P1: Ciclo de vida | T1 | Verified |
 
 **Coverage:** 14 total, 14 mapped to tasks, 0 unmapped
 
