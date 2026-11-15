@@ -752,7 +752,7 @@ RSpec.describe "Transactions", type: :request do
       expect(by_rule.reload.slice(:category_id, :category_source)).to eq("category_id" => groceries.id, "category_source" => "manual")
       row = stream("replace", "transaction_#{by_rule.id}").at_css("template tr#transaction_#{by_rule.id}")
       expect(row.css("td").first(2).map { |cell| cell.text.strip }).to eq([ by_rule.occurred_on.strftime("%d/%m/%Y"), "MERCADO" ])
-      expect(row.at_css("td:last-child").text).to include("Mercado")
+      expect(row.at_css("td:nth-child(5)").text).to include("Mercado")
       expect(row.at_css("button[data-category-id='#{groceries.id}']")).to be_present
       expect(stream("remove", "transaction_#{by_rule.id}")).to be_nil
     end

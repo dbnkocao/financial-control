@@ -3,13 +3,15 @@
   <td class="px-4 py-3 font-medium"><%= transaction.description %></td>
   <td class="px-4 py-3 text-gray-600"><%= transaction.account.name %></td>
   <td class="px-4 py-3 text-right tabular-nums"><%= money(transaction.amount_cents) %></td>
+  <td class="px-4 py-3 text-gray-600"><%= transaction.category&.name %></td>
   <td class="px-4 py-3">
-    <div class="flex flex-wrap items-center gap-3">
-      <span class="text-gray-600"><%= transaction.category&.name %></span>
-      <button type="button" class="<%= button_classes(:secondary) %>" data-action="modal#open"
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="<%= button_classes(:secondary, icon: true) %>" title="Categorizar" data-action="modal#open"
               data-url="<%= transaction_path(transaction) %>" data-description="<%= transaction.description %>"
-              data-category-id="<%= transaction.category_id %>">Categorizar</button>
-      <%= action_button_tag "Apagar", transaction_path(transaction), method: :delete,
+              data-category-id="<%= transaction.category_id %>">
+        <%= icon_tag "tag", class: "h-5 w-5" %><span class="sr-only">Categorizar</span>
+      </button>
+      <%= action_button_tag "Apagar", transaction_path(transaction), method: :delete, icon: "trash",
             confirm: "Apagar a transação #{transaction.description}?" %>
     </div>
   </td>

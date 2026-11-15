@@ -5,7 +5,7 @@ RSpec.describe "Account pages", type: :request do
 
   before { sign_in_as user }
 
-  def button_classes(variant) = ApplicationController.helpers.button_classes(variant)
+  def button_classes(variant, icon: false) = ApplicationController.helpers.button_classes(variant, icon: icon)
 
   it "shows the empty state with the new account button when there are no accounts" do
     get accounts_path
@@ -24,8 +24,8 @@ RSpec.describe "Account pages", type: :request do
 
     assert_select "[data-component=empty-state]", count: 0
     assert_select "table tbody tr", 1 do
-      assert_select "a[href=?][class=?]", edit_account_path(account), button_classes(:secondary), text: "Editar"
-      assert_select "form[action=?] button[class=?]", account_path(account), button_classes(:danger), text: "Apagar"
+      assert_select "a[href=?][class=?]", edit_account_path(account), button_classes(:secondary, icon: true), text: "Editar"
+      assert_select "form[action=?] button[class=?]", account_path(account), button_classes(:danger, icon: true), text: "Apagar"
     end
     assert_select "a[href=?][class=?]", new_account_path, button_classes(:primary), text: "Nova conta"
   end
