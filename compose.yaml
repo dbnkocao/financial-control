@@ -24,6 +24,15 @@ services:
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
       TELEMETRY_SERVICE: web
+      IMPORT_FORMAT_AI_MODEL:
+      IMPORT_FORMAT_AI_PROVIDER:
+      OPENAI_API_KEY:
+      ANTHROPIC_API_KEY:
+      GEMINI_API_KEY:
+      DEEPSEEK_API_KEY:
+      OPENROUTER_API_KEY:
+      MISTRAL_API_KEY:
+      OLLAMA_API_BASE:
     ports:
       - "3000:3000"
     volumes:
@@ -43,6 +52,15 @@ services:
       DATABASE_USERNAME: financial_control
       DATABASE_PASSWORD: financial_control
       TELEMETRY_SERVICE: jobs
+      IMPORT_FORMAT_AI_MODEL:
+      IMPORT_FORMAT_AI_PROVIDER:
+      OPENAI_API_KEY:
+      ANTHROPIC_API_KEY:
+      GEMINI_API_KEY:
+      DEEPSEEK_API_KEY:
+      OPENROUTER_API_KEY:
+      MISTRAL_API_KEY:
+      OLLAMA_API_BASE:
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
