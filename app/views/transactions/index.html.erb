@@ -58,7 +58,7 @@
 
 <% if @transactions.any? %>
   <div data-controller="modal">
-    <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria" ] do %>
+    <%= table_tag headers: [ "Data", "Descrição", "Conta", "Valor", "Categoria", "Ações" ] do %>
       <%= render partial: "transactions/transaction", collection: @transactions %>
     <% end %>
 

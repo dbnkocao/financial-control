@@ -18,8 +18,8 @@
         <td class="px-4 py-3"><%= import.skipped_count %></td>
         <td class="px-4 py-3">
           <div class="flex flex-wrap gap-2">
-            <%= link_button_tag "Ver", import_path(import), variant: :secondary %>
-            <%= action_button_tag "Apagar", import_path(import), method: :delete, variant: :danger,
+            <%= link_button_tag "Ver", import_path(import), variant: :secondary, icon: "eye" %>
+            <%= action_button_tag "Apagar", import_path(import), method: :delete, icon: "trash", variant: :danger,
                   confirm: "Apagar esta importação e as transações dela?" %>
           </div>
         </td>

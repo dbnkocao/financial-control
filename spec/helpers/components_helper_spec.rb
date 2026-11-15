@@ -106,6 +106,15 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(secondary["class"]).to eq(helper.button_classes(:secondary))
       expect(primary["class"]).not_to eq(secondary["class"])
     end
+
+    it "renders only the icon when given one, keeping the text as accessible name and tooltip" do
+      link = fragment(helper.link_button_tag("Editar", "/accounts/1/edit", variant: :secondary, icon: "pencil-square")).at_css("a")
+
+      expect(link.at_css("svg[data-component=icon]")).to be_present
+      expect(link.at_css("span.sr-only").text).to eq("Editar")
+      expect(link["title"]).to eq("Editar")
+      expect(link["class"]).to eq(helper.button_classes(:secondary, icon: true))
+    end
   end
 
   describe "#action_button_tag" do
@@ -117,6 +126,18 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(form.at_css("input[name=_method]")["value"]).to eq("delete")
       expect(form.at_css("button").text).to eq("Apagar")
       expect(form.at_css("button")["class"]).to eq(helper.button_classes(:danger))
+    end
+
+    it "renders only the icon when given one, keeping the text as accessible name and tooltip" do
+      form = fragment(helper.action_button_tag("Apagar", "/accounts/1", method: :delete, variant: :danger,
+        confirm: "Tem certeza?", icon: "trash")).at_css("form")
+
+      button = form.at_css("button")
+      expect(form["data-turbo-confirm"]).to eq("Tem certeza?")
+      expect(button.at_css("svg[data-component=icon]")).to be_present
+      expect(button.at_css("span.sr-only").text).to eq("Apagar")
+      expect(button["title"]).to eq("Apagar")
+      expect(button["class"]).to eq(helper.button_classes(:danger, icon: true))
     end
 
     it "renders no confirmation when none is given" do

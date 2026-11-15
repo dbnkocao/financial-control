@@ -12,8 +12,8 @@
       <td class="px-4 py-3 text-gray-600"><%= rule.category.name %></td>
       <td class="px-4 py-3">
         <div class="flex flex-wrap gap-2">
-          <%= link_button_tag "Editar", edit_category_rule_path(rule), variant: :secondary %>
-          <%= action_button_tag "Apagar", category_rule_path(rule), method: :delete, variant: :danger,
+          <%= link_button_tag "Editar", edit_category_rule_path(rule), variant: :secondary, icon: "pencil-square" %>
+          <%= action_button_tag "Apagar", category_rule_path(rule), method: :delete, icon: "trash", variant: :danger,
                 confirm: "Apagar a regra '#{rule.pattern}'? As transações já categorizadas continuam como estão." %>
         </div>
       </td>

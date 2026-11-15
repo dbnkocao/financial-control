@@ -19,8 +19,8 @@
           <td class="px-4 py-3 text-gray-600"><%= row.kind_label %></td>
           <td class="px-4 py-3">
             <div class="flex flex-wrap gap-2">
-              <%= link_button_tag "Editar", edit_category_path(row), variant: :secondary %>
-              <%= action_button_tag "Apagar", category_path(row), method: :delete, variant: :danger,
+              <%= link_button_tag "Editar", edit_category_path(row), variant: :secondary, icon: "pencil-square" %>
+              <%= action_button_tag "Apagar", category_path(row), method: :delete, icon: "trash", variant: :danger,
                     confirm: category_delete_confirm(row) %>
             </div>
           </td>

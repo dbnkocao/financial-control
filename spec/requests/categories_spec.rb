@@ -100,10 +100,10 @@ RSpec.describe "Categories", type: :request do
 
       get categories_path
 
-      assert_select "a[href=?][class=?]", edit_category_path(market), ApplicationController.helpers.button_classes(:secondary), text: "Editar"
+      assert_select "a[href=?][class=?]", edit_category_path(market), ApplicationController.helpers.button_classes(:secondary, icon: true), text: "Editar"
       assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(market),
         "Apagar a categoria Mercado? As transações dela voltam para Sem categoria.",
-        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+        ApplicationController.helpers.button_classes(:danger, icon: true), text: "Apagar"
     end
 
     it "shows a cascade warning in the delete confirmation for a category that has subcategories" do
@@ -114,7 +114,7 @@ RSpec.describe "Categories", type: :request do
 
       assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(food),
         "Apagar a categoria Alimentação? As subcategorias dela também são apagadas, e as transações de todas voltam para Sem categoria.",
-        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+        ApplicationController.helpers.button_classes(:danger, icon: true), text: "Apagar"
     end
   end
 
@@ -321,7 +321,7 @@ RSpec.describe "Categories", type: :request do
       category = create(:category, user: user)
 
       get categories_path
-      assert_select "a[href=?][class=?]", edit_category_path(category), ApplicationController.helpers.button_classes(:secondary), text: "Editar"
+      assert_select "a[href=?][class=?]", edit_category_path(category), ApplicationController.helpers.button_classes(:secondary, icon: true), text: "Editar"
 
       get edit_category_path(category)
       expect(response).to have_http_status(:ok)
@@ -402,7 +402,7 @@ RSpec.describe "Categories", type: :request do
 
       assert_select "form[action=?][data-turbo-confirm=?] button[class=?]", category_path(category),
         "Apagar a categoria Farmácia? As transações dela voltam para Sem categoria.",
-        ApplicationController.helpers.button_classes(:danger), text: "Apagar"
+        ApplicationController.helpers.button_classes(:danger, icon: true), text: "Apagar"
     end
 
     it "responds 404 for another user's category without deleting it or its rules" do
