@@ -451,4 +451,51 @@ RSpec.describe Imports::Process do
       expect(import.account.name).to eq("Banco Inter")
     end
   end
+
+  describe "owner notification" do
+    def owner_notifications = Notification.where(user:)
+
+    it "notifies the owner, unread, when the import completes" do
+      create(:notification)
+      import = import_with("nubank_checking.csv", account:)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(owner_notifications.pluck(:import_id, :read_at)).to eq([ [ import.id, nil ] ])
+    end
+
+    it "notifies the owner, unread, when the file is not recognized" do
+      import = import_with("nubank_checking.csv", account:)
+
+      described_class.new(import, importer: ->(_path) { raise Importers::UnrecognizedFile }).call
+
+      expect(import.reload).to be_failed
+      expect(owner_notifications.pluck(:import_id, :read_at)).to eq([ [ import.id, nil ] ])
+    end
+
+    it "notifies the owner, unread, when the AI generation fails", :ai_model do
+      import = create(:import, :with_new_account, user:, new_account_name: "Banco Inter")
+
+      described_class.new(import, generation: -> { raise ImportFormats::Generation::Failed, "Total diverge" }).call
+
+      expect(import.reload).to be_failed
+      expect(owner_notifications.pluck(:import_id, :read_at)).to eq([ [ import.id, nil ] ])
+    end
+
+    it "does not notify while the file is being read" do
+      import = import_with("nubank_checking.csv", account:)
+      notified_while_reading = nil
+      real_importer = Importers::Csv.new(account.import_format)
+      importer = ->(path) do
+        notified_while_reading = Notification.exists?(import_id: import.id)
+        real_importer.call(path)
+      end
+
+      described_class.new(import, importer:).call
+
+      expect(notified_while_reading).to be(false)
+      expect(Notification.where(import_id: import.id).count).to eq(1)
+    end
+  end
 end

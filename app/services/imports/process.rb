@@ -2,11 +2,12 @@ class Imports::Process
   NAME_TAKEN = "Nome já em uso".freeze
   UNEXPECTED_ERROR = "Erro inesperado ao processar o arquivo".freeze
 
-  def initialize(import, importer: nil, matcher: nil, generation: nil)
+  def initialize(import, importer: nil, matcher: nil, generation: nil, notification: nil)
     @import = import
     @importer = importer
     @matcher = matcher
     @generation = generation
+    @notification = notification
   end
 
   def call
@@ -20,6 +21,7 @@ class Imports::Process
     end
 
     broadcast
+    notification.call if import.deletable?
   end
 
   private
@@ -28,6 +30,7 @@ class Imports::Process
     def importer = @importer ||= Importers.for(import.account.import_format)
     def matcher = @matcher ||= CategoryMatcher.for(import.user)
     def generation = @generation ||= ImportFormats::Generation.new(import)
+    def notification = @notification ||= ImportNotification.new(import)
 
     def process
       result = import.file.open { |file| importer.call(file.path) }

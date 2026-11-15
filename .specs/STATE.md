@@ -135,11 +135,11 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 ## Handoff
 
 - **Updated**: 2026-11-15
-- **Done**: feature `import_format_ai` (`.design/formato-com-ia.md` → `.specs/features/import_format_ai/`). T1–T5 plus one fix round from the Verifier. The Verifier ended at PASS: 38/38 ACs, round 1 killed 31/35 mutants, round 2 killed 14/14. The report is in `validation.md`. The suite has 791 examples, 0 failures, and Playwright passes 52/52. Rubocop and brakeman are clean.
-- **Next step**: manual check with a real model (`IMPORT_FORMAT_AI_MODEL` plus a provider key, or Ollama). Import the three fixtures through "Nova conta com IA" for a user without the default formats, and watch the `import_format_generation.attempt` events in Grafana. Then merge into `master` (no push without asking).
+- **Done**: feature `notifications` (`.specs/features/notifications/`). The import bell went through T1–T6. The Verifier ended at PASS: 14/14 ACs, 17/17 non-equivalent mutants killed. The report is in `validation.md`. The suite has 827 examples, 0 failures, and Playwright passes 55/55. Rubocop and brakeman are clean.
+- **Next step**: manual check in the browser (import `nubank_checking.csv` with another tab open and watch the badge), then open a PR from `feat/notifications` to `master` (no push without asking).
 - **Blockers**: none
 - **Notes**:
-  - Restart `web` and `jobs` (`docker compose up -d --force-recreate web jobs`) to load `ruby_llm` and the new environment variables.
-  - The event's tokens are in `usage.input`/`usage.output`, because `filter_parameters` masks any key containing "token" (L-059).
-  - Candidate lessons L-056..L-059 come from the Verifier.
-- **Branch**: `feat/import-format-ai`
+  - Action Cable in development now uses `solid_cable` (database `financial_control_development_cable`), because `async` did not deliver broadcasts from the `jobs` container.
+  - After pulling the migration, run `RAILS_ENV=test E2E=1 bin/rails db:prepare` for the Playwright database.
+  - Optional follow-ups from the Verifier: test the re-run through `Imports::Process`; `ImportNotification` re-broadcasts even when the notification already existed (harmless).
+- **Branch**: `feat/notifications`
