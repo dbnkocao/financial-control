@@ -145,10 +145,10 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Service spec: import `completed` → uma notificação não lida do dono, ligada ao import (NOTIF-01)
-- [ ] Service spec: import `failed` (arquivo não reconhecido e falha da geração por IA) → uma notificação não lida (NOTIF-02)
-- [ ] Service spec: enquanto o importador lê o arquivo, não há notificação
-- [ ] Gate check passes: build (fim da fase)
+- [x] Service spec: import `completed` → uma notificação não lida do dono, ligada ao import (NOTIF-01)
+- [x] Service spec: import `failed` (arquivo não reconhecido e falha da geração por IA) → uma notificação não lida (NOTIF-02)
+- [x] Service spec: enquanto o importador lê o arquivo, não há notificação
+- [x] Gate check passes: build (fim da fase)
 
 **Tests**: unit
 **Gate**: build

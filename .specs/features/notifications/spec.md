@@ -108,8 +108,8 @@ A importação roda em segundo plano. Hoje o usuário só sabe que ela terminou 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NOTIF-01 | P1: Ser avisado | T4 | Pending |
-| NOTIF-02 | P1: Ser avisado | T4 | Pending |
+| NOTIF-01 | P1: Ser avisado | T4 | Implementing |
+| NOTIF-02 | P1: Ser avisado | T4 | Implementing |
 | NOTIF-03 | P1: Ser avisado | T2 | Implementing |
 | NOTIF-04 | P1: Ser avisado | T3 | Implementing |
 | NOTIF-05 | P1: Ser avisado | T5 | Pending |
