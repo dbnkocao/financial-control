@@ -11,6 +11,8 @@ RubyLLM.configure do |config|
   config.anthropic_api_key = api_key.(:anthropic_api_key)
   config.gemini_api_key = api_key.(:gemini_api_key)
   config.deepseek_api_key = api_key.(:deepseek_api_key)
+  # DeepSeek Chat Completions drops with_schema to plain json_object mode; Responses enforces the schema.
+  config.deepseek_protocol = :responses
   config.openrouter_api_key = api_key.(:openrouter_api_key)
   config.mistral_api_key = api_key.(:mistral_api_key)
   config.ollama_api_base = ENV["OLLAMA_API_BASE"].presence || "http://localhost:11434/v1"

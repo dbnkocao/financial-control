@@ -26,4 +26,11 @@ RSpec.describe "config/initializers/ruby_llm.rb" do
     expect(Rails.configuration.x.import_format_ai.model).to be_nil
     expect(Rails.configuration.x.import_format_ai.provider).to be_nil
   end
+
+  it "sends DeepSeek requests through the Responses protocol so the schema is enforced" do
+    config = RubyLLM.config.dup.tap { it.deepseek_api_key = "sk-teste" }
+    provider = RubyLLM::Providers::DeepSeek.new(config)
+
+    expect(provider.protocol_for(nil)).to eq(RubyLLM::Providers::DeepSeek::Responses)
+  end
 end
