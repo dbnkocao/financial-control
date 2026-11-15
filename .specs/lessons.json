@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 56,
+  "next_id": 60,
   "lessons": [
     {
       "id": "L-005",
@@ -596,6 +596,78 @@
       ],
       "created": "2026-10-22T15:41:06Z",
       "last_seen": "2026-10-22T15:41:06Z"
+    },
+    {
+      "id": "L-056",
+      "key": "surviving_mutant::when code ignores one validation error trigger that exact error on the same model in the test not a similar condition on another model",
+      "text": "When code ignores one validation error, trigger that exact error on the same model in the test, not a similar condition on another model",
+      "signal": "surviving_mutant",
+      "scope": "services",
+      "status": "candidate",
+      "features": [
+        "import_format_ai"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G5; app/services/import_formats/generation.rb:85; spec/services/import_formats/generation_spec.rb:206 (services)"
+      ],
+      "created": "2026-11-15T14:43:35Z",
+      "last_seen": "2026-11-15T14:43:35Z"
+    },
+    {
+      "id": "L-057",
+      "key": "surviving_mutant::assert a size cut at its exact boundary not within a tolerance band",
+      "text": "Assert a size cut at its exact boundary, not within a tolerance band",
+      "signal": "surviving_mutant",
+      "scope": "services",
+      "status": "candidate",
+      "features": [
+        "import_format_ai"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G10/G11; app/services/import_formats/generation.rb:165; spec/services/import_formats/generation_spec.rb:128 (services)"
+      ],
+      "created": "2026-11-15T14:43:35Z",
+      "last_seen": "2026-11-15T14:43:35Z"
+    },
+    {
+      "id": "L-058",
+      "key": "surviving_mutant::when a retry must reuse the same client or session test it through the default factory and assert the factory is called once not only with an injected double",
+      "text": "When a retry must reuse the same client or session, test it through the default factory and assert the factory is called once, not only with an injected double",
+      "signal": "surviving_mutant",
+      "scope": "services",
+      "status": "candidate",
+      "features": [
+        "import_format_ai"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G17; app/services/import_formats/generation.rb:116; spec/services/import_formats/generation_spec.rb:257 (services)"
+      ],
+      "created": "2026-11-15T14:43:35Z",
+      "last_seen": "2026-11-15T14:43:35Z"
+    },
+    {
+      "id": "L-059",
+      "key": "spec_deviation::do not name rails event payload keys after filter parameters entries such as token because they are masked as filtered",
+      "text": "Do not name Rails.event payload keys after filter_parameters entries such as token, because they are masked as FILTERED",
+      "signal": "spec_deviation",
+      "scope": "telemetry",
+      "status": "candidate",
+      "features": [
+        "import_format_ai"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md Assumptions IFA-32 SPEC_DEVIATION; app/services/import_formats/generation.rb:108 (telemetry)"
+      ],
+      "created": "2026-11-15T14:43:35Z",
+      "last_seen": "2026-11-15T14:43:35Z"
     }
   ]
 }

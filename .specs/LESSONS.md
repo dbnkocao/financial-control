@@ -204,6 +204,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md G1 PIPE-04 (config/telemetry/config.alloy:49-53 loki.write default retries) (config)
 - last seen: 2026-10-22T15:41:06Z
 
+### L-056 - When code ignores one validation error, trigger that exact error on the same model in the test, not a similar condition on another model
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
+- features: import_format_ai
+- evidence: validation.md G5; app/services/import_formats/generation.rb:85; spec/services/import_formats/generation_spec.rb:206 (services)
+- last seen: 2026-11-15T14:43:35Z
+
+### L-057 - Assert a size cut at its exact boundary, not within a tolerance band
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
+- features: import_format_ai
+- evidence: validation.md G10/G11; app/services/import_formats/generation.rb:165; spec/services/import_formats/generation_spec.rb:128 (services)
+- last seen: 2026-11-15T14:43:35Z
+
+### L-058 - When a retry must reuse the same client or session, test it through the default factory and assert the factory is called once, not only with an injected double
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `services` · harmful: 0
+- features: import_format_ai
+- evidence: validation.md G17; app/services/import_formats/generation.rb:116; spec/services/import_formats/generation_spec.rb:257 (services)
+- last seen: 2026-11-15T14:43:35Z
+
+### L-059 - Do not name Rails.event payload keys after filter_parameters entries such as token, because they are masked as FILTERED
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `telemetry` · harmful: 0
+- features: import_format_ai
+- evidence: spec.md Assumptions IFA-32 SPEC_DEVIATION; app/services/import_formats/generation.rb:108 (telemetry)
+- last seen: 2026-11-15T14:43:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

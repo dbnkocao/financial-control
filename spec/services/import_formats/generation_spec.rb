@@ -125,21 +125,31 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(csv_chat.messages.first).to include(file_fixture("nubank_checking.csv").read)
     end
 
-    it "sends only the first 30 KB of a bigger file, and still reads the whole file" do
+    it "sends exactly the first 30 KB of a bigger file, dropping a character cut in half, and still reads the whole file" do
       header = "Data,Valor,Identificador,Descrição\n"
-      lines = Array.new(1000) { |index| "01/09/2026,-10.00,id-#{index},Compra número #{index} com descrição longa ção\n" }
-      csv = header + lines.join
+      lines = Array.new(1000) { |index| "01/09/2026,-10.00,id-#{index},Compra número #{index} com descrição ççç\n" }
+      csv = (0..3).lazy.map { |pad| header + "01/09/2026,-1.00,pad,Ajuste#{"x" * pad}\n" + lines.join }
+        .find { !it.byteslice(0, 30.kilobytes).valid_encoding? }
       chat = FakeChat.new(reply(default_format("Conta Nubank")))
 
       generated = generate(import_for("grande.csv", io: StringIO.new(csv)), chat)
 
       sent = chat.messages.first
-      expect(csv.bytesize).to be > 30.kilobytes
-      expect(sent).to include(csv.byteslice(0, 30.kilobytes - 100).scrub(""))
-      expect(sent).not_to include(lines.last)
-      expect(sent.bytesize).to be <= 30.kilobytes + 100
+      cut = csv.byteslice(0, 30.kilobytes).scrub("")
+      expect(cut.bytesize).to eq(30.kilobytes - 1)
+      expect(sent).to end_with("\n\n#{cut}")
       expect(sent).to be_valid_encoding
-      expect(generated.result.rows.size).to eq(1000)
+      expect(generated.result.rows.size).to eq(1001)
+    end
+
+    it "keeps the same conversation across retries of the default chat" do
+      chat = FakeChat.new(reply("não sei"), reply(default_format("Conta Nubank")))
+      allow(RubyLLM).to receive(:chat).and_return(chat)
+
+      described_class.new(import_for("nubank_checking.csv")).call
+
+      expect(RubyLLM).to have_received(:chat).once
+      expect(chat.messages.size).to eq(2)
     end
 
     it "describes the vocabulary with the format screen hints and the default formats of the same file type" do
@@ -205,7 +215,7 @@ RSpec.describe ImportFormats::Generation, :ai_model do
 
     it "ignores a taken name when validating the proposal" do
       import = import_for("nubank_checking.csv", name: "Banco Já Existe")
-      create(:account, user:, name: "Banco Já Existe")
+      create(:import_format, :csv, user:, name: "Banco Já Existe")
       chat = FakeChat.new(reply(default_format("Conta Nubank")))
 
       generated = generate(import, chat)
