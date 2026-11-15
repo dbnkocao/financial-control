@@ -294,4 +294,161 @@ RSpec.describe Imports::Process do
       expect(Transaction.count).to eq(0)
     end
   end
+
+  describe "an import without account", :ai_model do
+    include Turbo::Broadcastable::TestHelper
+
+    def new_account_import(fixture, name: "Banco Inter")
+      import = create(:import, :with_new_account, user:, new_account_name: name)
+      import.file.attach(io: file_fixture(fixture).open, filename: fixture)
+      import
+    end
+
+    def generated_from(default_name, fixture, name: "Banco Inter")
+      import_format = ImportFormat.new(DefaultImportFormats::DEFINITIONS.fetch(default_name).merge(user:, name:))
+      result = Importers.for(import_format).call(file_fixture(fixture).to_s)
+      ImportFormats::Generation::Generated.new(import_format:, result:)
+    end
+
+    def failing(error) = -> { raise error }
+
+    def expect_nothing_created(import)
+      expect(ImportFormat.where(user:)).to be_empty
+      expect(Account.where(user:)).to be_empty
+      expect(Transaction.count).to eq(0)
+      expect([ import.account_id, import.statement_due_on ]).to eq([ nil, nil ])
+    end
+
+    it "creates the format and the account with the new account name, links the import and inserts the rows with category rules" do
+      import = new_account_import("xp_card.pdf")
+      generated = generated_from("Cartão XP", "xp_card.pdf")
+      category = create(:category, user:)
+      create(:category_rule, user:, category:, pattern: "supermercado")
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import_format = ImportFormat.sole
+      account = Account.sole
+      expect(import_format).to have_attributes(DefaultImportFormats::DEFINITIONS.fetch("Cartão XP").merge(name: "Banco Inter", user_id: user.id))
+      expect(account).to have_attributes(name: "Banco Inter", user_id: user.id, import_format_id: import_format.id)
+      import.reload
+      expect([ import.status, import.account_id, import.statement_due_on ]).to eq([ "completed", account.id, Date.new(2026, 9, 9) ])
+      expect([ import.imported_count, import.skipped_count ]).to eq([ 8, 0 ])
+      expect(import.transactions.order(:id).pluck(:account_id, :occurred_on, :description, :amount_cents, :reference_month))
+        .to eq(generated.result.rows.map { [ account.id, it.occurred_on, it.description, it.amount_cents, it.reference_month ] })
+      expect(import.transactions.find_by!(description: "SUPERMERCADO EXEMPLO")).to have_attributes(category_id: category.id, category_source: "rule")
+      expect(import.transactions.where.not(description: "SUPERMERCADO EXEMPLO").pluck(:category_id).uniq).to eq([ nil ])
+    end
+
+    it "counts the rows repeated in a CSV as skipped, like the account path" do
+      import = new_account_import("nubank_checking.csv")
+
+      described_class.new(import, generation: -> { generated_from("Conta Nubank", "nubank_checking.csv") }).call
+
+      expect(import.reload).to be_completed
+      expect([ import.imported_count, import.skipped_count ]).to eq([ 3, 1 ])
+    end
+
+    it "fails with the generation message and creates nothing" do
+      import = new_account_import("nubank_card.pdf")
+
+      described_class.new(import, generation: failing(ImportFormats::Generation::Failed.new("Total lido R$ 370,15 difere do impresso R$ 367,56"))).call
+
+      import.reload
+      expect([ import.status, import.error_message ]).to eq([ "failed", "Total lido R$ 370,15 difere do impresso R$ 367,56" ])
+      expect_nothing_created(import)
+    end
+
+    it "rolls everything back and fails with Nome já em uso when an account took the name after the upload" do
+      import = new_account_import("xp_card.pdf")
+      generated = generated_from("Cartão XP", "xp_card.pdf")
+      taken = create(:account, user:, name: "banco inter")
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import.reload
+      expect([ import.status, import.error_message, import.account_id, import.statement_due_on ]).to eq([ "failed", "Nome já em uso", nil, nil ])
+      expect(Account.where(user:)).to contain_exactly(taken)
+      expect(ImportFormat.where(user:)).to contain_exactly(taken.import_format)
+      expect(Transaction.count).to eq(0)
+    end
+
+    it "rolls everything back and fails with Nome já em uso when an import format took the name after the upload" do
+      import = new_account_import("xp_card.pdf")
+      generated = generated_from("Cartão XP", "xp_card.pdf")
+      taken = create(:import_format, :csv, user:, name: "Banco Inter")
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import.reload
+      expect([ import.status, import.error_message, import.account_id ]).to eq([ "failed", "Nome já em uso", nil ])
+      expect(ImportFormat.where(user:)).to contain_exactly(taken)
+      expect(Account.where(user:)).to be_empty
+    end
+
+    it "fails with Nome já em uso when the database unique index catches the name" do
+      import = new_account_import("xp_card.pdf")
+      generated = generated_from("Cartão XP", "xp_card.pdf")
+      allow(generated.import_format).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import.reload
+      expect([ import.status, import.error_message ]).to eq([ "failed", "Nome já em uso" ])
+      expect_nothing_created(import)
+    end
+
+    it "rolls everything back and fails with the unexpected error message when saving breaks" do
+      import = new_account_import("xp_card.pdf")
+      generated = generated_from("Cartão XP", "xp_card.pdf")
+      allow(Transaction).to receive(:insert_all).and_raise(ActiveRecord::StatementInvalid, "boom")
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import.reload
+      expect([ import.status, import.error_message ]).to eq([ "failed", "Erro inesperado ao processar o arquivo" ])
+      expect_nothing_created(import)
+    end
+
+    it "fails with the unexpected error message when the generation breaks unexpectedly" do
+      import = new_account_import("xp_card.pdf")
+
+      described_class.new(import, generation: failing(RubyLLM::ServerError.new("boom"))).call
+
+      import.reload
+      expect([ import.status, import.error_message ]).to eq([ "failed", "Erro inesperado ao processar o arquivo" ])
+      expect_nothing_created(import)
+    end
+
+    it "does not call the generation for an import with account" do
+      import = import_with("nubank_checking.csv", account:)
+
+      described_class.new(import, generation: failing(RuntimeError.new("generation must not run"))).call
+
+      expect(import.reload).to be_completed
+      expect(ImportFormat.where(user:).count).to eq(1)
+    end
+
+    it "broadcasts the generating status when it starts and the final status when it ends" do
+      import = new_account_import("xp_card.pdf")
+
+      described_class.new(import, generation: -> { generated_from("Cartão XP", "xp_card.pdf") }).call
+
+      broadcasts = capture_turbo_stream_broadcasts(import)
+      expect(broadcasts.map { |b| [ b["action"], b["target"] ] }).to eq([ [ "replace", "import_#{import.id}" ] ] * 2)
+      expect(broadcasts.first.to_html).to include("Gerando formato com IA")
+      expect(broadcasts.last.to_html).to include('data-import-status="completed"')
+    end
+
+    it "uses ImportFormats::Generation for the import by default" do
+      import = new_account_import("xp_card.pdf")
+      generation = instance_double(ImportFormats::Generation, call: generated_from("Cartão XP", "xp_card.pdf"))
+      allow(ImportFormats::Generation).to receive(:new).with(import).and_return(generation)
+
+      described_class.new(import).call
+
+      expect(import.reload).to be_completed
+      expect(import.account.name).to eq("Banco Inter")
+    end
+  end
 end

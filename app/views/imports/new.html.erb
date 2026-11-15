@@ -1,11 +1,34 @@
 <% content_for :title, "Importar arquivo" %>
 
-<% if @accounts.any? %>
+<% if @accounts.any? || @new_account_offered %>
+  <% choose_source = @accounts.any? && @new_account_offered %>
   <%= card_tag do %>
     <h1 class="mb-6 text-2xl font-bold">Importar arquivo</h1>
 
-    <%= form_with model: @import, url: imports_path, class: "space-y-4" do |form| %>
-      <%= field_tag form, :account_id, label: "Conta", choices: @accounts.map { |account| [ account.name, account.id ] }, required: true %>
+    <%= form_with model: @import, url: imports_path, class: "space-y-4", data: { controller: ("visibility" if choose_source) } do |form| %>
+      <% if choose_source %>
+        <div data-component="field" class="space-y-1">
+          <%= label_tag :source, "Origem", class: "block text-sm font-medium text-gray-700" %>
+          <%= select_tag :source,
+                options_for_select([ [ "Conta existente", "existing" ], [ "Nova conta com IA", "ai" ] ], @import.new_account_name.nil? ? "existing" : "ai"),
+                class: "block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600",
+                data: { visibility_target: "select", action: "visibility#update" } %>
+        </div>
+      <% end %>
+
+      <% if @accounts.any? %>
+        <%= tag.div data: ({ visibility_target: "group", visibility_show_value: "existing" } if choose_source) do %>
+          <%= field_tag form, :account_id, label: "Conta", choices: @accounts.map { |account| [ account.name, account.id ] }, required: true %>
+        <% end %>
+      <% end %>
+
+      <% if @new_account_offered %>
+        <%= tag.div data: ({ visibility_target: "group", visibility_show_value: "ai" } if choose_source) do %>
+          <%= field_tag form, :new_account_name, label: "Nome da conta", required: true,
+                hint: "O formato de importação e a conta são criados a partir do arquivo." %>
+        <% end %>
+      <% end %>
+
       <%= field_tag form, :file, type: :file_field, label: "Arquivo", accept: ".csv,.pdf", required: true %>
 
       <%= form.submit "Importar", class: button_classes(:primary) %>

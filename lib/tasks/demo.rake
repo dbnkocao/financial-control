@@ -60,7 +60,7 @@ class DemoTransactions
 
     def import_month(account, month)
       entries = entries_for(account, month)
-      import = account.imports.new
+      import = account.imports.new(user: account.user)
       import.file.attach(io: StringIO.new(csv_for(entries)), filename: "#{FILENAME_PREFIX}#{month.strftime("%Y-%m")}.csv", content_type: "text/csv")
       import.save!
 

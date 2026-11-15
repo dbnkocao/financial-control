@@ -48,6 +48,9 @@ gem "image_processing", "~> 2.2"
 # Reads the Nubank checking statement; no longer a default gem since Ruby 3.4.
 gem "csv"
 
+# Proposes an ImportFormat from an uploaded file (ImportFormats::Generation)
+gem "ruby_llm", "2.1.1"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

@@ -6,19 +6,18 @@ class ImportsController < ApplicationController
   end
 
   def new
-    @accounts = Current.user.accounts.alphabetically
     @import = Import.new
+    set_form_options
   end
 
   def create
-    account = Current.user.accounts.find(import_params[:account_id])
-    @import = account.imports.new(file: import_params[:file])
+    @import = Current.user.imports.new(import_attributes)
 
     if @import.save
       ImportJob.perform_later(@import)
       redirect_to @import, notice: "Importação recebida. Ela será processada em segundo plano."
     else
-      @accounts = Current.user.accounts.alphabetically
+      set_form_options
       render :new, status: :unprocessable_content
     end
   end
@@ -40,7 +39,20 @@ class ImportsController < ApplicationController
       @import = Current.user.imports.find(params[:id])
     end
 
+    def set_form_options
+      @accounts = Current.user.accounts.alphabetically
+      @new_account_offered = ImportFormats::Generation.available? || !@import.new_account_name.nil?
+    end
+
+    def import_attributes
+      if import_params.key?(:new_account_name)
+        { file: import_params[:file], new_account_name: import_params[:new_account_name] }
+      else
+        { file: import_params[:file], account: Current.user.accounts.find(import_params[:account_id]) }
+      end
+    end
+
     def import_params
-      params.expect(import: [ :account_id, :file ])
+      params.expect(import: [ :account_id, :new_account_name, :file ])
     end
 end

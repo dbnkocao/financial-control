@@ -22,7 +22,7 @@ export default defineConfig({
     command: `bin/rails tailwindcss:build && bin/rails server -p ${port}`,
     cwd: "..",
     url: `http://localhost:${port}/up`,
-    env: { RAILS_ENV: "test", E2E: "1" },
+    env: { RAILS_ENV: "test", E2E: "1", IMPORT_FORMAT_AI_MODEL: "" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000
   }

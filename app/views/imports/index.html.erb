@@ -11,7 +11,7 @@
   <%= table_tag headers: [ "Conta", "Enviado em", "Status", "Importadas", "Já existentes", "Ações" ] do %>
     <% @imports.each do |import| %>
       <tr id="<%= dom_id import, :row %>">
-        <td class="px-4 py-3 font-medium"><%= import.account.name %></td>
+        <td class="px-4 py-3 font-medium"><%= import.account_name %></td>
         <td class="px-4 py-3 text-gray-600"><%= l import.created_at, format: "%d/%m/%Y %H:%M" %></td>
         <td class="px-4 py-3"><%= import.status_label %></td>
         <td class="px-4 py-3"><%= import.imported_count %></td>

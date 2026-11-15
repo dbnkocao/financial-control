@@ -3,6 +3,7 @@ pt-BR:
     statuses:
       pending: "Pendente"
       processing: "Processando"
+      generating: "Gerando formato com IA"
       completed: "Concluído"
       failed: "Falhou"
   reports:
@@ -76,6 +77,10 @@ pt-BR:
       account:
         name: "Nome"
         import_format_id: "Formato de importação"
+      import:
+        account_id: "Conta"
+        new_account_name: "Nome da conta"
+        file: "Arquivo"
       user:
         email_address: "E-mail"
         password: "Senha"
@@ -88,6 +93,8 @@ pt-BR:
               taken: "já cadastrado"
         import:
           attributes:
+            new_account_name:
+              format: "%{message}"
             file:
               format: "%{message}"
               blank: "Selecione um arquivo"

@@ -1,19 +1,33 @@
 class Imports::Process
-  def initialize(import, importer: Importers.for(import.account.import_format), matcher: CategoryMatcher.for(import.account.user))
+  NAME_TAKEN = "Nome já em uso".freeze
+  UNEXPECTED_ERROR = "Erro inesperado ao processar o arquivo".freeze
+
+  def initialize(import, importer: nil, matcher: nil, generation: nil)
     @import = import
     @importer = importer
     @matcher = matcher
+    @generation = generation
   end
 
   def call
     import.start
     broadcast
-    process
+
+    if import.account
+      process
+    else
+      process_new_account
+    end
+
     broadcast
   end
 
   private
-    attr_reader :import, :importer, :matcher
+    attr_reader :import
+
+    def importer = @importer ||= Importers.for(import.account.import_format)
+    def matcher = @matcher ||= CategoryMatcher.for(import.user)
+    def generation = @generation ||= ImportFormats::Generation.new(import)
 
     def process
       result = import.file.open { |file| importer.call(file.path) }
@@ -23,7 +37,33 @@ class Imports::Process
       import.mark_failed(Importers::FailureMessage.for(error, format_name: import.account.import_format.name))
     rescue StandardError => error
       Rails.logger.error("[Import #{import.id}] #{error.class}: #{error.message}")
-      import.mark_failed("Erro inesperado ao processar o arquivo")
+      import.mark_failed(UNEXPECTED_ERROR)
+    end
+
+    def process_new_account
+      persist_new_account(generation.call)
+    rescue ImportFormats::Generation::Failed => error
+      import.mark_failed(error.message)
+    rescue StandardError => error
+      Rails.logger.error("[Import #{import.id}] #{error.class}: #{error.message}")
+      import.reload.mark_failed(UNEXPECTED_ERROR)
+    end
+
+    def persist_new_account(generated)
+      ActiveRecord::Base.transaction do
+        generated.import_format.save!
+        account = import.user.accounts.create!(name: import.new_account_name, import_format: generated.import_format)
+        import.update!(account:, statement_due_on: generated.result.statement_due_on)
+        insert(generated.result)
+      end
+    rescue ActiveRecord::RecordInvalid => error
+      if error.record.errors.of_kind?(:name, :taken)
+        import.reload.mark_failed(NAME_TAKEN)
+      else
+        raise
+      end
+    rescue ActiveRecord::RecordNotUnique
+      import.reload.mark_failed(NAME_TAKEN)
     end
 
     def persist(result)
@@ -31,14 +71,18 @@ class Imports::Process
         if statement_already_imported?
           import.mark_failed(statement_already_imported_message)
         else
-          rows = result.rows.map { |row| attributes_for(row) }
-          inserted = Transaction.insert_all(rows, unique_by: %i[account_id external_id], returning: %w[id])
-
-          import.complete(imported: inserted.length, skipped: rows.size - inserted.length, mismatch_cents: result.mismatch_cents)
+          insert(result)
         end
       end
     rescue ActiveRecord::RecordNotUnique
       import.reload.mark_failed(statement_already_imported_message)
+    end
+
+    def insert(result)
+      rows = result.rows.map { |row| attributes_for(row) }
+      inserted = Transaction.insert_all(rows, unique_by: %i[account_id external_id], returning: %w[id])
+
+      import.complete(imported: inserted.length, skipped: rows.size - inserted.length, mismatch_cents: result.mismatch_cents)
     end
 
     def statement_already_imported?

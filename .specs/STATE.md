@@ -124,16 +124,22 @@ Origem: `.design/controle-de-gastos.md` (confirmado por Daniel em 2026-09-24). S
 - **Date**: 2026-11-08
 - **Status**: active
 
+### AD-016
+- **Decision**: Todo `Import` pertence a um `User` por `imports.user_id` (NOT NULL + FK), e `imports.account_id` aceita nulo. `User has_many :imports` é direto, não mais `through: :accounts`. Um `Import` sem conta existe só pelo caminho da IA (`new_account_name`), e todo `Import` `completed` tem conta.
+- **Reason**: um `Import` gerado por IA que falhou nunca terá conta e ainda precisa aparecer e poder ser apagado (`.design/formato-com-ia.md` Key decision 2, confirmado por Daniel em 2026-11-09).
+- **Trade-off**: desfazer exige que todo `Import` volte a ter conta (apagar os de IA que falharam). O escopo de AD-005 para `imports` passa a ser direto pelo usuário.
+- **Scope**: imports, import_format_ai
+- **Date**: 2026-11-15
+- **Status**: active
+
 ## Handoff
 
-- **Updated**: 2026-10-22
-- **Done**: feature `telemetry` (`.design/monitoramento-grafana.md` → `.specs/features/telemetry/`). Foram T1–T5 mais a emenda de debug events e as correções de 6 rodadas do Verifier, que terminou em PASS (32/32 ACs; 29/29 mutantes não equivalentes mortos; queda de 8 min do Loki sem perda). O relatório está em `.specs/features/telemetry/validation.md`. A suíte tem 722 exemplos, 0 falhas; rubocop e `bundle exec brakeman` limpos. Merge fast-forward em `master` e push para `origin` em 2026-10-22 (`47a8e2f`).
-- **CI (2026-10-22)**: `.github/workflows/ci.yml` dispara em `master` e em PRs, e ganhou os jobs `test` (RSpec sem `spec/system`, Postgres 17 como service, `poppler-utils`) e `system_test` (Node 24, `playwright@1.63.0` + Chromium, screenshots de falha em `tmp/capybara` como artifact). Brakeman foi para 8.1.0, mantendo o `--ensure-latest`. Os dois jobs foram ensaiados num container `ruby:4.0.7` limpo: 711 e 11 exemplos, 0 falhas.
-- **Next step**: ver o primeiro run do CI no GitHub (o `gh` local está logado em outra conta, sem acesso ao repositório); depois, o deploy.
+- **Updated**: 2026-11-15
+- **Done**: feature `import_format_ai` (`.design/formato-com-ia.md` → `.specs/features/import_format_ai/`). T1–T5 plus one fix round from the Verifier. The Verifier ended at PASS: 38/38 ACs, round 1 killed 31/35 mutants, round 2 killed 14/14. The report is in `validation.md`. The suite has 791 examples, 0 failures, and Playwright passes 52/52. Rubocop and brakeman are clean.
+- **Next step**: manual check with a real model (`IMPORT_FORMAT_AI_MODEL` plus a provider key, or Ollama). Import the three fixtures through "Nova conta com IA" for a user without the default formats, and watch the `import_format_generation.attempt` events in Grafana. Then merge into `master` (no push without asking).
 - **Blockers**: none
 - **Notes**:
-  - Porta 3001 ocupada nesta máquina pelo `agronomo-web`; subir com `GRAFANA_PORT=3030 docker compose up -d`.
-  - `bin/brakeman` sai com 5 só por exigir a versão 8.1.0 (`--ensure-latest`, pré-existente; branch do dependabot aberto).
-  - Lições candidatas L-039..L-055 registradas pelo Verifier (`.specs/LESSONS.md`).
-  - Pendências antigas (IMP-36, valores reais no histórico do git, CI em `main`) continuam abertas.
-- **Branch**: `master` (o branch `telemetry` ficou local, já incorporado)
+  - Restart `web` and `jobs` (`docker compose up -d --force-recreate web jobs`) to load `ruby_llm` and the new environment variables.
+  - The event's tokens are in `usage.input`/`usage.output`, because `filter_parameters` masks any key containing "token" (L-059).
+  - Candidate lessons L-056..L-059 come from the Verifier.
+- **Branch**: `feat/import-format-ai`
