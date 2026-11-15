@@ -1,12 +1,12 @@
 <div data-component="sidebar">
-  <div data-disclosure-target="backdrop" data-action="click->disclosure#close"
+  <div data-sidebar-target="backdrop" data-action="click->sidebar#close"
        class="fixed inset-0 z-30 hidden bg-gray-900/50 lg:hidden"></div>
 
-  <aside aria-label="Navegação principal" data-disclosure-target="panel"
+  <aside aria-label="Navegação principal" data-sidebar-target="panel"
          class="fixed inset-y-0 left-0 z-40 flex h-full w-64 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-in-out lg:translate-x-0">
     <div class="flex items-center justify-between px-4 py-4">
       <%= link_to ApplicationHelper::APP_NAME, root_path, class: "text-lg font-bold text-emerald-800" %>
-      <button type="button" data-action="disclosure#close" class="lg:hidden">
+      <button type="button" data-action="sidebar#close" class="lg:hidden">
         <span class="sr-only">Fechar menu</span>
         <%= icon_tag "x-mark", class: "h-6 w-6 text-gray-500" %>
       </button>

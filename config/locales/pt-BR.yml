@@ -1,4 +1,8 @@
 pt-BR:
+  notifications:
+    titles:
+      completed: "Importação de %{account} concluída"
+      failed: "Importação de %{account} falhou"
   imports:
     statuses:
       pending: "Pendente"

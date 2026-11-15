@@ -1,7 +1,9 @@
 require "rails_helper"
+require "turbo/broadcastable/test_helper"
 
 RSpec.describe "Imports", type: :request do
   include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
 
   let(:user) { create(:user) }
 
@@ -47,6 +49,20 @@ RSpec.describe "Imports", type: :request do
 
   describe "DELETE /imports/:id" do
     let(:account) { create(:account, user:) }
+
+    it "updates the bell of the user's other tabs without the deleted import's notification" do
+      import = create(:import, account:, status: "completed")
+      create(:notification, import:)
+      kept = create(:notification, import: create(:import, account:, status: "failed"))
+
+      delete import_path(import)
+
+      broadcasts = capture_turbo_stream_broadcasts([ user, :notifications ])
+      expect(broadcasts.map { |b| [ b["action"], b["target"] ] })
+        .to eq([ [ "update", "notification_count" ], [ "update", "notification_list" ] ])
+      expect(broadcasts.first.to_html[/data-notification-count="(\d+)"/, 1]).to eq("1")
+      expect(broadcasts.last.css("li").map { |li| li["id"] }).to eq([ ActionView::RecordIdentifier.dom_id(kept) ])
+    end
 
     it "deletes a finished import with its file and transactions and redirects 303 to the list" do
       %w[completed failed].each do |status|

@@ -190,6 +190,7 @@ RSpec.describe "Layout", type: :request do
 
       assert_select "turbo-cable-stream-source[signed-stream-name=?]",
                     Turbo::StreamsChannel.signed_stream_name([ user, :notifications ])
+      assert_select "header turbo-cable-stream-source", count: 0
     end
 
     it "is hidden from a visitor" do

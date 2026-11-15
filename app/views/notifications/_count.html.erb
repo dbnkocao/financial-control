@@ -1,0 +1,4 @@
+<% if unread_count.positive? %>
+  <span data-notification-count="<%= unread_count %>"
+        class="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold leading-5 text-white"><%= unread_count %></span>
+<% end %>
