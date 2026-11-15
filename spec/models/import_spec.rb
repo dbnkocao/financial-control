@@ -195,6 +195,17 @@ RSpec.describe Import, type: :model do
       expect(import.errors[:new_account_name]).to eq([ "Importação com IA indisponível: nenhum modelo configurado" ])
     end
 
+    it "still lets a saved import without account change status after its name is taken or the model is removed" do
+      import = create(:import, :with_new_account, user:, new_account_name: "Banco Inter")
+      create(:account, user:, name: "Banco Inter")
+      import.start
+      Rails.configuration.x.import_format_ai.model = nil
+
+      import.mark_failed("Nome já em uso")
+
+      expect(import.reload).to be_failed
+    end
+
     it "is not checked when the import has an account" do
       import = build(:import, account:, new_account_name: account.name)
 

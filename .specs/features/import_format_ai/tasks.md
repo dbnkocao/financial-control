@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/import_format_ai/spec.md`
 **Design**: `.design/formato-com-ia.md` (Shape e slices; sem `design.md` próprio)
-**Status**: In Progress
+**Status**: Done
 
 ---
 
@@ -191,13 +191,13 @@ T4 → T5
 
 **Done when**:
 
-- [ ] Spec com geração falsa: sucesso cria formato e conta, liga o `Import`, insere transações com regra de categoria, `completed` com a contagem (IFA-34)
-- [ ] Spec: falha da geração não cria nada e deixa `account_id`/`statement_due_on` nulos (IFA-35)
-- [ ] Spec: nome tomado depois do upload → rollback e "Nome já em uso" (IFA-36)
-- [ ] Spec: erro inesperado na gravação → rollback e "Erro inesperado ao processar o arquivo" (IFA-37)
-- [ ] Spec: `Import` com conta não chama a geração (IFA-33); broadcast no início e no fim (IFA-38)
-- [ ] Gate check passes: build
-- [ ] Test count: suíte anterior + novos, nenhum removido
+- [x] Spec com geração falsa: sucesso cria formato e conta, liga o `Import`, insere transações com regra de categoria, `completed` com a contagem (IFA-34)
+- [x] Spec: falha da geração não cria nada e deixa `account_id`/`statement_due_on` nulos (IFA-35)
+- [x] Spec: nome tomado depois do upload → rollback e "Nome já em uso" (IFA-36)
+- [x] Spec: erro inesperado na gravação → rollback e "Erro inesperado ao processar o arquivo" (IFA-37)
+- [x] Spec: `Import` com conta não chama a geração (IFA-33); broadcast no início e no fim (IFA-38)
+- [x] Gate check passes: build
+- [x] Test count: suíte anterior + novos, nenhum removido
 
 **Tests**: unit
 **Gate**: build

@@ -131,7 +131,7 @@ Para um banco novo, Daniel escreve à mão as regex de um `ImportFormat`, testa 
 **Acceptance Criteria**:
 
 1. IFA-33: WHEN o job processa um `Import` com conta THEN the system SHALL seguir o caminho atual sem chamar o modelo.
-2. IFA-34: WHEN a geração é aceita THEN the system SHALL criar, numa única transação de banco, um `ImportFormat` e uma `Account` do usuário com nome `new_account_name`, a conta usando esse formato. Na mesma transação, liga o `Import` à conta, grava `statement_due_on` e insere as transações com as regras de categoria do usuário. O `Import` termina `completed` com `imported_count` igual ao número de linhas.
+2. IFA-34: WHEN a geração é aceita THEN the system SHALL criar, numa única transação de banco, um `ImportFormat` e uma `Account` do usuário com nome `new_account_name`, a conta usando esse formato. Na mesma transação, liga o `Import` à conta, grava `statement_due_on` e insere as transações com as regras de categoria do usuário. O `Import` termina `completed`, com `imported_count` e `skipped_count` contados como no caminho com conta (linhas com `external_id` repetido no arquivo contam como já existentes).
 3. IFA-35: IF a geração falha THEN the system SHALL marcar o `Import` `failed` com a mensagem da geração, sem criar `ImportFormat`, `Account` nem `Transaction`, e com `account_id` e `statement_due_on` nulos.
 4. IFA-36: IF o nome já foi tomado por uma `Account` ou um `ImportFormat` do usuário entre o upload e o fim THEN the system SHALL desfazer tudo (nenhum formato, conta nem transação novos) e marcar o `Import` `failed` com "Nome já em uso".
 5. IFA-37: IF um erro inesperado acontece durante a gravação THEN the system SHALL desfazer tudo e marcar o `Import` `failed` com "Erro inesperado ao processar o arquivo".
@@ -166,44 +166,44 @@ Para um banco novo, Daniel escreve à mão as regex de um `ImportFormat`, testa 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| IFA-01 | P1: Importar com IA | T3 | Pending |
-| IFA-02 | P1: Importar com IA | T3 | Pending |
-| IFA-03 | P1: Importar com IA | T3 | Pending |
-| IFA-04 | P1: Importar com IA | T3 | Pending |
-| IFA-05 | P1: Importar com IA | T3 | Pending |
-| IFA-06 | P1: Importar com IA | T3 | Pending |
-| IFA-07 | P1: Importar com IA | T3 | Pending |
-| IFA-08 | P1: Importar com IA | T3 | Pending |
-| IFA-09 | P1: Importar com IA | T3 | Pending |
-| IFA-10 | P1: Importar com IA | T3 | Pending |
-| IFA-11 | P1: Importar com IA | T2 | Pending |
-| IFA-12 | P1: Ver e apagar | T3 | Pending |
-| IFA-13 | P1: Ver e apagar | T3 | Pending |
-| IFA-14 | P1: Ver e apagar | T3 | Pending |
-| IFA-15 | P1: Ver e apagar | T3 | Pending |
-| IFA-16 | P1: Ver e apagar | T3 | Pending |
-| IFA-17 | P1: Gerar o formato | T4 | Pending |
-| IFA-18 | P1: Gerar o formato | T4 | Pending |
-| IFA-19 | P1: Gerar o formato | T4 | Pending |
-| IFA-20 | P1: Gerar o formato | T1, T4 | Pending |
-| IFA-21 | P1: Gerar o formato | T4 | Pending |
-| IFA-22 | P1: Gerar o formato | T4 | Pending |
-| IFA-23 | P1: Gerar o formato | T4 | Pending |
-| IFA-24 | P1: Gerar o formato | T4 | Pending |
-| IFA-25 | P1: Gerar o formato | T4 | Pending |
-| IFA-26 | P1: Gerar o formato | T4 | Pending |
-| IFA-27 | P1: Gerar o formato | T4 | Pending |
-| IFA-28 | P1: Gerar o formato | T4 | Pending |
-| IFA-29 | P1: Gerar o formato | T4 | Pending |
-| IFA-30 | P1: Gerar o formato | T4 | Pending |
-| IFA-31 | P1: Gerar o formato | T4 | Pending |
-| IFA-32 | P1: Gerar o formato | T4 | Pending |
-| IFA-33 | P1: Gravar juntos | T5 | Pending |
-| IFA-34 | P1: Gravar juntos | T5 | Pending |
-| IFA-35 | P1: Gravar juntos | T5 | Pending |
-| IFA-36 | P1: Gravar juntos | T5 | Pending |
-| IFA-37 | P1: Gravar juntos | T5 | Pending |
-| IFA-38 | P1: Gravar juntos | T5 | Pending |
+| IFA-01 | P1: Importar com IA | T3 | Implementing |
+| IFA-02 | P1: Importar com IA | T3 | Implementing |
+| IFA-03 | P1: Importar com IA | T3 | Implementing |
+| IFA-04 | P1: Importar com IA | T3 | Implementing |
+| IFA-05 | P1: Importar com IA | T3 | Implementing |
+| IFA-06 | P1: Importar com IA | T3 | Implementing |
+| IFA-07 | P1: Importar com IA | T3 | Implementing |
+| IFA-08 | P1: Importar com IA | T3 | Implementing |
+| IFA-09 | P1: Importar com IA | T3 | Implementing |
+| IFA-10 | P1: Importar com IA | T3 | Implementing |
+| IFA-11 | P1: Importar com IA | T2 | Implementing |
+| IFA-12 | P1: Ver e apagar | T3 | Implementing |
+| IFA-13 | P1: Ver e apagar | T3 | Implementing |
+| IFA-14 | P1: Ver e apagar | T3 | Implementing |
+| IFA-15 | P1: Ver e apagar | T3 | Implementing |
+| IFA-16 | P1: Ver e apagar | T3 | Implementing |
+| IFA-17 | P1: Gerar o formato | T4 | Implementing |
+| IFA-18 | P1: Gerar o formato | T4 | Implementing |
+| IFA-19 | P1: Gerar o formato | T4 | Implementing |
+| IFA-20 | P1: Gerar o formato | T1, T4 | Implementing |
+| IFA-21 | P1: Gerar o formato | T4 | Implementing |
+| IFA-22 | P1: Gerar o formato | T4 | Implementing |
+| IFA-23 | P1: Gerar o formato | T4 | Implementing |
+| IFA-24 | P1: Gerar o formato | T4 | Implementing |
+| IFA-25 | P1: Gerar o formato | T4 | Implementing |
+| IFA-26 | P1: Gerar o formato | T4 | Implementing |
+| IFA-27 | P1: Gerar o formato | T4 | Implementing |
+| IFA-28 | P1: Gerar o formato | T4 | Implementing |
+| IFA-29 | P1: Gerar o formato | T4 | Implementing |
+| IFA-30 | P1: Gerar o formato | T4 | Implementing |
+| IFA-31 | P1: Gerar o formato | T4 | Implementing |
+| IFA-32 | P1: Gerar o formato | T4 | Implementing |
+| IFA-33 | P1: Gravar juntos | T5 | Implementing |
+| IFA-34 | P1: Gravar juntos | T5 | Implementing |
+| IFA-35 | P1: Gravar juntos | T5 | Implementing |
+| IFA-36 | P1: Gravar juntos | T5 | Implementing |
+| IFA-37 | P1: Gravar juntos | T5 | Implementing |
+| IFA-38 | P1: Gravar juntos | T5 | Implementing |
 
 **Coverage:** 38 total, 38 mapped to tasks, 0 unmapped.
 

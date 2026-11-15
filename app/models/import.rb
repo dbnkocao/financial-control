@@ -19,8 +19,8 @@ class Import < ApplicationRecord
   validates :file, presence: true
   validate :file_extension_and_size
   validate :account_belongs_to_user
-  validates :new_account_name, presence: true, if: -> { account.nil? }
-  validate :new_account_name_available, if: -> { user && account.nil? && new_account_name.present? }
+  validates :new_account_name, presence: true, on: :create, if: -> { account.nil? }
+  validate :new_account_name_available, on: :create, if: -> { account.nil? && user && new_account_name.present? }
   validate :generation_available, on: :create, if: -> { account.nil? }
 
   def deletable? = completed? || failed?
