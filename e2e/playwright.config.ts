@@ -4,6 +4,14 @@ const port = 5017
 // DEMO=1 records a slowed-down video of each test for presentations.
 const demo = !!process.env.DEMO
 
+// The real AI model is only called while recording: DEMO=1 loads the model and API key
+// from the app's .env. The regular suite always runs without a model.
+if (demo) {
+  try { process.loadEnvFile("../.env") } catch { /* no .env: the recording runs without AI */ }
+}
+const envValue = (name: string) => (process.env[name] ?? "").split("#")[0].trim()
+const ai: Record<string, string> = demo ? { IMPORT_FORMAT_AI_MODEL: envValue("IMPORT_FORMAT_AI_MODEL"), IMPORT_FORMAT_AI_PROVIDER: envValue("IMPORT_FORMAT_AI_PROVIDER") } : { IMPORT_FORMAT_AI_MODEL: "" }
+
 export default defineConfig({
   testDir: "./playwright/e2e",
   outputDir: demo ? "demo-videos" : "test-results",
@@ -36,8 +44,9 @@ export default defineConfig({
     command: `bin/rails tailwindcss:build && bin/rails server -p ${port}`,
     cwd: "..",
     url: `http://localhost:${port}/up`,
-    env: { RAILS_ENV: "test", E2E: "1", IMPORT_FORMAT_AI_MODEL: "" },
-    reuseExistingServer: !process.env.CI,
+    env: { RAILS_ENV: "test", E2E: "1", ...ai },
+    // A server left running by the regular suite has no AI model, so the recording never reuses one.
+    reuseExistingServer: !process.env.CI && !demo,
     timeout: 120_000
   }
 })

@@ -6,7 +6,7 @@ import { DEMO, showCursor } from "./demo"
 export { expect }
 export type { Page } from "@playwright/test"
 export { app, appFactories, appScenario } from "./on-rails"
-export { caption, pause } from "./demo"
+export { caption, pause, screenshot } from "./demo"
 
 export const PASSWORD = "senha-segura"
 

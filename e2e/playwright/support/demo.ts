@@ -1,3 +1,4 @@
+import path from "node:path"
 import type { Page } from "@playwright/test"
 
 // Presentation mode (DEMO=1): visible cursor and step captions in the recorded video.
@@ -53,4 +54,13 @@ export async function caption(page: Page, text: string) {
 // Holds the last frame so the video does not end abruptly.
 export async function pause(page: Page, ms = 2500) {
   if (DEMO) await page.waitForTimeout(ms)
+}
+
+// Saves a tutorial image to docs/tutorial/<name>.png, without the caption bar and the cursor.
+export async function screenshot(page: Page, name: string) {
+  if (!DEMO) return
+  await page.screenshot({
+    path: path.join(__dirname, "..", "..", "..", "docs", "tutorial", `${name}.png`),
+    style: "#demo-caption, #demo-cursor { display: none !important; }"
+  })
 }
