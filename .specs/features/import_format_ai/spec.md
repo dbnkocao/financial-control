@@ -166,44 +166,44 @@ Para um banco novo, Daniel escreve à mão as regex de um `ImportFormat`, testa 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| IFA-01 | P1: Importar com IA | T3 | Implementing |
-| IFA-02 | P1: Importar com IA | T3 | Implementing |
-| IFA-03 | P1: Importar com IA | T3 | Implementing |
-| IFA-04 | P1: Importar com IA | T3 | Implementing |
-| IFA-05 | P1: Importar com IA | T3 | Implementing |
-| IFA-06 | P1: Importar com IA | T3 | Implementing |
-| IFA-07 | P1: Importar com IA | T3 | Implementing |
-| IFA-08 | P1: Importar com IA | T3 | Implementing |
-| IFA-09 | P1: Importar com IA | T3 | Implementing |
-| IFA-10 | P1: Importar com IA | T3 | Implementing |
-| IFA-11 | P1: Importar com IA | T2 | Implementing |
-| IFA-12 | P1: Ver e apagar | T3 | Implementing |
-| IFA-13 | P1: Ver e apagar | T3 | Implementing |
-| IFA-14 | P1: Ver e apagar | T3 | Implementing |
-| IFA-15 | P1: Ver e apagar | T3 | Implementing |
-| IFA-16 | P1: Ver e apagar | T3 | Implementing |
-| IFA-17 | P1: Gerar o formato | T4 | Implementing |
-| IFA-18 | P1: Gerar o formato | T4 | Implementing |
-| IFA-19 | P1: Gerar o formato | T4 | Implementing |
-| IFA-20 | P1: Gerar o formato | T1, T4 | Implementing |
-| IFA-21 | P1: Gerar o formato | T4 | Implementing |
-| IFA-22 | P1: Gerar o formato | T4 | Implementing |
-| IFA-23 | P1: Gerar o formato | T4 | Implementing |
-| IFA-24 | P1: Gerar o formato | T4 | Implementing |
-| IFA-25 | P1: Gerar o formato | T4 | Implementing |
-| IFA-26 | P1: Gerar o formato | T4 | Implementing |
-| IFA-27 | P1: Gerar o formato | T4 | Implementing |
-| IFA-28 | P1: Gerar o formato | T4 | Implementing |
-| IFA-29 | P1: Gerar o formato | T4 | Implementing |
-| IFA-30 | P1: Gerar o formato | T4 | Implementing |
-| IFA-31 | P1: Gerar o formato | T4 | Implementing |
-| IFA-32 | P1: Gerar o formato | T4 | Implementing |
-| IFA-33 | P1: Gravar juntos | T5 | Implementing |
-| IFA-34 | P1: Gravar juntos | T5 | Implementing |
-| IFA-35 | P1: Gravar juntos | T5 | Implementing |
-| IFA-36 | P1: Gravar juntos | T5 | Implementing |
-| IFA-37 | P1: Gravar juntos | T5 | Implementing |
-| IFA-38 | P1: Gravar juntos | T5 | Implementing |
+| IFA-01 | P1: Importar com IA | T3 | Verified |
+| IFA-02 | P1: Importar com IA | T3 | Verified |
+| IFA-03 | P1: Importar com IA | T3 | Verified |
+| IFA-04 | P1: Importar com IA | T3 | Verified |
+| IFA-05 | P1: Importar com IA | T3 | Verified |
+| IFA-06 | P1: Importar com IA | T3 | Verified |
+| IFA-07 | P1: Importar com IA | T3 | Verified |
+| IFA-08 | P1: Importar com IA | T3 | Verified |
+| IFA-09 | P1: Importar com IA | T3 | Verified |
+| IFA-10 | P1: Importar com IA | T3 | Verified |
+| IFA-11 | P1: Importar com IA | T2 | Verified |
+| IFA-12 | P1: Ver e apagar | T3 | Verified |
+| IFA-13 | P1: Ver e apagar | T3 | Verified |
+| IFA-14 | P1: Ver e apagar | T3 | Verified |
+| IFA-15 | P1: Ver e apagar | T3 | Verified |
+| IFA-16 | P1: Ver e apagar | T3 | Verified |
+| IFA-17 | P1: Gerar o formato | T4 | Verified |
+| IFA-18 | P1: Gerar o formato | T4 | Verified |
+| IFA-19 | P1: Gerar o formato | T4 | Verified |
+| IFA-20 | P1: Gerar o formato | T1, T4 | Verified |
+| IFA-21 | P1: Gerar o formato | T4 | Verified |
+| IFA-22 | P1: Gerar o formato | T4 | Verified |
+| IFA-23 | P1: Gerar o formato | T4 | Verified |
+| IFA-24 | P1: Gerar o formato | T4 | Verified |
+| IFA-25 | P1: Gerar o formato | T4 | Verified |
+| IFA-26 | P1: Gerar o formato | T4 | Verified |
+| IFA-27 | P1: Gerar o formato | T4 | Verified |
+| IFA-28 | P1: Gerar o formato | T4 | Verified |
+| IFA-29 | P1: Gerar o formato | T4 | Verified |
+| IFA-30 | P1: Gerar o formato | T4 | Verified |
+| IFA-31 | P1: Gerar o formato | T4 | Verified |
+| IFA-32 | P1: Gerar o formato | T4 | Verified |
+| IFA-33 | P1: Gravar juntos | T5 | Verified |
+| IFA-34 | P1: Gravar juntos | T5 | Verified |
+| IFA-35 | P1: Gravar juntos | T5 | Verified |
+| IFA-36 | P1: Gravar juntos | T5 | Verified |
+| IFA-37 | P1: Gravar juntos | T5 | Verified |
+| IFA-38 | P1: Gravar juntos | T5 | Verified |
 
 **Coverage:** 38 total, 38 mapped to tasks, 0 unmapped.
 
