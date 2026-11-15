@@ -147,7 +147,7 @@ RSpec.describe Import, type: :model do
     end
   end
 
-  describe "new account name" do
+  describe "new account name", :ai_model do
     let(:user) { create(:user) }
 
     it "is required when there is no account, with the message on the field" do
@@ -188,6 +188,13 @@ RSpec.describe Import, type: :model do
       expect(build(:import, :with_new_account, user:, new_account_name: "Cartão C6")).to be_valid
     end
 
+    it "cannot be created without a configured model, with the message on the field", ai_model: nil do
+      import = build(:import, :with_new_account, user:)
+
+      expect(import.save).to be(false)
+      expect(import.errors[:new_account_name]).to eq([ "Importação com IA indisponível: nenhum modelo configurado" ])
+    end
+
     it "is not checked when the import has an account" do
       import = build(:import, account:, new_account_name: account.name)
 
@@ -195,14 +202,14 @@ RSpec.describe Import, type: :model do
     end
   end
 
-  describe "#account_name" do
+  describe "#account_name", :ai_model do
     it "is the account name, or the new account name when there is no account" do
       expect(build(:import, account: create(:account, name: "Nubank")).account_name).to eq("Nubank")
       expect(build(:import, :with_new_account, new_account_name: "Banco Inter").account_name).to eq("Banco Inter")
     end
   end
 
-  describe "#status_label" do
+  describe "#status_label", :ai_model do
     it "says the format is being generated while an import without account is processing" do
       with_account = create(:import, account:)
       without_account = create(:import, :with_new_account)

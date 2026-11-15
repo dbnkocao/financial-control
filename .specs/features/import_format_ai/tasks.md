@@ -133,10 +133,10 @@ T4 → T5
 
 **Done when**:
 
-- [ ] Request specs, um por AC listado, com status e texto exatos
-- [ ] Playwright: sem modelo, `/imports/new` não mostra "Nova conta com IA"
-- [ ] Gate check passes: full + `npx playwright test imports`
-- [ ] Test count: suíte anterior + novos, nenhum removido
+- [x] Request specs, um por AC listado, com status e texto exatos
+- [x] Playwright: sem modelo, `/imports/new` não mostra "Nova conta com IA"
+- [x] Gate check passes: full + `npx playwright test imports`
+- [x] Test count: suíte anterior + novos, nenhum removido
 
 **Tests**: integration
 **Gate**: full

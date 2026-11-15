@@ -93,6 +93,8 @@ pt-BR:
               taken: "já cadastrado"
         import:
           attributes:
+            new_account_name:
+              format: "%{message}"
             file:
               format: "%{message}"
               blank: "Selecione um arquivo"

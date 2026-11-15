@@ -55,7 +55,7 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe "imports" do
+  describe "imports", :ai_model do
     it "includes imports with and without account, and none of another user" do
       user = create(:user)
       with_account = create(:import, account: create(:account, user:))

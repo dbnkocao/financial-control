@@ -21,6 +21,7 @@ class Import < ApplicationRecord
   validate :account_belongs_to_user
   validates :new_account_name, presence: true, if: -> { account.nil? }
   validate :new_account_name_available, if: -> { user && account.nil? && new_account_name.present? }
+  validate :generation_available, on: :create, if: -> { account.nil? }
 
   def deletable? = completed? || failed?
 
@@ -78,6 +79,12 @@ class Import < ApplicationRecord
     def new_account_name_available
       if name_taken?(user.accounts) || name_taken?(user.import_formats)
         errors.add(:new_account_name, "Nome já em uso")
+      end
+    end
+
+    def generation_available
+      if !ImportFormats::Generation.available?
+        errors.add(:new_account_name, "Importação com IA indisponível: nenhum modelo configurado")
       end
     end
 

@@ -19,6 +19,16 @@ test.describe("Imports", () => {
     await expect(page).toHaveURL(/\/accounts\/new$/)
   })
 
+  test("offers no AI option without a configured model", async ({ page }) => {
+    await signInToScenario(page, "imports/accounts")
+
+    await page.goto("/imports/new")
+    await expect(page.getByLabel("Conta", { exact: true })).toBeVisible()
+    await expect(page.getByLabel("Origem")).toHaveCount(0)
+    await expect(page.getByLabel("Nome da conta")).toHaveCount(0)
+    await expect(page.getByText("Nova conta com IA")).toHaveCount(0)
+  })
+
   test("imports a checking statement, skips it on the second import and deletes it", async ({ page }) => {
     await signInToScenario(page, "imports/accounts")
 

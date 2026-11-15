@@ -292,4 +292,188 @@ RSpec.describe "Imports", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "Nova conta com IA" do
+    def csv = fixture_file_upload("nubank_checking.csv", "text/csv")
+
+    def upload_new_account(name, file: csv)
+      post imports_path, params: { import: { new_account_name: name, file: }.compact }
+    end
+
+    describe "GET /imports/new" do
+      it "hides the AI option and the account name field without a configured model" do
+        create(:account, user:)
+
+        get new_import_path
+
+        assert_select "select[name=source]", count: 0
+        assert_select "option", text: "Nova conta com IA", count: 0
+        assert_select "input[name=?]", "import[new_account_name]", count: 0
+        assert_select "select[name=?]", "import[account_id]"
+      end
+
+      it "offers the source choice, with the account name field in the AI group, when a model is configured", :ai_model do
+        create(:account, user:, name: "Nubank")
+
+        get new_import_path
+
+        assert_select "form[data-controller=visibility]" do
+          assert_select "label", text: "Origem"
+          assert_select "select[name=source][data-visibility-target=select] option" do |options|
+            expect(options.map { [ it.text, it["value"] ] }).to eq([ [ "Conta existente", "existing" ], [ "Nova conta com IA", "ai" ] ])
+          end
+          assert_select "[data-visibility-show-value=existing] select[name=?]", "import[account_id]"
+          assert_select "[data-visibility-show-value=ai]" do
+            assert_select "label", text: "Nome da conta"
+            assert_select "input[type=text][name=?]", "import[new_account_name]"
+          end
+        end
+      end
+
+      it "shows the form with only the AI fields instead of the empty state when the user has no account", :ai_model do
+        create(:account)
+
+        get new_import_path
+
+        expect(response).to have_http_status(:ok)
+        assert_select "[data-component=empty-state]", count: 0
+        assert_select "form[action=?]", imports_path do
+          assert_select "select[name=source]", count: 0
+          assert_select "select[name=?]", "import[account_id]", count: 0
+          assert_select "input[type=text][name=?]", "import[new_account_name]"
+          assert_select "input[type=file][name=?]", "import[file]"
+        end
+      end
+    end
+
+    describe "POST /imports" do
+      it "refuses with 422 and an error on the field when no model is configured" do
+        expect { upload_new_account("Banco Inter") }.not_to have_enqueued_job(ImportJob)
+
+        expect(Import.count).to eq(0)
+        expect(response).to have_http_status(:unprocessable_content)
+        assert_select "#new_account_name_error", text: "Importação com IA indisponível: nenhum modelo configurado"
+      end
+
+      context "with a configured model", :ai_model do
+        it "saves a pending import of the session user without account, enqueues the job and redirects 302 to it" do
+          create(:user)
+          owner = create(:user)
+          create(:user)
+          sign_in_as owner
+
+          expect { upload_new_account("  Banco Inter  ") }.to have_enqueued_job(ImportJob).exactly(:once)
+
+          import = Import.sole
+          expect([ import.user, import.account, import.status, import.new_account_name ]).to eq([ owner, nil, "pending", "Banco Inter" ])
+          expect(import.file.filename.to_s).to eq("nubank_checking.csv")
+          expect(ImportJob).to have_been_enqueued.with(import)
+          expect(response).to have_http_status(:found)
+          expect(response).to redirect_to(import_path(import))
+        end
+
+        it "responds 422 with the blank error on the field when the name is blank" do
+          create(:account, user:)
+
+          [ "", "   " ].each do |name|
+            expect { upload_new_account(name) }.not_to have_enqueued_job(ImportJob)
+
+            expect(Import.count).to eq(0)
+            expect(response).to have_http_status(:unprocessable_content)
+            assert_select "#new_account_name_error", text: "não pode ficar em branco"
+            assert_select "select[name=source] option[selected][value=ai]"
+          end
+        end
+
+        it "responds 422 with Nome já em uso when an account or import format of the user has the name" do
+          create(:account, user:, name: "Banco Inter")
+          create(:import_format, :csv, user:, name: "Cartão C6")
+
+          [ "banco inter", " CARTÃO C6 " ].each do |name|
+            expect { upload_new_account(name) }.not_to have_enqueued_job(ImportJob)
+
+            expect(Import.count).to eq(0)
+            expect(response).to have_http_status(:unprocessable_content)
+            assert_select "#new_account_name_error", text: "Nome já em uso"
+          end
+        end
+
+        it "responds 422 with today's file errors" do
+          big = Rack::Test::UploadedFile.new(StringIO.new("a" * (5.megabytes + 1)), "text/csv", original_filename: "grande.csv")
+
+          { fixture_file_upload("nubank_card.txt", "text/plain") => "Envie um arquivo .csv ou .pdf", big => "Arquivo maior que 5 MB" }.each do |file, message|
+            expect { upload_new_account("Banco Inter", file:) }.not_to have_enqueued_job(ImportJob)
+
+            expect(Import.count).to eq(0)
+            expect(response).to have_http_status(:unprocessable_content)
+            assert_select "#file_error", text: message
+          end
+        end
+
+        it "keeps the account path: saves the import on the user's account with the session user as owner" do
+          account = create(:account, user:)
+
+          post imports_path, params: { import: { account_id: account.id, file: csv } }
+
+          import = Import.sole
+          expect([ import.user, import.account, import.new_account_name ]).to eq([ user, account, nil ])
+          expect(response).to redirect_to(import_path(import))
+        end
+
+        it "responds 404 for another user's account" do
+          post imports_path, params: { import: { account_id: create(:account).id, file: csv } }
+
+          expect(Import.count).to eq(0)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+    end
+
+    describe "imports without account", :ai_model do
+      it "lists them with the new account name, next to the user's imports with account, and none of another user" do
+        create(:import, :with_new_account, new_account_name: "Banco de outra pessoa")
+        travel_to(Time.zone.local(2026, 11, 1, 9, 0)) { create(:import, account: create(:account, user:, name: "Nubank")) }
+        travel_to(Time.zone.local(2026, 11, 2, 9, 0)) { create(:import, :with_new_account, user:, new_account_name: "Banco Inter", status: "failed") }
+
+        get imports_path
+
+        rows = css_select("tbody tr").map { |row| row.css("td").first(3).map { |cell| cell.text.strip } }
+        expect(rows).to eq([
+          [ "Banco Inter", "02/11/2026 09:00", "Falhou" ],
+          [ "Nubank", "01/11/2026 09:00", "Pendente" ]
+        ])
+      end
+
+      it "shows one with 200 and its status" do
+        import = create(:import, :with_new_account, user:)
+        import.start
+
+        get import_path(import)
+
+        expect(response).to have_http_status(:ok)
+        assert_select "[data-import-status=processing]", text: "Gerando formato com IA"
+      end
+
+      it "deletes a failed one and redirects 303 to the list" do
+        import = create(:import, :with_new_account, user:, status: "failed")
+
+        delete import_path(import)
+
+        expect(Import.exists?(import.id)).to be(false)
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(imports_path)
+        expect(flash[:notice]).to eq("Importação apagada")
+      end
+
+      it "responds 404 to show or delete another user's one" do
+        import = create(:import, :with_new_account, status: "failed")
+
+        get import_path(import)
+        expect(response).to have_http_status(:not_found)
+
+        expect { delete import_path(import) }.not_to change(Import, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
 end
