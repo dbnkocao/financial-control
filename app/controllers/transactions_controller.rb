@@ -46,6 +46,11 @@ class TransactionsController < ApplicationController
     end
   end
 
+  def destroy
+    Current.user.transactions.find(params[:id]).destroy!
+    redirect_back_or_to transactions_path, notice: "Transação apagada", status: :see_other
+  end
+
   private
     def update_params
       params.expect(transaction: [ :category_id, :pattern, :create_rule, :apply_to_similar ])

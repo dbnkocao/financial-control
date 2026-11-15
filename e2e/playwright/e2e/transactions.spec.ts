@@ -1,19 +1,42 @@
-import { test, expect, createUser, signIn, signInToScenario, type Page } from "../support/fixtures"
+import { test, expect, createUser, signIn, signInToScenario, answerNextConfirm, type Page } from "../support/fixtures"
 
 function descriptions(page: Page) {
   return page.locator("tbody tr td:nth-child(2)")
 }
 
+// The categorize modal has its own Categoria field, so stay inside the filter form.
+function filterForm(page: Page) {
+  return page.locator("form[method=get]", { has: page.getByLabel("Por página") })
+}
+
+function param(page: Page, name: string) {
+  return expect.poll(() => new URL(page.url()).searchParams.get(name))
+}
+
+// Each field submits the form on its own, so wait for its value to reach the URL before the next one.
 async function filter(page: Page, fields: { category?: string, account?: string, description?: string, from?: string, to?: string }) {
   await page.goto("/transactions")
-  // The categorize modal has its own Categoria field, so stay inside the filter form.
-  const form = page.locator("form", { has: page.getByRole("button", { name: "Filtrar" }) })
-  if (fields.category) await form.getByLabel("Categoria", { exact: true }).selectOption({ label: fields.category })
-  if (fields.account) await form.getByLabel("Conta", { exact: true }).selectOption({ label: fields.account })
-  if (fields.description) await form.getByLabel("Descrição").fill(fields.description)
-  if (fields.from) await form.getByLabel("De", { exact: true }).fill(fields.from)
-  if (fields.to) await form.getByLabel("Até", { exact: true }).fill(fields.to)
-  await form.getByRole("button", { name: "Filtrar" }).click()
+  const form = filterForm(page)
+  if (fields.category) {
+    await form.getByLabel("Categoria", { exact: true }).selectOption({ label: fields.category })
+    await param(page, "category_id").toBeTruthy()
+  }
+  if (fields.account) {
+    await form.getByLabel("Conta", { exact: true }).selectOption({ label: fields.account })
+    await param(page, "account_id").toBeTruthy()
+  }
+  if (fields.description) {
+    await form.getByLabel("Descrição").fill(fields.description)
+    await param(page, "description").toBe(fields.description)
+  }
+  if (fields.from) {
+    await form.getByLabel("De", { exact: true }).fill(fields.from)
+    await param(page, "from").toBe(fields.from)
+  }
+  if (fields.to) {
+    await form.getByLabel("Até", { exact: true }).fill(fields.to)
+    await param(page, "to").toBe(fields.to)
+  }
 }
 
 test.describe("Transactions", () => {
@@ -48,6 +71,18 @@ test.describe("Transactions", () => {
       await expect(descriptions(page)).toHaveText([ "UBER TRIP", "SUPERMERCADO" ])
     })
 
+    test("filters while typing the description and keeps the field focused", async ({ page }) => {
+      await page.goto("/transactions")
+      const description = filterForm(page).getByLabel("Descrição")
+      await description.pressSequentially("uber", { delay: 50 })
+
+      await expect(page).toHaveURL(/description=uber/)
+      await expect(descriptions(page)).toHaveText([ "UBER TRIP" ])
+      await expect(description).toBeFocused()
+      await expect(description).toHaveValue("uber")
+      await expect(filterForm(page).getByRole("button")).toHaveCount(0)
+    })
+
     test("shows the empty state and clears the filters", async ({ page }) => {
       await filter(page, { description: "nada parecido" })
       const emptyState = page.locator("[data-component=empty-state]")
@@ -70,9 +105,28 @@ test.describe("Transactions", () => {
     await expect(page.locator("tbody tr")).toHaveCount(20)
 
     await page.getByLabel("Por página").selectOption("50")
-    await page.getByRole("button", { name: "Filtrar" }).click()
+    await expect(page).toHaveURL(/per_page=50/)
     await expect(page.locator("tbody tr")).toHaveCount(25)
     await expect(page.getByRole("link", { name: "Próxima →" })).toHaveCount(0)
+  })
+
+  test("deletes a transaction after confirming, keeping the filters", async ({ page }) => {
+    await signInToScenario(page, "transactions/filters")
+
+    await page.goto("/transactions?description=a")
+    const row = page.getByRole("row", { name: /PADARIA/ })
+
+    const dismissed = answerNextConfirm(page, false)
+    await row.getByRole("button", { name: "Apagar" }).click()
+    expect(await dismissed).toBe("Apagar a transação PADARIA?")
+    await expect(row).toBeVisible()
+
+    answerNextConfirm(page, true)
+    await row.getByRole("button", { name: "Apagar" }).click()
+    await expect(page.getByRole("status")).toHaveText("Transação apagada")
+    await expect(page).toHaveURL(/description=a/)
+    await expect(row).toHaveCount(0)
+    await expect(descriptions(page)).toHaveText([ "LOJA NOVA", "SUPERMERCADO" ])
   })
 
   test("closes the categorize modal without saving on Cancelar", async ({ page }) => {
