@@ -28,6 +28,7 @@ class ImportsController < ApplicationController
   def destroy
     if @import.deletable?
       @import.destroy!
+      NotificationBell.new(Current.user).broadcast
       redirect_to imports_path, notice: "Importação apagada", status: :see_other
     else
       redirect_to @import, alert: "Aguarde o processamento terminar", status: :see_other

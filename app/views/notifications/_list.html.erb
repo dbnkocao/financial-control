@@ -1,0 +1,16 @@
+<% if notifications.any? %>
+  <ul class="divide-y divide-gray-100" data-component="notifications">
+    <% notifications.each do |notification| %>
+      <li id="<%= dom_id notification %>">
+        <%= button_to notification_reading_path(notification), data: { turbo_frame: "_top" },
+              class: class_names("block w-full px-4 py-3 text-left text-sm hover:bg-gray-50",
+                                 notification.read? ? "text-gray-600" : "bg-emerald-50 font-semibold text-gray-900") do %>
+          <span class="block"><%= t "notifications.titles.#{notification.import.status}", account: notification.import.account_name %></span>
+          <span class="block text-xs font-normal text-gray-500"><%= l notification.created_at, format: "%d/%m/%Y %H:%M" %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="px-4 py-3 text-sm text-gray-600">Nenhuma notificação</p>
+<% end %>

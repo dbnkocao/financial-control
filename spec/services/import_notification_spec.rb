@@ -23,7 +23,7 @@ RSpec.describe ImportNotification do
     expect(Notification.where(import:).count).to eq(1)
   end
 
-  it "replaces the bell on the user's notifications stream with the unread count" do
+  it "updates the bell's count and list on the user's notifications stream" do
     create(:notification, import: create(:import, user:, account: import.account, status: :failed))
     create(:notification, import: create(:import, user:, account: import.account, status: :failed), read_at: Time.current)
     create(:notification)
@@ -32,9 +32,10 @@ RSpec.describe ImportNotification do
 
     broadcasts = capture_turbo_stream_broadcasts([ user, :notifications ])
 
-    expect(broadcasts.map { |b| [ b["action"], b["target"] ] }).to eq([ [ "replace", "notification_bell" ] ])
+    expect(broadcasts.map { |b| [ b["action"], b["target"] ] })
+      .to eq([ [ "update", "notification_count" ], [ "update", "notification_list" ] ])
     expect(broadcasts.first.to_html[/data-notification-count="(\d+)"/, 1]).to eq("2")
-    expect(broadcasts.first.to_html).to include("Importação de #{import.account.name} concluída")
+    expect(broadcasts.last.to_html).to include("Importação de #{import.account.name} concluída")
   end
 
   it "does not broadcast on another user's stream" do
@@ -43,6 +44,6 @@ RSpec.describe ImportNotification do
     described_class.new(import).call
 
     expect(capture_turbo_stream_broadcasts([ other, :notifications ])).to be_empty
-    expect(capture_turbo_stream_broadcasts([ user, :notifications ]).size).to eq(1)
+    expect(capture_turbo_stream_broadcasts([ user, :notifications ]).size).to eq(2)
   end
 end

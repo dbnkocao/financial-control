@@ -3,29 +3,11 @@
   <button type="button" data-action="disclosure#toggle" data-disclosure-target="trigger" aria-expanded="false"
           aria-label="Notificações" class="relative rounded-md p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900">
     <%= icon_tag "bell", class: "h-6 w-6" %>
-    <% if unread_count.positive? %>
-      <span data-notification-count="<%= unread_count %>"
-            class="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold leading-5 text-white"><%= unread_count %></span>
-    <% end %>
+    <span id="notification_count"><%= render "notifications/count", unread_count: %></span>
   </button>
 
   <div data-disclosure-target="panel"
        class="absolute right-0 z-30 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-md bg-white shadow-lg ring-1 ring-gray-200">
-    <% if notifications.any? %>
-      <ul class="divide-y divide-gray-100" data-component="notifications">
-        <% notifications.each do |notification| %>
-          <li id="<%= dom_id notification %>">
-            <%= button_to notification_reading_path(notification), data: { turbo_frame: "_top" },
-                  class: class_names("block w-full px-4 py-3 text-left text-sm hover:bg-gray-50",
-                                     notification.read? ? "text-gray-600" : "bg-emerald-50 font-semibold text-gray-900") do %>
-              <span class="block"><%= notification.title %></span>
-              <span class="block text-xs font-normal text-gray-500"><%= l notification.created_at, format: "%d/%m/%Y %H:%M" %></span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="px-4 py-3 text-sm text-gray-600">Nenhuma notificação</p>
-    <% end %>
+    <div id="notification_list"><%= render "notifications/list", notifications: %></div>
   </div>
 </div>

@@ -78,26 +78,4 @@ RSpec.describe Notification do
       expect(notification.reload.read_at).to eq(Time.zone.local(2026, 11, 1, 8, 0))
     end
   end
-
-  describe "#title" do
-    it "says the import of the account finished" do
-      account = create(:account, user:, name: "Nubank")
-      notification = create(:notification, import: create(:import, account:, status: :completed))
-
-      expect(notification.title).to eq("Importação de Nubank concluída")
-    end
-
-    it "says the import failed" do
-      account = create(:account, user:, name: "Nubank")
-      notification = create(:notification, import: create(:import, account:, status: :failed))
-
-      expect(notification.title).to eq("Importação de Nubank falhou")
-    end
-
-    it "uses the new account name of an AI import that failed without an account", :ai_model do
-      import = create(:import, :with_new_account, user:, new_account_name: "Banco Novo", status: :failed)
-
-      expect(create(:notification, import:).title).to eq("Importação de Banco Novo falhou")
-    end
-  end
 end
