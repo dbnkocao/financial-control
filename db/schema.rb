@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -115,6 +115,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_000001) do
     t.index ["user_id"], name: "index_imports_on_user_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "import_id", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["import_id"], name: "index_notifications_on_import_id", unique: true
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -161,6 +171,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_000001) do
   add_foreign_key "import_formats", "users"
   add_foreign_key "imports", "accounts"
   add_foreign_key "imports", "users"
+  add_foreign_key "notifications", "imports", on_delete: :cascade
+  add_foreign_key "notifications", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "transactions", "accounts"
   add_foreign_key "transactions", "categories"

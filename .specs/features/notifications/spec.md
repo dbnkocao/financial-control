@@ -110,7 +110,7 @@ A importação roda em segundo plano. Hoje o usuário só sabe que ela terminou 
 | -------------- | ----- | ----- | ------ |
 | NOTIF-01 | P1: Ser avisado | T4 | Pending |
 | NOTIF-02 | P1: Ser avisado | T4 | Pending |
-| NOTIF-03 | P1: Ser avisado | T2 | Pending |
+| NOTIF-03 | P1: Ser avisado | T2 | Implementing |
 | NOTIF-04 | P1: Ser avisado | T3 | Pending |
 | NOTIF-05 | P1: Ser avisado | T5 | Pending |
 | NOTIF-06 | P1: Ser avisado | T5 | Pending |
@@ -119,8 +119,8 @@ A importação roda em segundo plano. Hoje o usuário só sabe que ela terminou 
 | NOTIF-09 | P1: Abrir pela notificação | T5 | Pending |
 | NOTIF-10 | P1: Abrir pela notificação | T5 | Pending |
 | NOTIF-11 | P1: Abrir pela notificação | T5 | Pending |
-| NOTIF-12 | P1: Ciclo de vida | T2 | Pending |
-| NOTIF-13 | P1: Ciclo de vida | T2 | Pending |
+| NOTIF-12 | P1: Ciclo de vida | T2 | Implementing |
+| NOTIF-13 | P1: Ciclo de vida | T2 | Implementing |
 | NOTIF-14 | P1: Ciclo de vida | T1 | Implementing |
 
 **Coverage:** 14 total, 14 mapped to tasks, 0 unmapped

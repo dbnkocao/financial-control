@@ -8,6 +8,7 @@ class Import < ApplicationRecord
   belongs_to :account, optional: true
   has_one_attached :file
   has_many :transactions, dependent: :delete_all
+  has_one :notification, dependent: :delete
 
   enum :status, { pending: "pending", processing: "processing", completed: "completed", failed: "failed" },
        default: "pending"

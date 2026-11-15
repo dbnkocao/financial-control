@@ -91,10 +91,10 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Model spec: segunda notificação para o mesmo import → `ActiveRecord::RecordNotUnique` (NOTIF-03)
-- [ ] Model spec: apagar o import apaga a notificação (NOTIF-12); apagar o usuário apaga as dele (NOTIF-13)
-- [ ] Model spec: `unread` só traz `read_at` nulo; `recent` traz 10, mais nova primeiro; `read` grava `read_at` uma vez
-- [ ] Gate check passes: quick
+- [x] Model spec: segunda notificação para o mesmo import → `ActiveRecord::RecordNotUnique` (NOTIF-03)
+- [x] Model spec: apagar o import apaga a notificação (NOTIF-12); apagar o usuário apaga as dele (NOTIF-13)
+- [x] Model spec: `unread` só traz `read_at` nulo; `recent` traz 10, mais nova primeiro; `read` grava `read_at` uma vez
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
