@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Spec**: `.specs/features/notifications/spec.md`
 **Design**: inline (plano aprovado por Daniel em 2026-11-15; sem `design.md`)
-**Status**: In progress
+**Status**: Verifying
 
 ---
 
@@ -188,7 +188,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ### T6: Jornada Playwright do sino
 
-**What**: `e2e/playwright/e2e/notifications.spec.ts` e o scenario `e2e/app_commands/scenarios/notifications/pending_import.rb` + comando `process_import`: página aberta, processa o import no servidor, badge "1" aparece sem recarregar; clicar no item abre a importação e o badge some.
+**What**: `e2e/playwright/e2e/notifications.spec.ts` e os scenarios `e2e/app_commands/scenarios/notifications/pending_import.rb` e `process_import.rb`: página aberta, processa o import no servidor, badge "1" aparece sem recarregar; clicar no item abre a importação e o badge some.
 **Where**: `e2e/playwright/e2e/notifications.spec.ts`
 **Depends on**: T5
 **Reuses**: `e2e/playwright/support`, `e2e/app_commands/scenarios/imports`
@@ -201,9 +201,9 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] E2E: badge aparece ao vivo depois do processamento
-- [ ] E2E: clicar → URL da importação, sem badge
-- [ ] Gate check passes: build + suíte Playwright
+- [x] E2E: badge aparece ao vivo depois do processamento
+- [x] E2E: clicar → URL da importação, sem badge
+- [x] Gate check passes: build + suíte Playwright
 
 **Tests**: e2e
 **Gate**: build
