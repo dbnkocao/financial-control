@@ -41,6 +41,7 @@ Para um banco novo, Daniel escreve à mão as regex de um `ImportFormat`, testa 
 | Nome tomado entre o upload e o fim | detectado no salvamento (validação ou índice único `lower(name)`) | o `Generation` valida o formato ignorando o erro de `name`; a corrida é tratada uma vez, no Process | n |
 | Erros do provedor que encerram na hora | `RubyLLM::ConfigurationError`, `UnauthorizedError`, `ForbiddenError`, `PaymentRequiredError`, `ContextLengthExceededError` | erros que outra tentativa não resolve; os transitórios o RubyLLM já retenta; os demais caem em "Erro inesperado ao processar o arquivo" | n |
 | Corte do texto enviado | 30 KB em bytes (`30.kilobytes`), sem quebrar caractere UTF-8 | Key decision 6 | y |
+| Nome dos campos de tokens no evento (SPEC_DEVIATION, descoberto em T4) | `usage: { input:, output: }` em vez de `input_tokens`/`output_tokens` | `config.filter_parameters` tem `:token`, e o `Rails.event` troca por `[FILTERED]` toda chave do payload que contém "token"; mudar o filtro global enfraqueceria o mascaramento de segredos | n |
 | Versão da gem | `ruby_llm` 2.1.1, fixada | 2.2.x saiu nesta semana (2.2.2 em 2026-11-15); a 2.1.1 tem um mês | n |
 | Backfill de `imports.user_id` | `user_id` vem de `accounts.user_id` nas linhas existentes | design (tabela `imports`) | y |
 
@@ -115,7 +116,7 @@ Para um banco novo, Daniel escreve à mão as regex de um `ImportFormat`, testa 
 13. IFA-29: WHEN uma tentativa falha e ainda não houve três chamadas THEN the system SHALL fazer uma nova chamada na mesma conversa, enviando a mensagem da falha.
 14. IFA-30: IF três chamadas falham THEN the system SHALL parar, sem quarta chamada, e falhar a geração com a mensagem da última falha.
 15. IFA-31: IF o provedor levanta erro de configuração, credencial (401/403), pagamento ou contexto excedido THEN the system SHALL parar sem nova chamada e falhar a geração com "Não foi possível usar o modelo <modelo>: <mensagem do erro>".
-16. IFA-32: WHEN cada chamada ao modelo termina THEN the system SHALL emitir o evento `import_format_generation.attempt` com `model`, `attempt` (1 a 3), `result` (`accepted`, `rejected` ou `provider_error`), `error` (a mensagem, ou nulo se aceito), `input_tokens` e `output_tokens` (nulos se o provedor não informar).
+16. IFA-32: WHEN cada chamada ao modelo termina THEN the system SHALL emitir o evento `import_format_generation.attempt` com `model`, `attempt` (1 a 3), `result` (`accepted`, `rejected` ou `provider_error`), `error` (a mensagem, ou nulo se aceito) e `usage` com `input` e `output`, os tokens de entrada e saída (nulos se o provedor não informar).
 
 **Independent Test**: com um chat falso que responde o formato padrão "Cartão XP", gerar a partir de `xp_card.pdf` e ver aceito com as mesmas linhas e total dos formatos padrão.
 

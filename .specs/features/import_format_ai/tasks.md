@@ -160,14 +160,14 @@ T4 → T5
 
 **Done when**:
 
-- [ ] Spec com chat falso: os 3 formatos padrão como resposta, contra os 3 fixtures, são aceitos com as linhas e totais de `DefaultImportFormats` (IFA-22)
-- [ ] Spec: cada falha de tentativa com a mensagem exata (IFA-23..IFA-28)
-- [ ] Spec: a mensagem da falha vai na chamada seguinte; para na terceira (IFA-29, IFA-30)
-- [ ] Spec: erro do provedor para sem nova chamada, com a mensagem exata (IFA-31)
-- [ ] Spec: schema, instruções, texto cortado, `file_type`/`name` fora do modelo, modelo/provider (IFA-17..IFA-21)
-- [ ] Spec: evento por chamada com cada campo do payload (IFA-32)
-- [ ] Gate check passes: quick
-- [ ] Test count: suíte anterior + novos, nenhum removido
+- [x] Spec com chat falso: os 3 formatos padrão como resposta, contra os 3 fixtures, são aceitos com as linhas e totais de `DefaultImportFormats` (IFA-22)
+- [x] Spec: cada falha de tentativa com a mensagem exata (IFA-23..IFA-28)
+- [x] Spec: a mensagem da falha vai na chamada seguinte; para na terceira (IFA-29, IFA-30)
+- [x] Spec: erro do provedor para sem nova chamada, com a mensagem exata (IFA-31)
+- [x] Spec: schema, instruções, texto cortado, `file_type`/`name` fora do modelo, modelo/provider (IFA-17..IFA-21)
+- [x] Spec: evento por chamada com cada campo do payload (IFA-32)
+- [x] Gate check passes: quick
+- [x] Test count: suíte anterior + novos, nenhum removido
 
 **Tests**: unit
 **Gate**: quick
