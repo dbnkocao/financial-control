@@ -7,7 +7,7 @@ test.describe("Sidebar navigation on a phone", () => {
     await signIn(page, await createUser())
 
     await page.goto("/accounts")
-    const backdrop = page.locator("[data-disclosure-target='backdrop']")
+    const backdrop = page.locator("[data-sidebar-target='backdrop']")
     await expect(backdrop).toBeHidden()
 
     await page.getByRole("button", { name: "Abrir menu" }).click()
