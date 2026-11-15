@@ -105,7 +105,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ### T3: `ImportNotification` e o partial do sino
 
-**What**: `ImportNotification#call` cria a notificação (`create_or_find_by!`) e faz `broadcast_replace_to [user, :notifications]` do partial `notifications/_bell` com `Notification.bell_locals(user)`; partial do sino (botão "Notificações", badge `data-notification-count`, dropdown com `disclosure`, itens `button_to`, "Nenhuma notificação"); ícone `bell` em `components/_icon`.
+**What**: `ImportNotification#call` cria a notificação (`create_or_find_by!`) e faz `broadcast_replace_to [user, :notifications]` do partial `notifications/_bell` com `Notification.bell_locals(user)`; partial do sino (botão "Notificações", badge `data-notification-count`, dropdown com `disclosure`, itens `button_to`, "Nenhuma notificação"); ícone `bell` em `components/_icon`; `Notification#title`; a rota `notification_reading` (o partial precisa dela para renderizar; o controller fica em T5).
 **Where**: `app/services/import_notification.rb`
 **Depends on**: T2
 **Reuses**: `Imports::Process#broadcast`, `app/javascript/controllers/disclosure_controller.js`, `icon_tag`
@@ -118,10 +118,10 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Service spec: cria a notificação não lida do dono
-- [ ] Service spec: chamado duas vezes, mantém uma notificação
-- [ ] Service spec: broadcast `replace` com alvo `notification_bell` no stream `[user, :notifications]` e `data-notification-count` igual às não lidas (NOTIF-04)
-- [ ] Gate check passes: quick
+- [x] Service spec: cria a notificação não lida do dono
+- [x] Service spec: chamado duas vezes, mantém uma notificação
+- [x] Service spec: broadcast `replace` com alvo `notification_bell` no stream `[user, :notifications]` e `data-notification-count` igual às não lidas (NOTIF-04)
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
