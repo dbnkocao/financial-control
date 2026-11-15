@@ -18,7 +18,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    command: bash -c "rm -f tmp/pids/server.pid && bin/dev"
+    command: bash -c "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/dev"
     environment:
       DATABASE_HOST: db
       DATABASE_USERNAME: financial_control
