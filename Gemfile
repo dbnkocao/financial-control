@@ -61,7 +61,7 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
-  gem "rspec-rails", "~> 8.0"
+  gem "rspec-rails", "~> 8.1"
   gem "factory_bot_rails", "~> 6.5"
   # Lets the Playwright e2e suite in e2e/ reset the database and call factories (only with E2E=1)
   gem "cypress-on-rails", "~> 1.20"
@@ -77,7 +77,7 @@ gem "rails-i18n", "~> 8.1"
 gem "tailwindcss-rails", "~> 4.7"
 # Pinned exactly: 4.3.3 once shipped a binary that died with "Illegal instruction"
 # on older x86_64 CPUs. Check `bin/rails tailwindcss:watch` boots before bumping.
-gem "tailwindcss-ruby", "4.3.3"
+gem "tailwindcss-ruby", "4.3.4"
 
 group :test do
   # Test coverage report in coverage/; configured in .simplecov
