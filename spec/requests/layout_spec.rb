@@ -121,4 +121,82 @@ RSpec.describe "Layout", type: :request do
       assert_select "title", text: "Contas · Controle de Gastos"
     end
   end
+
+  describe "notification bell" do
+    let(:account) { create(:account, user:, name: "Nubank") }
+
+    def notify(status: :completed, read_at: nil, created_at: Time.current, owner: user, account: self.account)
+      create(:notification, import: create(:import, user: owner, account:, status:), read_at:, created_at:)
+    end
+
+    it "shows the unread count of the signed-in user only" do
+      create(:notification)
+      2.times { notify }
+      notify(read_at: Time.current)
+      create(:notification)
+      sign_in_as user
+
+      get accounts_path
+
+      assert_select "header #notification_bell button[aria-label=?]", "Notificações"
+      assert_select "header #notification_bell [data-notification-count]", count: 1
+      expect(css_select("header [data-notification-count]").first["data-notification-count"]).to eq("2")
+      expect(css_select("header [data-notification-count]").first.text.strip).to eq("2")
+    end
+
+    it "shows no badge when every notification is read" do
+      notify(read_at: Time.current)
+      sign_in_as user
+
+      get accounts_path
+
+      assert_select "header #notification_bell button[aria-label=?]", "Notificações"
+      assert_select "header [data-notification-count]", count: 0
+    end
+
+    it "lists the 10 newest notifications with title and date, each posting its reading" do
+      xp = create(:account, user:, name: "XP")
+      oldest = notify(created_at: Time.zone.local(2026, 11, 1, 9, 0))
+      9.times { |n| notify(created_at: Time.zone.local(2026, 11, 2 + n, 9, 0)) }
+      failed = notify(status: :failed, account: xp, created_at: Time.zone.local(2026, 11, 14, 21, 30))
+      create(:notification)
+      sign_in_as user
+
+      get accounts_path
+
+      items = css_select("#notification_bell [data-component=notifications] li")
+      expect(items.size).to eq(10)
+      expect(items.first.css("button span").map { |span| span.text.strip })
+        .to eq([ "Importação de XP falhou", "14/11/2026 21:30" ])
+      expect(items[1].css("button span").first.text.strip).to eq("Importação de Nubank concluída")
+      assert_select "#notification_bell form[action=?]", notification_reading_path(failed)
+      assert_select "#notification_bell form[action=?]", notification_reading_path(oldest), count: 0
+    end
+
+    it "says there is no notification" do
+      create(:notification)
+      sign_in_as user
+
+      get accounts_path
+
+      assert_select "#notification_bell p", text: "Nenhuma notificação"
+      assert_select "#notification_bell li", count: 0
+    end
+
+    it "subscribes the page to the user's notifications stream" do
+      sign_in_as user
+
+      get accounts_path
+
+      assert_select "turbo-cable-stream-source[signed-stream-name=?]",
+                    Turbo::StreamsChannel.signed_stream_name([ user, :notifications ])
+    end
+
+    it "is hidden from a visitor" do
+      get new_session_path
+
+      assert_select "#notification_bell", count: 0
+      assert_select "turbo-cable-stream-source", count: 0
+    end
+  end
 end

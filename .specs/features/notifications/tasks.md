@@ -159,7 +159,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ### T5: Sino no header e `Notifications::ReadingsController`
 
-**What**: layout com `turbo_stream_from Current.user, :notifications` e o partial do sino antes de "Sair"; rota `resources :notifications, only: [] { resource :reading, only: :create }`; `Notifications::ReadingsController#create` busca em `Current.user.notifications`, chama `read` (só se não lida) e redireciona para a importação com 303.
+**What**: layout com `turbo_stream_from Current.user, :notifications` e o partial do sino antes de "Sair"; rota (criada em T3); `Notifications::ReadingsController#create` busca em `Current.user.notifications`, chama `read` (só se não lida) e redireciona para a importação com 303.
 **Where**: `app/controllers/notifications/readings_controller.rb`
 **Depends on**: T4
 **Reuses**: `spec/requests/layout_spec.rb`, `sign_in_as`
@@ -172,12 +172,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Request spec: badge com o número de não lidas; sem badge com 0 (NOTIF-05), com notificação de outro usuário presente (L-008)
-- [ ] Request spec: itens com o texto exato e a data; 10 no máximo; "Nenhuma notificação" (NOTIF-06)
-- [ ] Request spec: a página assina o stream `[user, :notifications]` (NOTIF-07)
-- [ ] Request spec: POST da própria → `read_at` gravado, 303 para `/imports/:id` (NOTIF-08)
-- [ ] Request spec: de outro usuário → 404, `read_at` nulo (NOTIF-09); visitante → `/session/new` (NOTIF-10); já lida → `read_at` mantido, 303 (NOTIF-11)
-- [ ] Gate check passes: full
+- [x] Request spec: badge com o número de não lidas; sem badge com 0 (NOTIF-05), com notificação de outro usuário presente (L-008)
+- [x] Request spec: itens com o texto exato e a data; 10 no máximo; "Nenhuma notificação" (NOTIF-06)
+- [x] Request spec: a página assina o stream `[user, :notifications]` (NOTIF-07)
+- [x] Request spec: POST da própria → `read_at` gravado, 303 para `/imports/:id` (NOTIF-08)
+- [x] Request spec: de outro usuário → 404, `read_at` nulo (NOTIF-09); visitante → `/session/new` (NOTIF-10); já lida → `read_at` mantido, 303 (NOTIF-11)
+- [x] Gate check passes: full
 
 **Tests**: integration
 **Gate**: full
