@@ -1,10 +1,12 @@
 import path from "node:path"
 import { test as base, expect, type Page } from "@playwright/test"
 import { app, appFactories, appScenario } from "./on-rails"
+import { DEMO, showCursor } from "./demo"
 
 export { expect }
 export type { Page } from "@playwright/test"
 export { app, appFactories, appScenario } from "./on-rails"
+export { caption, pause } from "./demo"
 
 export const PASSWORD = "senha-segura"
 
@@ -12,9 +14,13 @@ export type User = { id: number, email_address: string }
 export type Email = { to: string[], subject: string, text: string }
 
 // Every test starts with an empty database.
-export const test = base.extend<{ cleanDatabase: void }>({
+export const test = base.extend<{ cleanDatabase: void, demoCursor: void }>({
   cleanDatabase: [ async ({}, use) => {
     await app("clean")
+    await use()
+  }, { auto: true } ],
+  demoCursor: [ async ({ page }, use) => {
+    if (DEMO) await showCursor(page)
     await use()
   }, { auto: true } ]
 })
