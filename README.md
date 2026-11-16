@@ -4,8 +4,17 @@ Aplicação web para controle financeiro pessoal. O usuário importa extratos de
 
 **Stack:** Ruby 4.0.7, Rails 8.1.4, PostgreSQL 17, Hotwire (Turbo + Stimulus), Tailwind CSS (`tailwindcss-rails`), Solid Queue, Solid Cache e Solid Cable, RSpec e Playwright.
 
+## Apresentação
+
+[![Gráfico de gasto por categoria. Clique para assistir ao vídeo de apresentação](docs/tutorial/10-grafico-composicao.png)](docs/demo/apresentacao.webm)
+
+**[Assistir ao vídeo de apresentação](docs/demo/apresentacao.webm)** (cerca de 2 minutos): cadastro, criação da conta com IA a partir do extrato, notificação da importação, categorização com regras, relatório e gráficos.
+
+O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md)**. O vídeo e as imagens são gerados por um teste Playwright (`cd e2e && npm run demo`).
+
 ## Sumário
 
+- [Apresentação](#apresentação)
 - [Funcionalidades](#funcionalidades)
 - [Como rodar](#como-rodar)
 - [Testes](#testes)
