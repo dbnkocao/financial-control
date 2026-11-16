@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 
 // Presentation mode (DEMO=1): visible cursor and step captions in the recorded video.
 // Outside demo mode every helper here is a no-op, so specs behave as usual.
-export const DEMO = !!process.env.DEMO
+export const DEMO = process.env.DEMO === "1"
 
 // Tutorial images are written here first; `npm run demo` copies them to docs/tutorial/
 // only when the recording passes, so a failed run never leaves a half-updated tutorial.

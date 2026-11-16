@@ -1,15 +1,23 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { parseEnv } from "node:util"
 import { defineConfig, devices } from "@playwright/test"
+// DEMO=1 records a slowed-down video of each test for presentations.
+import { DEMO as demo } from "./playwright/support/demo"
 
 const port = 5017
-// DEMO=1 records a slowed-down video of each test for presentations.
-const demo = !!process.env.DEMO
 
-// The real AI model is only called while recording: DEMO=1 loads the model and API key
-// from the app's .env. The regular suite always runs without a model.
+// The real AI model is only called while recording: DEMO=1 copies the model, provider and
+// API keys from the app's .env (values already in the environment win). Nothing else is
+// copied, so the test server never picks up unrelated settings such as a DATABASE_URL.
+// The regular suite always runs without a model.
 const appEnvFile = path.join(__dirname, "..", ".env")
-if (demo && existsSync(appEnvFile)) process.loadEnvFile(appEnvFile)
+const AI_SETTING = /^(IMPORT_FORMAT_AI_MODEL|IMPORT_FORMAT_AI_PROVIDER|OLLAMA_API_BASE|[A-Z]+_API_KEY)$/
+if (demo && existsSync(appEnvFile)) {
+  for (const [ name, value ] of Object.entries(parseEnv(readFileSync(appEnvFile, "utf8")))) {
+    if (AI_SETTING.test(name) && process.env[name] === undefined) process.env[name] = value
+  }
+}
 // Without a model the AI import option never shows up, so stop now instead of timing out mid-recording.
 // A missing or wrong API key fails the import itself, and demo.spec stops with its message.
 if (demo && !process.env.IMPORT_FORMAT_AI_MODEL) {

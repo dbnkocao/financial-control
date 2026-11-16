@@ -125,7 +125,7 @@ test("presents the app: sign up, import a statement, split it into categories an
   await categorizeWithRule(page, "CINEMA MODELO", "Lazer")
   await categorizeWithRule(page, "IMOBILIARIA MODELO", "Moradia")
   await categorizeWithRule(page, "EMPRESA EXEMPLO LTDA", "Receita")
-  await expect(page.getByRole("row", { name: /Categorizar/ })).toHaveCount(0)
+  await expect(page.getByText("Tudo categorizado")).toBeVisible()
   await caption(page, "Fila vazia: todas as transações têm categoria")
 
   await page.goto("/category_rules")
