@@ -8,14 +8,14 @@ import { DEMO as demo } from "./playwright/support/demo"
 const port = 5017
 
 // The real AI model is only called while recording: DEMO=1 copies the model, provider and
-// API keys from the app's .env (values already in the environment win). Nothing else is
+// API keys from the app's .env (non-empty values already in the environment win). Nothing else is
 // copied, so the test server never picks up unrelated settings such as a DATABASE_URL.
 // The regular suite always runs without a model.
 const appEnvFile = path.join(__dirname, "..", ".env")
 const AI_SETTING = /^(IMPORT_FORMAT_AI_MODEL|IMPORT_FORMAT_AI_PROVIDER|OLLAMA_API_BASE|[A-Z]+_API_KEY)$/
 if (demo && existsSync(appEnvFile)) {
   for (const [ name, value ] of Object.entries(parseEnv(readFileSync(appEnvFile, "utf8")))) {
-    if (AI_SETTING.test(name) && process.env[name] === undefined) process.env[name] = value
+    if (AI_SETTING.test(name) && !process.env[name]) process.env[name] = value
   }
 }
 // Without a model the AI import option never shows up, so stop now instead of timing out mid-recording.
@@ -26,6 +26,8 @@ if (demo && !process.env.IMPORT_FORMAT_AI_MODEL) {
 
 export default defineConfig({
   testDir: "./playwright/e2e",
+  // Demo mode runs the server with the real AI model, which other specs expect to be off.
+  ...(demo && { testMatch: "demo.spec.ts" }),
   outputDir: demo ? "demo-videos" : "test-results",
   ...(demo && { timeout: 10 * 60_000 }),
   // Every test resets the one e2e database, so tests run one at a time.
