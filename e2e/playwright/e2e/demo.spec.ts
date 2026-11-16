@@ -1,5 +1,5 @@
 import { test, expect, fixtureFile, caption, pause, screenshot, type Page } from "../support/fixtures"
-import { DEMO } from "../support/demo"
+import { DEMO, installOverlay } from "../support/demo"
 
 // Presentation journey: `npm run demo` records it as a video (see support/demo.ts).
 // It also runs in the regular suite, where captions, pauses and screenshots are no-ops.
@@ -7,12 +7,13 @@ import { DEMO } from "../support/demo"
 
 const similarLabel = "Aplicar às outras transações sem categoria com o mesmo padrão"
 
-const queue = "/transactions?uncategorized=1"
+// All queued transactions on one page, so "none left" checks cover the whole queue.
+const queue = "/transactions?uncategorized=1&per_page=100"
 
 // Categorizes the first queued transaction matching the pattern, creates a rule for it
 // and applies it to the other queued transactions with the same pattern.
 async function categorizeWithRule(page: Page, pattern: string, category: string, shot?: string) {
-  const rows = page.getByRole("row", { name: new RegExp(pattern) })
+  const rows = page.getByRole("row", { name: pattern })
   await rows.first().getByRole("button", { name: "Categorizar" }).click()
 
   const dialog = page.getByRole("dialog")
@@ -24,11 +25,9 @@ async function categorizeWithRule(page: Page, pattern: string, category: string,
   await dialog.getByRole("button", { name: "Salvar" }).click()
   await expect(page.locator("dialog[open]")).toHaveCount(0)
 
-  // The other transactions are updated in the background.
-  await expect(async () => {
-    await page.goto(queue)
-    await expect(rows).toHaveCount(0)
-  }).toPass()
+  // E2E runs jobs inline, so the other transactions are already updated.
+  await page.goto(queue)
+  await expect(rows).toHaveCount(0)
 }
 
 // Regular suite: the account is created by hand with the default Nubank format.
@@ -59,7 +58,12 @@ async function importWithAiAccount(page: Page) {
   await caption(page, "3. Ao importar, a IA lê o arquivo e propõe o formato de importação")
   await page.getByRole("button", { name: "Importar" }).click()
 
-  await expect(page.locator("[data-import-status]")).toHaveAttribute("data-import-status", "completed", { timeout: 3 * 60_000 })
+  // E2E runs the import inline, so the page already shows the final status.
+  const status = page.locator("[data-import-status]")
+  await expect(status).toHaveAttribute("data-import-status", /completed|failed/, { timeout: 3 * 60_000 })
+  if (await status.getAttribute("data-import-status") === "failed") {
+    throw new Error(`AI import failed: ${await page.locator("main").innerText()}`)
+  }
   await caption(page, "Extrato importado com o formato proposto pela IA")
 
   await page.goto("/import_formats")
@@ -68,6 +72,10 @@ async function importWithAiAccount(page: Page) {
   await screenshot(page, "03-formato-criado")
   await pause(page)
 }
+
+test.beforeEach(async ({ page }) => {
+  if (DEMO) await installOverlay(page)
+})
 
 // Smooth-scrolls so the section under the heading fills the screen.
 async function scrollToTop(page: Page, heading: string) {

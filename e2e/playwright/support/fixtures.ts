@@ -1,7 +1,6 @@
 import path from "node:path"
 import { test as base, expect, type Page } from "@playwright/test"
 import { app, appFactories, appScenario } from "./on-rails"
-import { DEMO, installOverlay } from "./demo"
 
 export { expect }
 export type { Page } from "@playwright/test"
@@ -14,13 +13,9 @@ export type User = { id: number, email_address: string }
 export type Email = { to: string[], subject: string, text: string }
 
 // Every test starts with an empty database.
-export const test = base.extend<{ cleanDatabase: void, demoCursor: void }>({
+export const test = base.extend<{ cleanDatabase: void }>({
   cleanDatabase: [ async ({}, use) => {
     await app("clean")
-    await use()
-  }, { auto: true } ],
-  demoCursor: [ async ({ page }, use) => {
-    if (DEMO) await installOverlay(page)
     await use()
   }, { auto: true } ]
 })

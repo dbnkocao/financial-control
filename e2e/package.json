@@ -5,7 +5,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit",
-    "demo": "DEMO=1 playwright test demo.spec && mkdir -p ../docs/demo ../docs/tutorial && cp demo-videos/*/video.webm ../docs/demo/apresentacao.webm && cp demo-videos/tutorial/*.png ../docs/tutorial/"
+    "demo": "DEMO=1 playwright test demo.spec && sh scripts/publish-demo.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

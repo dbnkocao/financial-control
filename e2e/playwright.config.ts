@@ -10,10 +10,9 @@ const demo = !!process.env.DEMO
 // from the app's .env. The regular suite always runs without a model.
 const appEnvFile = path.join(__dirname, "..", ".env")
 if (demo && existsSync(appEnvFile)) process.loadEnvFile(appEnvFile)
-const envValue = (name: string) => (process.env[name] ?? "").split("#")[0].trim()
-const ai: Record<string, string> = demo ? { IMPORT_FORMAT_AI_MODEL: envValue("IMPORT_FORMAT_AI_MODEL"), IMPORT_FORMAT_AI_PROVIDER: envValue("IMPORT_FORMAT_AI_PROVIDER") } : { IMPORT_FORMAT_AI_MODEL: "" }
 // Without a model the AI import option never shows up, so stop now instead of timing out mid-recording.
-if (demo && !ai.IMPORT_FORMAT_AI_MODEL) {
+// A missing or wrong API key fails the import itself, and demo.spec stops with its message.
+if (demo && !process.env.IMPORT_FORMAT_AI_MODEL) {
   throw new Error(`DEMO=1 needs IMPORT_FORMAT_AI_MODEL and the provider API key, in the environment or in ${appEnvFile}`)
 }
 
@@ -49,7 +48,8 @@ export default defineConfig({
     command: `bin/rails tailwindcss:build && bin/rails server -p ${port}`,
     cwd: "..",
     url: `http://localhost:${port}/up`,
-    env: { RAILS_ENV: "test", E2E: "1", ...ai },
+    // The server inherits process.env, so in demo mode it gets the model and key loaded above.
+    env: { RAILS_ENV: "test", E2E: "1", ...(!demo && { IMPORT_FORMAT_AI_MODEL: "" }) },
     // A server left running by the regular suite has no AI model, so the recording never reuses one.
     reuseExistingServer: !process.env.CI && !demo,
     timeout: 120_000
