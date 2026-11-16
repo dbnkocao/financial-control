@@ -33,7 +33,6 @@ async function categorizeWithRule(page: Page, pattern: string, category: string,
 
 // Regular suite: the account is created by hand with the default Nubank format.
 async function importWithExistingAccount(page: Page) {
-  await expect(page.getByLabel("Nome")).toBeVisible()
   await caption(page, "2. Cadastrando a conta corrente com o formato Nubank")
   await page.getByLabel("Nome").fill("Conta Nubank")
   await page.getByLabel("Formato de importação").selectOption({ label: "Conta Nubank" })
@@ -73,7 +72,7 @@ async function importWithAiAccount(page: Page) {
 // Smooth-scrolls so the section under the heading fills the screen.
 async function scrollToTop(page: Page, heading: string) {
   await page.getByRole("heading", { name: heading }).evaluate((element) => element.scrollIntoView({ behavior: "smooth", block: "start" }))
-  await page.waitForTimeout(800)
+  if (DEMO) await page.waitForTimeout(800)
 }
 
 test("presents the app: sign up, import a statement, split it into categories and see the charts", async ({ page }) => {
@@ -84,6 +83,8 @@ test("presents the app: sign up, import a statement, split it into categories an
   await page.getByLabel("Confirmação da senha").fill("senha-segura")
   await screenshot(page, "01-cadastro")
   await page.getByRole("button", { name: "Criar conta" }).click()
+  // Sign-up lands on the new account form; wait for it so the next step runs signed in.
+  await expect(page.getByLabel("Nome")).toBeVisible()
 
   if (DEMO) {
     await importWithAiAccount(page)

@@ -5,8 +5,13 @@ import type { Page } from "@playwright/test"
 // Outside demo mode every helper here is a no-op, so specs behave as usual.
 export const DEMO = !!process.env.DEMO
 
-// Attached to <html> so it survives Turbo navigations, which only swap <body>.
-export async function showCursor(page: Page) {
+// Tutorial images are written here first; `npm run demo` copies them to docs/tutorial/
+// only when the recording passes, so a failed run never leaves a half-updated tutorial.
+export const TUTORIAL_DIR = path.join(__dirname, "..", "..", "demo-videos", "tutorial")
+
+// The cursor is attached to <html> so it survives Turbo navigations, which only swap <body>.
+// The caption bar lives there too, so a Turbo visit removes it: each caption belongs to one screen.
+export async function installOverlay(page: Page) {
   await page.addInitScript(() => {
     const install = () => {
       if (document.getElementById("demo-cursor")) return
@@ -24,6 +29,7 @@ export async function showCursor(page: Page) {
       }, true)
       document.addEventListener("mousedown", () => { cursor.style.transform = "scale(0.6)" }, true)
       document.addEventListener("mouseup", () => { cursor.style.transform = "scale(1)" }, true)
+      document.addEventListener("turbo:visit", () => document.getElementById("demo-caption")?.remove())
     }
     if (document.documentElement) install()
     else document.addEventListener("DOMContentLoaded", install)
@@ -31,7 +37,7 @@ export async function showCursor(page: Page) {
 }
 
 // Shows a caption bar at the bottom of the page and holds it long enough to read.
-// A full page load (page.goto) clears it, so call it after navigating.
+// Any navigation clears it, so call it after navigating.
 export async function caption(page: Page, text: string) {
   if (!DEMO) return
   await page.evaluate((text) => {
@@ -56,11 +62,11 @@ export async function pause(page: Page, ms = 2500) {
   if (DEMO) await page.waitForTimeout(ms)
 }
 
-// Saves a tutorial image to docs/tutorial/<name>.png, without the caption bar and the cursor.
+// Saves a tutorial image as <name>.png in TUTORIAL_DIR, without the caption bar and the cursor.
 export async function screenshot(page: Page, name: string) {
   if (!DEMO) return
   await page.screenshot({
-    path: path.join(__dirname, "..", "..", "..", "docs", "tutorial", `${name}.png`),
+    path: path.join(TUTORIAL_DIR, `${name}.png`),
     style: "#demo-caption, #demo-cursor { display: none !important; }"
   })
 }

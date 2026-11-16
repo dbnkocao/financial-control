@@ -79,4 +79,4 @@ O vídeo e as imagens saem do teste Playwright [`e2e/playwright/e2e/demo.spec.ts
 cd e2e && npm run demo
 ```
 
-O comando grava o vídeo em `docs/demo/apresentacao.webm` e as imagens em `docs/tutorial/`. Ele lê o modelo de IA e a chave do provedor do `.env` da raiz e chama o modelo de verdade. Na suíte normal (`npm test`), o mesmo teste roda sem IA, cadastrando a conta à mão, e não grava nada.
+Quando o teste passa, o comando atualiza o vídeo em `docs/demo/apresentacao.webm` e as imagens em `docs/tutorial/`; se falhar, os dois ficam como estavam. Ele lê o modelo de IA e a chave do provedor do `.env` da raiz (ou do ambiente) e chama o modelo de verdade; sem modelo configurado, para logo com uma mensagem. Na suíte normal (`npm test`), o mesmo teste roda sem IA, cadastrando a conta à mão, e não grava nada.

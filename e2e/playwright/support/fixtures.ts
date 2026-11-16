@@ -1,7 +1,7 @@
 import path from "node:path"
 import { test as base, expect, type Page } from "@playwright/test"
 import { app, appFactories, appScenario } from "./on-rails"
-import { DEMO, showCursor } from "./demo"
+import { DEMO, installOverlay } from "./demo"
 
 export { expect }
 export type { Page } from "@playwright/test"
@@ -20,7 +20,7 @@ export const test = base.extend<{ cleanDatabase: void, demoCursor: void }>({
     await use()
   }, { auto: true } ],
   demoCursor: [ async ({ page }, use) => {
-    if (DEMO) await showCursor(page)
+    if (DEMO) await installOverlay(page)
     await use()
   }, { auto: true } ]
 })
