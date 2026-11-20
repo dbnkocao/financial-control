@@ -130,6 +130,20 @@ RSpec.describe Importers::Pdf do
     end
   end
 
+  describe "Cartão XP, fatura completa" do
+    let(:import_format) { build_stubbed(:import_format, :cartao_xp) }
+
+    it "reads every transaction of a multi-page statement, with the split payment as a credit" do
+      result = described_class.new(import_format).call(file_fixture("xp_card_full.pdf").to_s)
+
+      expect(result.statement_due_on).to eq(Date.new(2026, 11, 10))
+      expect(result.rows.size).to eq(62)
+      expect(result.rows.find { |r| r.description == "Pagamentos Validos Normais" }.amount_cents).to eq(275499)
+      expect(result.printed_total_cents).to eq(768128)
+      expect(result.parsed_total_cents).to eq(768128)
+    end
+  end
+
   describe "Cartão XP" do
     let(:import_format) { build_stubbed(:import_format, :cartao_xp) }
     let(:text) { file_fixture("xp_card.txt").read }
