@@ -352,11 +352,41 @@ RSpec.describe Imports::Process do
     it "fails with the generation message and creates nothing" do
       import = new_account_import("nubank_card.pdf")
 
-      described_class.new(import, generation: failing(ImportFormats::Generation::Failed.new("Total lido R$ 370,15 difere do impresso R$ 367,56"))).call
+      described_class.new(import, generation: failing(ImportFormats::Generation::Failed.new("Nenhuma transação encontrada no arquivo"))).call
 
       import.reload
-      expect([ import.status, import.error_message ]).to eq([ "failed", "Total lido R$ 370,15 difere do impresso R$ 367,56" ])
+      expect([ import.status, import.error_message ]).to eq([ "failed", "Nenhuma transação encontrada no arquivo" ])
       expect_nothing_created(import)
+    end
+
+    it "completes with the difference between the printed and the parsed totals as a warning" do
+      import = new_account_import("nubank_card.pdf")
+      import_format = ImportFormat.new(DefaultImportFormats::DEFINITIONS.fetch("Cartão Nubank").merge(user:, name: "Banco Inter", total_excluded_prefix: nil))
+      generated = ImportFormats::Generation::Generated.new(import_format:, result: Importers.for(import_format).call(file_fixture("nubank_card.pdf").to_s))
+
+      described_class.new(import, generation: -> { generated }).call
+
+      import.reload
+      expect(import).to be_completed
+      expect(import.total_mismatch_cents).to eq(36756 - 37015)
+    end
+
+    it "creates the account again with the name of a deleted one, naming the new format after the kept one" do
+      deleted = create(:account, user:, name: "Banco Inter", import_format: create(:import_format, :csv, user:, name: "Banco Inter"))
+      kept_format = deleted.import_format
+      deleted.destroy!
+      import = new_account_import("nubank_checking.csv")
+      reply = RubyLLM::Message.new(role: :assistant, content: DefaultImportFormats::DEFINITIONS.fetch("Conta Nubank").except(:file_type).to_json)
+      chat = double(ask: reply)
+      allow(chat).to receive_messages(with_instructions: chat, with_schema: chat)
+
+      described_class.new(import, generation: ImportFormats::Generation.new(import, chat:)).call
+
+      import.reload
+      expect(import).to be_completed
+      expect(import.account).to have_attributes(name: "Banco Inter")
+      expect(import.account.import_format.name).to eq("Banco Inter 2")
+      expect(ImportFormat.where(user:)).to contain_exactly(kept_format, import.account.import_format)
     end
 
     it "rolls everything back and fails with Nome já em uso when an account took the name after the upload" do

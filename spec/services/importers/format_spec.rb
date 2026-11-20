@@ -19,6 +19,11 @@ RSpec.describe Importers::Format do
       expect(described_class.cents_from_br("-3.915,60")).to eq(-391560)
       expect(described_class.cents_from_br("47,30")).to eq(4730)
     end
+
+    it "accepts a space as the thousands separator, as PDF text extraction may print it" do
+      expect(described_class.cents_from_br("3 735,75")).to eq(373575)
+      expect(described_class.cents_from_br("-3 735,75")).to eq(-373575)
+    end
   end
 
   describe ".month_from_pt" do
