@@ -116,6 +116,20 @@ RSpec.describe Importers::Pdf do
     end
   end
 
+  describe "Cartão Nubank, fatura completa" do
+    let(:import_format) { build_stubbed(:import_format, :cartao_nubank) }
+
+    it "reads every transaction of a multi-page statement and matches the printed total" do
+      result = described_class.new(import_format).call(file_fixture("nubank_card_full.pdf").to_s)
+
+      expect(result.statement_due_on).to eq(Date.new(2026, 11, 9))
+      expect(result.rows.size).to eq(21)
+      expect(result.printed_total_cents).to eq(159440)
+      expect(result.parsed_total_cents).to eq(159440)
+      expect(result.rows.last).to eq(row(Date.new(2026, 10, 6), "Pagamento em 06 OUT", 47809, Date.new(2026, 10, 1)))
+    end
+  end
+
   describe "Cartão XP" do
     let(:import_format) { build_stubbed(:import_format, :cartao_xp) }
     let(:text) { file_fixture("xp_card.txt").read }
