@@ -88,16 +88,26 @@ RSpec.describe DefaultImportFormats do
     end
 
     it "matches a transaction line" do
-      expect(named_groups(format.line_pattern)).to eq(%w[amount date description])
+      expect(named_groups(format.line_pattern)).to eq(%w[amount credit date description])
 
       match = Regexp.new(format.line_pattern).match(
         " 03/08/26        SUPERMERCADO EXEMPLO                                                                  47,30        0,00"
       )
-      expect(match.values_at(:date, :description, :amount)).to eq([ "03/08/26", "SUPERMERCADO EXEMPLO", "47,30" ])
+      expect(match.values_at(:date, :description, :amount, :credit)).to eq([ "03/08/26", "SUPERMERCADO EXEMPLO", "47,30", nil ])
 
       expect(format.date_format).to eq("%d/%m/%y")
       expect(format.amount_format).to eq("decimal_comma")
       expect(format.sign).to eq("negate")
+    end
+
+    it "matches a payment whose minus sign and thousands dot the PDF text printed on the line below" do
+      match = Regexp.new(format.line_pattern).match(
+        " 07/10/26            Pagamentos Validos Normais                                                     2 754,99"
+      )
+
+      expect(match.values_at(:date, :description, :amount, :credit)).to eq(
+        [ "07/10/26", "Pagamentos Validos Normais", "2 754,99", "2 754,99" ]
+      )
     end
 
     it "matches the printed expenses total" do

@@ -50,6 +50,15 @@ RSpec.describe Importers::Csv do
     expect(result.parsed_total_cents).to be_nil
   end
 
+  it "reads every line of a full month statement with a unique identifier each" do
+    result = importer.call(file_fixture("nubank_checking_full.csv").to_s)
+
+    expect(result.rows.size).to eq(50)
+    expect(result.rows.map(&:external_id).uniq.size).to eq(50)
+    expect(result.rows.map(&:occurred_on).minmax).to eq([ Date.new(2026, 10, 1), Date.new(2026, 10, 31) ])
+    expect(result.rows.sum(&:amount_cents)).to eq(-104940)
+  end
+
   it "reads a file with a byte order mark" do
     result = importer.call(csv_file("﻿Data,Valor,Identificador,Descrição\n01/08/2026,-65.00,id-1,PADARIA MODELO\n"))
 
