@@ -57,7 +57,7 @@ class Importers::Pdf
         reference_month: Importers::Format.reference_month(occurred_on:, description:, statement_due_on: due_on),
         external_id: nil
       )
-    rescue Date::Error
+    rescue ArgumentError, Date::Error
       raise Importers::UnreadableLine.new(line_number:, text: line.strip)
     end
 

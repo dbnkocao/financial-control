@@ -4,7 +4,8 @@ module Importers::Format
 
   def self.cents_from_decimal(amount) = (BigDecimal(amount) * 100).to_i
 
-  def self.cents_from_br(amount) = cents_from_decimal(amount.delete(".").tr(",", "."))
+  # PDF text extraction may print the thousands separator as a space ("3 735,75").
+  def self.cents_from_br(amount) = cents_from_decimal(amount.gsub(/[.[:space:]]/, "").tr(",", "."))
 
   def self.month_from_pt(abbreviation) = MONTHS.fetch(abbreviation)
 

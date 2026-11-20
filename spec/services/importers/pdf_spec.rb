@@ -84,6 +84,16 @@ RSpec.describe Importers::Pdf do
       }
     end
 
+    it "reports a line whose captured amount is not a number as unreadable" do
+      loose_amount = import_format.line_pattern.sub('\d{1,3}(?:\.\d{3})*,\d{2}', '[\d.,]+')
+      format = build_stubbed(:import_format, :cartao_nubank, line_pattern: loose_amount)
+      broken = text.sub("R$ 58,20", "R$ 58,2,0")
+      line_number = broken.lines.index { |line| line.include?("Farmacia Exemplo") } + 1
+
+      expect { described_class.new(format, pdf_text: ->(_path) { broken }).call("fatura.pdf") }
+        .to raise_error(Importers::UnreadableLine) { |error| expect(error.line_number).to eq(line_number) }
+    end
+
     it "reads the fixture PDF with the real PdfText the same way as the text" do
       result = described_class.new(import_format).call(file_fixture("nubank_card.pdf").to_s)
 
