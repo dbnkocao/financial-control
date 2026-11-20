@@ -167,16 +167,21 @@ RSpec.describe Import, type: :model do
       expect(import.user).to eq(user)
     end
 
-    it "is taken when it matches an account or an import format of the user, ignoring case and spaces" do
+    it "is taken when it matches an account of the user, ignoring case and spaces" do
       create(:account, user:, name: "Banco Inter")
-      create(:import_format, :csv, user:, name: "Cartão C6")
 
-      [ "banco inter", " BANCO INTER ", "cartão c6", "CARTÃO C6" ].each do |name|
+      [ "banco inter", " BANCO INTER " ].each do |name|
         import = build(:import, :with_new_account, user:, new_account_name: name)
 
         expect(import).not_to be_valid
         expect(import.errors[:new_account_name]).to eq([ "Nome já em uso" ])
       end
+    end
+
+    it "is free when only an import format of the user has the name, as one kept from a deleted account" do
+      create(:import_format, :csv, user:, name: "Cartão C6")
+
+      expect(build(:import, :with_new_account, user:, new_account_name: "cartão c6")).to be_valid
     end
 
     it "is free when only another user has that account or import format name" do

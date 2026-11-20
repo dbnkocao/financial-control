@@ -401,17 +401,20 @@ RSpec.describe "Imports", type: :request do
           end
         end
 
-        it "responds 422 with Nome já em uso when an account or import format of the user has the name" do
+        it "responds 422 with Nome já em uso when an account of the user has the name" do
           create(:account, user:, name: "Banco Inter")
+
+          expect { upload_new_account(" BANCO INTER ") }.not_to have_enqueued_job(ImportJob)
+
+          expect(Import.count).to eq(0)
+          expect(response).to have_http_status(:unprocessable_content)
+          assert_select "#new_account_name_error", text: "Nome já em uso"
+        end
+
+        it "accepts a name that only an import format of the user has, as one kept from a deleted account" do
           create(:import_format, :csv, user:, name: "Cartão C6")
 
-          [ "banco inter", " CARTÃO C6 " ].each do |name|
-            expect { upload_new_account(name) }.not_to have_enqueued_job(ImportJob)
-
-            expect(Import.count).to eq(0)
-            expect(response).to have_http_status(:unprocessable_content)
-            assert_select "#new_account_name_error", text: "Nome já em uso"
-          end
+          expect { upload_new_account("cartão c6") }.to have_enqueued_job(ImportJob)
         end
 
         it "responds 422 with today's file errors" do

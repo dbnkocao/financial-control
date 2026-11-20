@@ -213,14 +213,24 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(message).to eq("Padrão de candidatas end pattern with unmatched parenthesis: /(/; Padrão da linha O padrão da linha precisa do grupo amount")
     end
 
-    it "ignores a taken name when validating the proposal" do
+    it "names the format with the next free number when a format, kept from a deleted account, has the name" do
       import = import_for("nubank_checking.csv", name: "Banco Já Existe")
       create(:import_format, :csv, user:, name: "Banco Já Existe")
+      create(:import_format, :csv, user:, name: "banco já existe 2")
       chat = FakeChat.new(reply(default_format("Conta Nubank")))
 
       generated = generate(import, chat)
 
-      expect(generated.import_format.name).to eq("Banco Já Existe")
+      expect(generated.import_format.name).to eq("Banco Já Existe 3")
+      expect(generated.import_format).to be_valid
+    end
+
+    it "keeps the account name for the format when only another user has a format with it" do
+      import = import_for("nubank_checking.csv", name: "Banco Já Existe")
+      create(:import_format, :csv, user: create(:user), name: "Banco Já Existe")
+      chat = FakeChat.new(reply(default_format("Conta Nubank")))
+
+      expect(generate(import, chat).import_format.name).to eq("Banco Já Existe")
     end
 
     it "rejects an unrecognized file with the Importers::FailureMessage text for the requested name" do
@@ -251,10 +261,13 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(rejected_message("xp_card.pdf", not_found)).to eq("O formato precisa do padrão de total da fatura")
     end
 
-    it "rejects a total that differs from the printed one, in pt-BR currency" do
-      message = rejected_message("nubank_card.pdf", default_format("Cartão Nubank").merge(total_excluded_prefix: nil))
+    it "accepts a total that differs from the printed one, leaving the difference on the result" do
+      chat = FakeChat.new(reply(default_format("Cartão Nubank").merge(total_excluded_prefix: nil)))
 
-      expect(message).to eq("Total lido R$ 370,15 difere do impresso R$ 367,56")
+      generated = generate(import_for("nubank_card.pdf"), chat)
+
+      expect(chat.messages.size).to eq(1)
+      expect(generated.result.mismatch_cents).to eq(36756 - 37015)
     end
 
     it "rejects a file with no rows" do

@@ -78,7 +78,7 @@ class Import < ApplicationRecord
     end
 
     def new_account_name_available
-      if name_taken?(user.accounts) || name_taken?(user.import_formats)
+      if name_taken?(user.accounts)
         errors.add(:new_account_name, "Nome já em uso")
       end
     end

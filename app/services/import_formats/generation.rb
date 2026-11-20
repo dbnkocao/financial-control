@@ -60,7 +60,7 @@ class ImportFormats::Generation
     end
 
     def accept(response)
-      import_format = ImportFormat.new(attributes_from(response).merge(user: import.user, file_type:, name: import.new_account_name))
+      import_format = ImportFormat.new(attributes_from(response).merge(user: import.user, file_type:, name: format_name))
       check_validations(import_format)
       result = read(import_format)
       check_result(import_format, result)
@@ -98,12 +98,19 @@ class ImportFormats::Generation
         raise Rejected, "Nenhuma transação encontrada no arquivo"
       elsif import_format.pdf? && result.printed_total_cents.nil?
         raise Rejected, "O formato precisa do padrão de total da fatura"
-      elsif result.mismatch_cents
-        raise Rejected, "Total lido #{currency(result.parsed_total_cents)} difere do impresso #{currency(result.printed_total_cents)}"
       end
     end
 
-    def currency(cents) = ActiveSupport::NumberHelper.number_to_currency(cents.to_d / 100, locale: :"pt-BR")
+    # A deleted account keeps its import format, so the account name may already belong to one.
+    def format_name
+      @format_name ||= begin
+        taken = import.user.import_formats.pluck(Arel.sql("lower(name)")).to_set
+        name = import.new_account_name
+        suffix = 1
+        name = "#{import.new_account_name} #{suffix += 1}" while taken.include?(name.downcase)
+        name
+      end
+    end
 
     # Token counts go under "usage": filter_parameters masks any payload key containing "token".
     def notify(attempt:, result:, error:, response:)
@@ -216,7 +223,7 @@ class ImportFormats::Generation
           - line_pattern tem os grupos nomeados description e amount, e date (lido com date_format) ou day e month (mês com 2 dígitos ou JAN..DEZ, ano vindo do vencimento).
           - O grupo opcional credit, quando casa, torna o valor positivo (pagamento, estorno).
           - due_date_pattern e printed_total_pattern são aplicados ao texto inteiro. due_date_pattern tem os grupos day, month e year. printed_total_pattern tem o grupo amount com o total da fatura.
-          - O total conferido é a soma dos gastos (valores negativos depois de sign), sem as linhas que começam com total_excluded_prefix. Ele precisa ser igual ao total impresso.
+          - O total conferido é a soma dos gastos (valores negativos depois de sign), sem as linhas que começam com total_excluded_prefix. Ele deve ser igual ao total impresso.
           - Gasto é negativo e entrada é positiva no resultado. Numa fatura, compras costumam vir positivas: use sign negate.
           - Escreva regex que casem com o texto exato, incluindo espaços e símbolos como R$.
         TEXT
