@@ -49,7 +49,7 @@ gem "image_processing", "~> 2.2"
 gem "csv"
 
 # Proposes an ImportFormat from an uploaded file (ImportFormats::Generation)
-gem "ruby_llm", "2.1.1"
+gem "ruby_llm", "2.2.3"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
