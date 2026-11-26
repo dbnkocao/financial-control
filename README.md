@@ -18,6 +18,7 @@ O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md
 - [Funcionalidades](#funcionalidades)
 - [Como rodar](#como-rodar)
 - [Testes](#testes)
+- [Observabilidade](#observabilidade)
 - [Competências avaliadas](#competências-avaliadas)
 - [Decisões e documentação](#decisões-e-documentação)
 
@@ -123,6 +124,137 @@ docker compose run --rm web bin/e2e imports                        # um arquivo
 Os testes de navegador ficam em `e2e/playwright/e2e`. Use `bin/e2e` (ou `cd e2e && npx playwright test`): rodar `npx playwright test` na raiz ou um `playwright` global dá "No tests found". Dados de teste vêm de `e2e/app_commands` (cypress-on-rails): `appFactories` chama as factories de `spec/factories`, e `appScenario` roda um arquivo de `e2e/app_commands/scenarios`. Falhas deixam screenshot e trace em `e2e/test-results` (`npx playwright show-trace <arquivo>`).
 
 A estratégia de testes está explicada em [Testes automatizados](#3-testes-automatizados).
+
+## Observabilidade
+
+A aplicação registra requisições, jobs e exceções e mostra tudo num dashboard do Grafana. O monitoramento existe só em desenvolvimento ([AD-014](.specs/STATE.md)).
+
+### Visão geral
+
+```
+Rails.event / Rails.error          (eventos nativos do Rails 8.1 e da aplicação)
+        │
+        ▼
+engine Telemetry                   (engines/telemetry: serializa cada evento em JSON)
+        │  append
+        ▼
+log/telemetry/<service>.jsonl      (web.jsonl, jobs.jsonl)
+        │  leitura do arquivo
+        ▼
+Grafana Alloy  ──push──▶  Loki  ◀──LogQL──  Grafana (dashboard "Financial Control")
+```
+
+A aplicação nunca fala com o Loki. Ela só acrescenta linhas a um arquivo local, e o Alloy lê esse arquivo e envia ao Loki. Por isso uma requisição nunca espera pelo Loki, e o Loki fora do ar não derruba a aplicação. Quando o Loki volta, o Alloy continua de onde parou.
+
+### Como acessar
+
+```bash
+docker compose up        # sobe web, jobs, db, loki, alloy e grafana
+```
+
+- Grafana em http://localhost:3001 (mude a porta com `GRAFANA_PORT=3030 docker compose up`).
+- O acesso anônimo entra como Viewer, e o admin é `admin` / `admin`.
+- O dashboard **Financial Control** e o datasource Loki já vêm configurados.
+- Para consultas livres, use **Explore** com o datasource Loki.
+
+A telemetria é ligada pela variável `TELEMETRY_SERVICE`, que dá nome ao arquivo e à label `service`. O [`compose.yaml`](compose.yaml) usa `web` no serviço web e `jobs` no serviço de jobs. Sem a variável, ou com um valor fora de `/\A[a-z][a-z0-9_]*\z/`, a telemetria fica desligada; no segundo caso, um aviso vai para o log. No ambiente de teste ela não liga sozinha: os specs que precisam dela chamam `Telemetry.start` e `Telemetry.stop`.
+
+### O que é gravado
+
+Cada evento vira uma linha JSON em `log/telemetry/<service>.jsonl`:
+
+```json
+{
+  "timestamp": "2026-11-23T00:46:52.599Z",
+  "service": "web",
+  "name": "action_controller.request_completed",
+  "payload": { "controller": "ReportsController", "action": "index", "status": 200, "duration_ms": 118.33, "db_runtime": 20.9, "queries_count": 25 },
+  "context": { "request_id": "b827e5ca-3319-4d5d-b2ab-33127a891a06", "user_id": 1 },
+  "tags": {},
+  "source_location": { "filepath": ".../structured_event_subscriber.rb", "lineno": 33, "label": "ActionController::StructuredEventSubscriber#process_action" }
+}
+```
+
+| Evento (`name`) | Origem | Para que serve |
+|---|---|---|
+| `action_controller.request_completed` | Rails 8.1 | latência, volume e status HTTP por `controller#action` |
+| `active_job.completed` | Rails 8.1 | duração por classe de job |
+| `error.reported` | [`ErrorSubscriber`](engines/telemetry/lib/telemetry/error_subscriber.rb), a partir de `Rails.error` | classe, mensagem, backtrace, `handled`, `severity`, `source` e, em jobs, `job_class` e `job_id` |
+| `import_format_generation.attempt` | [`ImportFormats::Generation`](app/services/import_formats/generation.rb) | cada tentativa de gerar um formato com IA: modelo, resultado, erro e tokens usados |
+
+O `context` de cada evento é preenchido sem a aplicação precisar repassá-lo:
+
+- `request_id` vem do middleware [`RequestContext`](engines/telemetry/lib/telemetry/request_context.rb), que roda logo depois de `ActionDispatch::RequestId`.
+- `user_id` é definido por [`Current`](app/models/current.rb) quando a sessão é carregada.
+
+Os eventos só de debug do Rails (SQL, renderização de templates) ficam de fora porque o engine desliga `Rails.event.debug_mode`. Eles encheriam o arquivo, e nenhum painel usa esses dados.
+
+### Componentes do engine
+
+O engine é uma gem local ([`telemetry.gemspec`](engines/telemetry/telemetry.gemspec)) que depende só de `Rails.event` e `Rails.error`. Ele não conhece nenhum model da aplicação.
+
+| Arquivo | Papel |
+|---|---|
+| [`telemetry.rb`](engines/telemetry/lib/telemetry.rb) | `boot` lê `TELEMETRY_SERVICE`; `start` valida o nome, desliga o modo debug e registra os dois subscribers; `stop` desfaz tudo |
+| [`engine.rb`](engines/telemetry/lib/telemetry/engine.rb) | insere o middleware e chama `Telemetry.boot` em `after_initialize` |
+| [`event_subscriber.rb`](engines/telemetry/lib/telemetry/event_subscriber.rb) | assina `Rails.event` e escreve cada evento como uma linha JSON |
+| [`error_subscriber.rb`](engines/telemetry/lib/telemetry/error_subscriber.rb) | assina `Rails.error` e reemite cada exceção como o evento `error.reported` |
+| [`request_context.rb`](engines/telemetry/lib/telemetry/request_context.rb) | middleware que põe o `request_id` no contexto |
+
+Garantias do engine:
+
+- **Dados sensíveis filtrados:** o `context` passa pelo mesmo `filter_parameters` dos logs do Rails ([`filter_parameter_logging.rb`](config/initializers/filter_parameter_logging.rb)). Por isso os tokens da IA são gravados sob `usage`: uma chave com "token" no nome seria mascarada.
+- **Escrita segura entre threads:** um `Mutex` protege a escrita, e o arquivo é aberto em modo append. Assim linhas do Puma e do Solid Queue não se misturam.
+- **Sem loop de erros:** o Rails reporta um subscriber que falha ao `Rails.error`, e a telemetria transformaria esse erro num novo evento. Por isso uma falha de escrita é capturada em `EventSubscriber#emit` e vai só para o `Rails.logger`.
+- **Backtrace enxuto:** o backtrace passa pelo `Rails.backtrace_cleaner` e fica com no máximo 20 linhas.
+
+### Pipeline Alloy → Loki
+
+O [`config.alloy`](config/telemetry/config.alloy) faz o seguinte:
+
+1. Lê `log/telemetry/*.jsonl` (a pasta `log/` é montada só para leitura no container do Alloy).
+2. Cria a label `service` a partir do nome do arquivo.
+3. Cria a label `name` a partir do campo `name` do JSON. Uma linha que não é JSON fica com `name="unparsed"`, para continuar visível.
+4. Usa o campo `timestamp` como horário do log, em vez da hora em que o Alloy leu a linha.
+5. Remove a label `filename` e envia ao Loki. Se o Loki estiver fora do ar, retenta sem limite (`max_backoff_retries = 0`), em vez de descartar o lote depois de cerca de 6 minutos.
+
+As únicas labels são `service` e `name`. No Loki, labels formam o índice, e cada combinação delas vira uma stream separada. Colocar `user_id` ou `request_id` como label criaria milhares de streams. Esses campos ficam dentro da linha e são lidos na consulta com `| json`. O [`loki.yaml`](config/telemetry/loki.yaml) define `discover_service_name: []` para que o Loki não crie a label `service_name` por conta própria.
+
+### Dashboard "Financial Control"
+
+O dashboard é definido em [`financial-control.json`](config/telemetry/grafana/dashboards/financial-control.json) e carregado pelo Grafana na subida.
+
+| Linha | Painéis |
+|---|---|
+| Desempenho | latência p50/p95 por `controller#action`, as 10 ações mais lentas (p95), duração p95 por classe de job |
+| Mais acessadas | as 10 ações mais acessadas, requisições por minuto, contagem por status HTTP (2xx, 3xx, 4xx, 5xx) |
+| Exceções | exceções por classe e por `handled`, últimas exceções com `request_id`, `job_id`, `user_id` e backtrace |
+
+Exemplos de consulta para o Explore:
+
+```logql
+# Requisições lentas (> 500 ms)
+{service="web", name="action_controller.request_completed"} | json | payload_duration_ms > 500
+
+# Todos os eventos de uma requisição
+{service="web"} | json | context_request_id="b827e5ca-3319-4d5d-b2ab-33127a891a06"
+
+# Tentativas de geração de formato com IA que falharam
+{name="import_format_generation.attempt"} | json | payload_result != "accepted"
+```
+
+O `| json` achata o JSON com `_`: `payload.duration_ms` vira `payload_duration_ms`, e `context.request_id` vira `context_request_id`.
+
+### Como estender
+
+- **Novo evento:** chame `Rails.event.notify("dominio.acao", campo: valor)` em qualquer ponto da aplicação. O evento sai no arquivo e no Loki sem nenhuma mudança no engine.
+- **Novo painel:** edite `financial-control.json`, ou crie o painel na interface e exporte o JSON para esse arquivo. O dashboard é provisionado com `allowUiUpdates: false`, então mudanças feitas só na interface não são salvas.
+- **Mudança de configuração:** as configs de Loki, Alloy, Grafana e o `compose.yaml` têm uma cópia revisada em [`spec/fixtures/files/telemetry/`](spec/fixtures/files/telemetry). Os specs de [`spec/telemetry`](spec/telemetry) falham até essa cópia ser atualizada junto, para que nenhuma mudança de config passe sem revisão.
+- **Contrato:** o formato da linha é o contrato com o dashboard. Renomear um campo de payload, como `duration_ms`, exige reescrever as consultas que o usam.
+
+### Limitações
+
+Só desenvolvimento: não há telemetria em produção, métricas (Prometheus), traces nem alertas. O Loki roda como um único processo, guarda os dados em disco local, no volume `loki_data`, e não tem autenticação.
 
 ## Competências avaliadas
 
@@ -251,7 +383,7 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 - **Corrida tratada pelo banco:** duas importações da mesma fatura ao mesmo tempo esbarram no índice único parcial. O `ActiveRecord::RecordNotUnique` é tratado como "fatura já importada" ([linha 40](app/services/imports/process.rb#L40)), e a importação inteira é atômica ([AD-003](.specs/STATE.md)).
 - **Jobs resilientes:** `discard_on ActiveJob::DeserializationError` descarta o job se o registro foi apagado antes da execução.
 - **Conferência de totais:** a fatura PDF compara o total impresso com a soma das linhas lidas ([`Importers::Result#mismatch_cents`](app/services/importers/result.rb)), e a divergência aparece na tela. Assim um bug do parser aparece na hora, sem esperar o relatório ficar errado.
-- **Observabilidade:** o engine [`Telemetry`](engines/telemetry/lib/telemetry.rb) assina `Rails.event` e `Rails.error` e grava uma linha JSON por evento. O Alloy envia ao Loki, e o Grafana mostra o dashboard "Financial Control" ([`config/telemetry`](config/telemetry)). Cada evento leva `request_id` e `user_id` ([`Current`](app/models/current.rb)), e erros de job levam `job_class` e `job_id`. Uma falha ao gravar a telemetria é capturada para não gerar um loop de erros ([`EventSubscriber#emit`](engines/telemetry/lib/telemetry/event_subscriber.rb)).
+- **Observabilidade:** o engine [`Telemetry`](engines/telemetry/lib/telemetry.rb) assina `Rails.event` e `Rails.error` e grava uma linha JSON por evento. O Alloy envia ao Loki, e o Grafana mostra o dashboard "Financial Control" ([`config/telemetry`](config/telemetry)). Cada evento leva `request_id` e `user_id` ([`Current`](app/models/current.rb)), e erros de job levam `job_class` e `job_id`. Uma falha ao gravar a telemetria é capturada para não gerar um loop de erros ([`EventSubscriber#emit`](engines/telemetry/lib/telemetry/event_subscriber.rb)). Detalhes em [Observabilidade](#observabilidade).
 - **Aprendizado a partir de falhas:** cada mutante sobrevivente ou critério impreciso encontrado pelo verificador vira uma lição em [`.specs/LESSONS.md`](.specs/LESSONS.md). São 55 lições, e as confirmadas em duas ou mais features passam a guiar as próximas specs.
 
 ### 10. DevOps
