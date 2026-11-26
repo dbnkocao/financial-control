@@ -2,7 +2,7 @@
 
 Aplicação web para controle financeiro pessoal. O usuário importa extratos de conta corrente (CSV) e faturas de cartão (PDF). O sistema categoriza as transações por regras de texto e mostra relatórios mensais, histórico por período e gráficos de composição e evolução dos gastos.
 
-**Stack:** Ruby 4.0.7, Rails 8.1.4, PostgreSQL 17, Hotwire (Turbo + Stimulus), Tailwind CSS (`tailwindcss-rails`), Solid Queue, Solid Cache e Solid Cable, RSpec e Playwright.
+**Stack:** Ruby 4.0.10, Rails 8.1.4, PostgreSQL 17, Hotwire (Turbo + Stimulus), Tailwind CSS (`tailwindcss-rails`), Solid Queue, Solid Cache e Solid Cable, RSpec e Playwright.
 
 ## Apresentação
 
@@ -85,7 +85,7 @@ O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O hos
 
 | Item | Valor |
 |---|---|
-| Versão do Ruby | 4.0.7 ([`.ruby-version`](.ruby-version)) |
+| Versão do Ruby | 4.0.10 ([`.ruby-version`](.ruby-version)) |
 | Dependências de sistema | PostgreSQL 17, `poppler-utils` (`pdftotext`), Node + Chromium só para os testes E2E. Tudo vem no [`Dockerfile.dev`](Dockerfile.dev) |
 | Banco de dados | serviço `db` (`postgres:17`) do [`compose.yaml`](compose.yaml) |
 | Fila de jobs | Solid Queue, no serviço `jobs` (`bin/jobs`) |
@@ -388,7 +388,7 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 
 ### 10. DevOps
 
-- **Docker:** [`Dockerfile.dev`](Dockerfile.dev) (Ruby 4.0.7, poppler, Node e Chromium fixados na versão do Playwright) e [`Dockerfile`](Dockerfile) de produção com build multi-stage do Rails.
+- **Docker:** [`Dockerfile.dev`](Dockerfile.dev) (Ruby 4.0.10, poppler, Node e Chromium fixados na versão do Playwright) e [`Dockerfile`](Dockerfile) de produção com build multi-stage do Rails.
 - **Configuração de ambientes:** [`compose.yaml`](compose.yaml) com `db` (com healthcheck), `web`, `jobs`, `loki`, `alloy` e `grafana`. A configuração vem por variáveis de ambiente (`DATABASE_HOST`, `TELEMETRY_SERVICE`, `GRAFANA_PORT`). Há um banco E2E separado, ativado por `E2E=1` ([`config/database.yml`](config/database.yml)).
 - **CI/CD:** [GitHub Actions](.github/workflows/ci.yml) roda em `master` e em pull requests, com cinco jobs em paralelo: `scan_ruby` (Brakeman e bundler-audit), `scan_js` (importmap audit), `lint` (RuboCop com cache), `test` (RSpec com Postgres 17 como service e relatório de cobertura) e `e2e` (Playwright, guardando trace e screenshot quando falha).
 - **Automação:** [`bin/e2e`](bin/e2e), [`bin/ci`](bin/ci) ([`config/ci.rb`](config/ci.rb)), [`bin/setup`](bin/setup) e Dependabot semanal.
