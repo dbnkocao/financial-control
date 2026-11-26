@@ -88,26 +88,40 @@ RSpec.describe DefaultImportFormats do
     end
 
     it "matches a transaction line" do
-      expect(named_groups(format.line_pattern)).to eq(%w[amount credit date description])
+      expect(named_groups(format.line_pattern)).to eq(%w[amount date description])
 
       match = Regexp.new(format.line_pattern).match(
         " 03/08/26        SUPERMERCADO EXEMPLO                                                                  47,30        0,00"
       )
-      expect(match.values_at(:date, :description, :amount, :credit)).to eq([ "03/08/26", "SUPERMERCADO EXEMPLO", "47,30", nil ])
+      expect(match.values_at(:date, :description, :amount)).to eq([ "03/08/26", "SUPERMERCADO EXEMPLO", "47,30" ])
 
       expect(format.date_format).to eq("%d/%m/%y")
       expect(format.amount_format).to eq("decimal_comma")
       expect(format.sign).to eq("negate")
     end
 
-    it "matches a payment whose minus sign and thousands dot the PDF text printed on the line below" do
-      match = Regexp.new(format.line_pattern).match(
-        " 07/10/26            Pagamentos Validos Normais                                                     2 754,99"
-      )
+    it "matches an amount whose thousands dot the PDF text printed as a space, with or without the second column" do
+      line = Regexp.new(format.line_pattern)
 
-      expect(match.values_at(:date, :description, :amount, :credit)).to eq(
-        [ "07/10/26", "Pagamentos Validos Normais", "2 754,99", "2 754,99" ]
-      )
+      expect(line.match(" 07/10/26            Pagamentos Validos Normais                                     2 754,99")
+        .values_at(:description, :amount)).to eq([ "Pagamentos Validos Normais", "2 754,99" ])
+      expect(line.match(" 07/10/26  ESTORNO LOJA   1 234,56     0,00").values_at(:description, :amount))
+        .to eq([ "ESTORNO LOJA", "1 234,56" ])
+    end
+
+    it "matches a line with a single space before the amount" do
+      match = Regexp.new(format.line_pattern).match(" 03/08/26        IOF Transacoes Exterior R$ 4,27")
+
+      expect(match.values_at(:description, :amount)).to eq([ "IOF Transacoes Exterior R$", "4,27" ])
+    end
+
+    it "marks as credit the line below a transaction that holds only the minus sign" do
+      marker = Regexp.new(format.credit_marker_pattern)
+
+      expect(marker).to match("                                                 - .")
+      expect(marker).to match("                                                 -")
+      expect(marker).not_to match("       -    -")
+      expect(marker).not_to match(" 07/10/26  LOJA   10,00")
     end
 
     it "matches the printed expenses total" do

@@ -128,6 +128,12 @@ RSpec.describe Importers::Pdf do
       expect(result.parsed_total_cents).to eq(159440)
       expect(result.rows.last).to eq(row(Date.new(2026, 10, 6), "Pagamento em 06 OUT", 47809, Date.new(2026, 10, 1)))
     end
+
+    it "reads the text fixture the same way as the PDF" do
+      from_text = described_class.new(import_format, pdf_text: ->(_path) { file_fixture("nubank_card_full.txt").read }).call("fatura.pdf")
+
+      expect(from_text).to eq(described_class.new(import_format).call(file_fixture("nubank_card_full.pdf").to_s))
+    end
   end
 
   describe "Cartão XP, fatura completa" do
@@ -141,6 +147,12 @@ RSpec.describe Importers::Pdf do
       expect(result.rows.find { |r| r.description == "Pagamentos Validos Normais" }.amount_cents).to eq(275499)
       expect(result.printed_total_cents).to eq(768128)
       expect(result.parsed_total_cents).to eq(768128)
+    end
+
+    it "reads the text fixture the same way as the PDF" do
+      from_text = described_class.new(import_format, pdf_text: ->(_path) { file_fixture("xp_card_full.txt").read }).call("fatura.pdf")
+
+      expect(from_text).to eq(described_class.new(import_format).call(file_fixture("xp_card_full.pdf").to_s))
     end
   end
 
@@ -228,6 +240,25 @@ RSpec.describe Importers::Pdf do
         expect(error.line_number).to eq(line_number)
         expect(error.text).to eq("12/08/26        PADARIA MODELO                                                                        18.50        0,00")
       }
+    end
+
+    it "treats a line followed by a lone minus sign as a credit, whatever the amount" do
+      split = text
+        .sub(/^(.*SUPERMERCADO EXEMPLO\s+)47,30(.*)$/) { "#{$1}754,99#{$2}\n   -" }
+        .sub(/^(.*POSTO EXEMPLO\s+)184,35(.*)$/) { "#{$1}1 234,56#{$2}\n   - ." }
+      rows = import(split).rows
+
+      expect(rows.find { |r| r.description == "SUPERMERCADO EXEMPLO" }.amount_cents).to eq(75499)
+      expect(rows.find { |r| r.description == "POSTO EXEMPLO" }.amount_cents).to eq(123456)
+      expect(rows.find { |r| r.description == "PADARIA MODELO" }.amount_cents).to eq(-1850)
+    end
+
+    it "ignores the line below when the format has no credit marker" do
+      split = text.sub(/^(.*SUPERMERCADO EXEMPLO.*)$/) { "#{$1}\n   -" }
+      without_marker = build_stubbed(:import_format, :cartao_xp, credit_marker_pattern: nil)
+      rows = described_class.new(without_marker, pdf_text: ->(_path) { split }).call("fatura.pdf").rows
+
+      expect(rows.find { |r| r.description == "SUPERMERCADO EXEMPLO" }.amount_cents).to eq(-4730)
     end
 
     it "reads the fixture PDF with the real PdfText the same way as the text" do

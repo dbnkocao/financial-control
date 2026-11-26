@@ -56,7 +56,7 @@ class ImportFormatsController < ApplicationController
       params.expect(import_format: [
         :name, :file_type, :identification_text,
         :csv_header, :date_column, :amount_column, :description_column, :identifier_column,
-        :due_date_pattern, :section_pattern, :candidate_pattern, :line_pattern,
+        :due_date_pattern, :section_pattern, :candidate_pattern, :line_pattern, :credit_marker_pattern,
         :date_format, :amount_format, :sign, :printed_total_pattern, :total_excluded_prefix
       ])
     end

@@ -110,7 +110,7 @@ RSpec.describe ImportFormats::Generation, :ai_model do
 
       expect(chat.schema.dig(:schema, :properties).keys).to match_array(%i[
         identification_text due_date_pattern section_pattern candidate_pattern line_pattern
-        printed_total_pattern total_excluded_prefix date_format amount_format sign
+        credit_marker_pattern printed_total_pattern total_excluded_prefix date_format amount_format sign
       ])
     end
 

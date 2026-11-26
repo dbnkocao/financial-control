@@ -1,7 +1,7 @@
 class ImportFormat < ApplicationRecord
   CSV_ONLY_FIELDS = %i[csv_header date_column amount_column description_column identifier_column].freeze
-  PDF_ONLY_FIELDS = %i[identification_text due_date_pattern section_pattern candidate_pattern line_pattern printed_total_pattern total_excluded_prefix].freeze
-  PATTERN_FIELDS = %i[due_date_pattern section_pattern candidate_pattern line_pattern printed_total_pattern].freeze
+  PDF_ONLY_FIELDS = %i[identification_text due_date_pattern section_pattern candidate_pattern line_pattern credit_marker_pattern printed_total_pattern total_excluded_prefix].freeze
+  PATTERN_FIELDS = %i[due_date_pattern section_pattern candidate_pattern line_pattern credit_marker_pattern printed_total_pattern].freeze
 
   belongs_to :user
   has_many :accounts, dependent: :restrict_with_error
