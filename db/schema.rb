@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_000002) do
     t.string "total_excluded_prefix"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "credit_marker_pattern"
     t.index "user_id, lower((name)::text)", name: "index_import_formats_on_user_id_and_lower_name", unique: true
   end
 

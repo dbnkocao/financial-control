@@ -41,9 +41,10 @@ RSpec.describe ImportFormat, type: :model do
     end
 
     it "blanks the pdf-only fields even when they are sent" do
-      format = create(:import_format, :csv, line_pattern: '(?<amount>\d+)', identification_text: "Cartão XP")
+      format = create(:import_format, :csv, line_pattern: '(?<amount>\d+)', credit_marker_pattern: '\A-\z', identification_text: "Cartão XP")
 
       expect(format.line_pattern).to be_nil
+      expect(format.credit_marker_pattern).to be_nil
       expect(format.identification_text).to be_nil
     end
   end
@@ -83,6 +84,13 @@ RSpec.describe ImportFormat, type: :model do
 
       expect(format).not_to be_valid
       expect(format.errors[:line_pattern]).to eq([ compiler_message ])
+    end
+
+    it "checks that credit_marker_pattern compiles" do
+      format = build(:import_format, :pdf, credit_marker_pattern: "([")
+
+      expect(format).not_to be_valid
+      expect(format.errors[:credit_marker_pattern]).to be_present
     end
 
     it "requires the amount group in line_pattern" do

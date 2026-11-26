@@ -27,9 +27,9 @@ class DefaultImportFormats
       identification_text: "Cartão XP",
       due_date_pattern: 'Vencimento[^\n]*\n[^\n]*(?<day>\d{2})/(?<month>\d{2})/(?<year>\d{4})',
       candidate_pattern: '\A\s*\d{2}/\d{2}/\d{2}\s',
-      # A credit of 1.000,00 or more comes out of pdftotext as "3 735,75", with the minus sign and the
-      # thousands dot on the line below; the space-separated form is captured as credit.
-      line_pattern: '\A\s*(?<date>\d{2}/\d{2}/\d{2})\s+(?<description>\S+(?: \S+)*)\s{2,}(?=(?<credit>\d{1,3}(?: \d{3})+,\d{2}\s*\z))?(?<amount>-?\d{1,3}(?:[. ]\d{3})*,\d{2})(?:\s+-?\d{1,3}(?:\.\d{3})*,\d{2})?\s*\z',
+      line_pattern: '\A\s*(?<date>\d{2}/\d{2}/\d{2})\s+(?<description>\S+(?: \S+)*)\s+(?<amount>-?\d{1,3}(?:[. ]\d{3})*,\d{2})(?:\s+-?\d{1,3}(?:[. ]\d{3})*,\d{2})?\s*\z',
+      # pdftotext prints a credit like -2.754,99 as "2 754,99", with the minus sign (and the thousands dot) alone on the line below.
+      credit_marker_pattern: '\A\s*-(?:\s+\.)?\s*\z',
       date_format: "%d/%m/%y",
       amount_format: "decimal_comma",
       sign: "negate",

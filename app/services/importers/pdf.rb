@@ -8,7 +8,8 @@ class Importers::Pdf
     text = pdf_text.call(path)
     check_identification(text)
     due_on = statement_due_on(text)
-    rows = transaction_lines(text.lines(chomp: true)).map { |line, line_number| row_from(line, line_number, due_on) }
+    lines = text.lines(chomp: true)
+    rows = transaction_lines(lines).map { |line, line_number| row_from(line, line_number, due_on, lines[line_number]) }
 
     Importers::Result.new(
       rows:, statement_due_on: due_on,
@@ -45,7 +46,7 @@ class Importers::Pdf
       lines.index { |line| line.match?(section_regex) } or raise Importers::UnrecognizedFile
     end
 
-    def row_from(line, line_number, due_on)
+    def row_from(line, line_number, due_on, next_line)
       match = line_regex.match(line) or raise Importers::UnreadableLine.new(line_number:, text: line.strip)
       occurred_on = occurred_on_for(match, due_on)
       description = match[:description]
@@ -53,7 +54,7 @@ class Importers::Pdf
       Importers::Row.new(
         occurred_on:,
         description:,
-        amount_cents: amount_cents_for(match),
+        amount_cents: amount_cents_for(match, next_line),
         reference_month: Importers::Format.reference_month(occurred_on:, description:, statement_due_on: due_on),
         external_id: nil
       )
@@ -70,17 +71,23 @@ class Importers::Pdf
       end
     end
 
-    def amount_cents_for(match)
+    def amount_cents_for(match, next_line)
       raw = parse_amount(match[:amount])
 
-      if credit?(match)
+      if credit?(match, next_line)
         raw.abs
       else
         import_format.negate? ? -raw : raw
       end
     end
 
-    def credit?(match) = line_regex.names.include?("credit") && match[:credit].present?
+    def credit?(match, next_line) = credit_group?(match) || credit_marker_below?(next_line)
+
+    def credit_group?(match) = line_regex.names.include?("credit") && match[:credit].present?
+
+    def credit_marker_below?(next_line)
+      import_format.credit_marker_pattern.present? && next_line.present? && next_line.match?(credit_marker_regex)
+    end
 
     def parse_amount(text) = import_format.decimal_point? ? Importers::Format.cents_from_decimal(text) : Importers::Format.cents_from_br(text)
 
@@ -104,5 +111,6 @@ class Importers::Pdf
     def section_regex = @section_regex ||= Regexp.new(import_format.section_pattern)
     def candidate_regex = @candidate_regex ||= Regexp.new(import_format.candidate_pattern)
     def line_regex = @line_regex ||= Regexp.new(import_format.line_pattern)
+    def credit_marker_regex = @credit_marker_regex ||= Regexp.new(import_format.credit_marker_pattern)
     def printed_total_regex = @printed_total_regex ||= Regexp.new(import_format.printed_total_pattern)
 end
