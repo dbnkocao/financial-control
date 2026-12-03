@@ -108,6 +108,14 @@ RSpec.describe Transaction, type: :model do
       expect(Transaction.spending).to contain_exactly(expense, uncategorized)
     end
 
+    it "excludes uncategorized inflows but keeps a refund in an expense category" do
+      outflow = create(:transaction, amount_cents: -1000)
+      create(:transaction, amount_cents: 1000)
+      refund = create(:transaction, amount_cents: 500, category: create(:category, kind: "expense"), category_source: "rule")
+
+      expect(Transaction.spending).to contain_exactly(outflow, refund)
+    end
+
     it "excludes transfer transactions" do
       create(:transaction, category: create(:category, kind: "transfer"), category_source: "rule")
       expense = create(:transaction, category: create(:category, kind: "expense"), category_source: "rule")

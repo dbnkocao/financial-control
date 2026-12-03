@@ -54,8 +54,6 @@ RSpec.describe ReportHistory do
     it "leaves out a row whose net spending is zero in every month, keeping one that nets zero only across months" do
       transaction(-100, category: groceries, reference_month: month(8))
       transaction(100, category: groceries, reference_month: month(8))
-      transaction(-500, reference_month: month(9))
-      transaction(500, reference_month: month(9))
       transaction(-100, category: transport, reference_month: month(8))
       transaction(100, category: transport, reference_month: month(9))
 
@@ -65,6 +63,19 @@ RSpec.describe ReportHistory do
       expect(report.months).to eq([ month(8), month(9) ])
       expect(report.cell_cents(transport, month(9))).to eq(-100)
       expect(report.row_total_cents(transport)).to eq(0)
+    end
+
+    it "counts only outflows for uncategorized, so an uncategorized inflow neither nets nor makes a row" do
+      transaction(-500, reference_month: month(8))
+      transaction(200, reference_month: month(8))
+      transaction(300, reference_month: month(9))
+
+      report = history(from: "2026-08", to: "2026-09")
+
+      expect(report.rows).to eq([ nil ])
+      expect(report.cell_cents(nil, month(8))).to eq(500)
+      expect(report.cell_cents(nil, month(9))).to be_nil
+      expect(report.period_total_cents).to eq(500)
     end
 
     it "drops a category that changes from expense to transfer" do

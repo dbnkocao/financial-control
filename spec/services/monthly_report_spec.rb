@@ -44,26 +44,36 @@ RSpec.describe MonthlyReport do
       expect(report.total_cents).to eq(7000)
     end
 
-    it "adds an uncategorized row last, netting uncategorized income, even when it is the biggest" do
+    it "adds an uncategorized row last, counting only outflows, even when it is the biggest" do
       transaction(-50000)
       transaction(1000)
       transaction(-4000, category: groceries)
 
-      expect(summary(described_class.new(user, month))).to eq([ [ "Mercado", 4000 ], [ nil, 49000 ] ])
+      report = described_class.new(user, month)
+
+      expect(summary(report)).to eq([ [ "Mercado", 4000 ], [ nil, 50000 ] ])
+      expect(report.total_cents).to eq(54000)
     end
 
-    it "leaves out a category and the uncategorized row when their net spending is zero" do
+    it "has no uncategorized row when the month's only uncategorized transaction is an inflow" do
+      transaction(150000)
+      transaction(-4000, category: groceries)
+
+      report = described_class.new(user, month)
+
+      expect(summary(report)).to eq([ [ "Mercado", 4000 ] ])
+      expect(report.uncategorized_count).to eq(1)
+    end
+
+    it "leaves out a category when its net spending is zero" do
       transaction(-4000, category: groceries)
       transaction(4000, category: groceries)
-      transaction(-1500)
-      transaction(1500)
       transaction(-1000, category: transport)
 
       report = described_class.new(user, month)
 
       expect(summary(report)).to eq([ [ "Transporte", 1000 ] ])
       expect(report.total_cents).to eq(1000)
-      expect(report.uncategorized_count).to eq(2)
     end
 
     it "orders by spending descending and breaks ties by name" do
