@@ -8,7 +8,7 @@ Aplicação web para controle financeiro pessoal. O usuário importa extratos de
 
 [![Gráfico de gasto por categoria. Clique para assistir ao vídeo de apresentação](docs/tutorial/10-grafico-composicao.png)](docs/demo/apresentacao.webm)
 
-**[Assistir ao vídeo de apresentação](docs/demo/apresentacao.webm)** (cerca de 2 minutos): cadastro, criação da conta com IA a partir do extrato, notificação da importação, categorização com regras, relatório e gráficos.
+**[Assistir ao vídeo de apresentação](https://github.com/user-attachments/assets/908256d5-3245-4597-9eef-1f62a15b8734)** (cerca de 2 minutos): cadastro, criação da conta com IA a partir do extrato, notificação da importação, categorização com regras, relatório e gráficos.
 
 O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md)**. O vídeo e as imagens são gerados por um teste Playwright (`cd e2e && npm run demo`).
 
