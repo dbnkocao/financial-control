@@ -2,6 +2,15 @@ class ImportFormats::Generation
   class Failed < StandardError; end
   class Rejected < StandardError; end
 
+  class Mismatch < Rejected
+    attr_reader :generated
+
+    def initialize(message, generated:)
+      super(message)
+      @generated = generated
+    end
+  end
+
   Generated = Data.define(:import_format, :result)
 
   MAX_ATTEMPTS = 3
@@ -32,9 +41,12 @@ class ImportFormats::Generation
   private
     attr_reader :import, :path
 
+    # A total mismatch is retried, but when no attempt matches the printed total the last
+    # mismatched format is kept: the import shows the difference as a warning.
     def generate
       attempt = 1
       message = file_message
+      fallback = nil
 
       begin
         response = ask(message, attempt)
@@ -42,12 +54,18 @@ class ImportFormats::Generation
         notify(attempt:, result: "accepted", error: nil, response:)
         generated
       rescue Rejected => rejection
-        notify(attempt:, result: "rejected", error: rejection.message, response:)
-        raise Failed, rejection.message if attempt == MAX_ATTEMPTS
+        fallback = rejection.generated if rejection.is_a?(Mismatch)
+        last_attempt = attempt == MAX_ATTEMPTS
+        accepted = last_attempt && rejection.is_a?(Mismatch)
+        notify(attempt:, result: accepted ? "accepted" : "rejected", error: rejection.message, response:)
 
-        attempt += 1
-        message = retry_message(rejection.message)
-        retry
+        if last_attempt
+          fallback or raise Failed, rejection.message
+        else
+          attempt += 1
+          message = retry_message(rejection.message)
+          retry
+        end
       end
     end
 
@@ -64,8 +82,10 @@ class ImportFormats::Generation
       check_validations(import_format)
       result = read(import_format)
       check_result(import_format, result)
+      generated = Generated.new(import_format:, result:)
+      check_total(generated)
 
-      Generated.new(import_format:, result:)
+      generated
     end
 
     def attributes_from(response)
@@ -100,6 +120,17 @@ class ImportFormats::Generation
         raise Rejected, "O formato precisa do padrão de total da fatura"
       end
     end
+
+    def check_total(generated)
+      result = generated.result
+
+      if result.mismatch_cents
+        message = "Total lido #{currency(result.parsed_total_cents)} difere do impresso #{currency(result.printed_total_cents)}"
+        raise Mismatch.new(message, generated:)
+      end
+    end
+
+    def currency(cents) = ActiveSupport::NumberHelper.number_to_currency(cents.to_d / 100, locale: :"pt-BR")
 
     # A deleted account keeps its import format, so the account name may already belong to one.
     def format_name
@@ -225,6 +256,7 @@ class ImportFormats::Generation
           - due_date_pattern e printed_total_pattern são aplicados ao texto inteiro. due_date_pattern tem os grupos day, month e year. printed_total_pattern tem o grupo amount com o total da fatura.
           - O total conferido é a soma dos gastos (valores negativos depois de sign), sem as linhas que começam com total_excluded_prefix. Ele deve ser igual ao total impresso.
           - Gasto é negativo e entrada é positiva no resultado. Numa fatura, compras costumam vir positivas: use sign negate.
+          - Cada transação é uma linha própria do arquivo; não use linhas de subtotal, resumo ou saldo como transação.
           - Escreva regex que casem com o texto exato, incluindo espaços e símbolos como R$.
         TEXT
       end

@@ -261,13 +261,37 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(rejected_message("xp_card.pdf", not_found)).to eq("O formato precisa do padrão de total da fatura")
     end
 
-    it "accepts a total that differs from the printed one, leaving the difference on the result" do
-      chat = FakeChat.new(reply(default_format("Cartão Nubank").merge(total_excluded_prefix: nil)))
+    describe "a total that differs from the printed one" do
+      let(:mismatched) { default_format("Cartão Nubank").merge(total_excluded_prefix: nil) }
 
-      generated = generate(import_for("nubank_card.pdf"), chat)
+      it "sends the difference to the next call and accepts a later format that matches the total" do
+        chat = FakeChat.new(reply(mismatched), reply(default_format("Cartão Nubank")))
 
-      expect(chat.messages.size).to eq(1)
-      expect(generated.result.mismatch_cents).to eq(36756 - 37015)
+        generated = generate(import_for("nubank_card.pdf"), chat)
+
+        expect(chat.messages.size).to eq(2)
+        expect(chat.messages.second).to include("Total lido R$ 370,15 difere do impresso R$ 367,56")
+        expect(generated.result.mismatch_cents).to be_nil
+      end
+
+      it "accepts the last mismatched format after three calls, leaving the difference on the result" do
+        chat = FakeChat.new(*Array.new(3) { reply(mismatched) })
+
+        generated = generate(import_for("nubank_card.pdf"), chat)
+
+        expect(chat.messages.size).to eq(3)
+        expect(generated.result.mismatch_cents).to eq(36756 - 37015)
+      end
+
+      it "keeps a mismatched format when the later calls fail for another reason" do
+        chat = FakeChat.new(reply(mismatched), reply("não sei"), reply("não sei"))
+
+        generated = generate(import_for("nubank_card.pdf"), chat)
+
+        expect(chat.messages.size).to eq(3)
+        expect(generated.import_format.total_excluded_prefix).to be_nil
+        expect(generated.result.mismatch_cents).to eq(36756 - 37015)
+      end
     end
 
     it "rejects a file with no rows" do
@@ -338,6 +362,19 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(attempts).to eq([
         { "model" => "modelo-de-teste", "attempt" => 1, "result" => "rejected", "error" => "Resposta do modelo fora do formato esperado", "usage" => { "input" => 900, "output" => 12 } },
         { "model" => "modelo-de-teste", "attempt" => 2, "result" => "accepted", "error" => nil, "usage" => { "input" => 1500, "output" => 210 } }
+      ])
+    end
+
+    it "emits rejected for a total mismatch with attempts left, and accepted for one kept on the last attempt" do
+      mismatched = default_format("Cartão Nubank").merge(total_excluded_prefix: nil)
+      chat = FakeChat.new(*Array.new(3) { reply(mismatched) })
+
+      generate(import_for("nubank_card.pdf"), chat)
+
+      expect(attempts.map { it.values_at("attempt", "result", "error") }).to eq([
+        [ 1, "rejected", "Total lido R$ 370,15 difere do impresso R$ 367,56" ],
+        [ 2, "rejected", "Total lido R$ 370,15 difere do impresso R$ 367,56" ],
+        [ 3, "accepted", "Total lido R$ 370,15 difere do impresso R$ 367,56" ]
       ])
     end
 
