@@ -20,6 +20,7 @@ O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md
 - [Testes](#testes)
 - [Observabilidade](#observabilidade)
 - [Competências avaliadas](#competências-avaliadas)
+- [Desenvolvimento com IA](#desenvolvimento-com-ia)
 - [Decisões e documentação](#decisões-e-documentação)
 
 ## Funcionalidades
@@ -410,7 +411,7 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 
 ### 11. Gerenciamento de projeto
 
-- **Escopo e planejamento:** cada ideia passou por uma discovery em [`.design`](.design), por exemplo [controle de gastos](.design/controle-de-gastos.md) e [formatos de importação](.design/formatos-de-importacao.md). Depois virou uma feature em [`.specs/features`](.specs/features), com `spec.md` (requisitos testáveis em EARS), `design.md`, `tasks.md` (tarefas atômicas, cada uma com seus requisitos) e `validation.md` (relatório do verificador).
+- **Escopo e planejamento:** cada ideia passou por uma discovery em [`.design`](.design), por exemplo [controle de gastos](.design/controle-de-gastos.md) e [formatos de importação](.design/formatos-de-importacao.md). Depois virou uma feature em [`.specs/features`](.specs/features), com `spec.md` (requisitos testáveis em EARS), `design.md`, `tasks.md` (tarefas atômicas, cada uma com seus requisitos) e `validation.md` (relatório do verificador). O processo é conduzido por skills de IA, descritas em [Desenvolvimento com IA](#desenvolvimento-com-ia).
 - **Prioridades:** as entregas seguiram a ordem de dependência. Primeiro autenticação, contas, layout e categorias. Depois importações, categorização e relatórios (a jornada principal). Por último formatos de importação, subcategorias, filtros e gráficos, modal de categorização e telemetria.
 - **Decisões arquiteturais:** [`.specs/STATE.md`](.specs/STATE.md) registra AD-001 a AD-015, cada uma com decisão, motivo, trade-off, escopo e status. As decisões substituídas continuam no registro, por exemplo AD-004 → AD-012 e AD-011 → AD-015.
 - **Riscos registrados:** dependência de sistema do `pdftotext` (AD-008). Valor em centavos com sinal e mês de referência, que só mudam com reimportação total (AD-001, AD-002). Um parser com bug exige reimportar o arquivo (AD-003). Rails 8.1.4 recém-lançado com Ruby 4.0 (AD-007).
@@ -428,6 +429,33 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 - **Modularização e dependências:** a telemetria é uma gem local (`engines/telemetry`, [`telemetry.gemspec`](engines/telemetry/telemetry.gemspec)) que conhece só `Rails.event` e `Rails.error`. O namespace `Importers::*` reúne parsing e formatação.
 - **Baixo acoplamento:** os importadores não conhecem `Import` nem `Transaction`, só devolvem `Importers::Result`. A persistência fica em `Imports::Process`.
 - **Alta coesão:** cada classe de `app/services` tem um único motivo para mudar. Por exemplo, a ordem dos relatórios muda só em `MonthlyReport`/`ReportHistory`, e as cores e limites do gráfico só em `ReportChart`.
+
+## Desenvolvimento com IA
+
+O projeto foi desenvolvido com o [Claude Code](https://claude.com/claude-code) como agente de programação. Todo código gerado passa pela mesma suíte de testes, pelo RuboCop, pelo Brakeman e pelo CI de qualquer outra mudança. Esta seção trata da IA usada para *construir* o projeto. A IA usada *dentro* da aplicação é outro assunto, descrito em [Formato gerado por IA](#formato-gerado-por-ia).
+
+### Ferramentas
+
+- **Claude Code** com os modelos Claude Opus 5.5, Claude Sonnet 5.5 e Claude Sonnet 5. Os commits feitos com o agente levam a linha `Co-Authored-By` do modelo usado (`git log`).
+- **Skills** versionadas em [`.claude/skills`](.claude/skills). Elas foram instaladas por cópia e ficam travadas por hash em [`.agents/.skill-lock.json`](.agents/.skill-lock.json), então quem clona o repositório usa as mesmas instruções. O mesmo lock serve para Claude Code, Cursor e Windsurf.
+
+### Skills
+
+| Skill | Autor e licença | Para que foi usada | O que gerou |
+|---|---|---|---|
+| [`tlc-discover`](.claude/skills/tlc-discover/SKILL.md) | Tech Leads Club, CC-BY-4.0 | entrevista uma ideia ainda sem forma e decide se vale construir e como | as discoveries em [`.design`](.design) |
+| [`tlc-spec-driven`](.claude/skills/tlc-spec-driven/SKILL.md) | Felipe Rodrigues (Tech Leads Club), CC-BY-4.0 | planeja e implementa cada feature em quatro fases (especificar, desenhar, quebrar em tarefas, executar), com verificador independente | `spec.md`, `design.md`, `tasks.md` e `validation.md` em [`.specs/features`](.specs/features), decisões em [`.specs/STATE.md`](.specs/STATE.md) e lições em [`.specs/LESSONS.md`](.specs/LESSONS.md) |
+| [`rails-dev`](.claude/skills/rails-dev/SKILL.md) | William Calderipe | convenções de Rails: models ricos, CRUD, controllers finos, poucas dependências | o estilo do código em [`app`](app) |
+
+### Fluxo
+
+1. **Discovery:** a `tlc-discover` transforma a ideia num documento de design, com decisões, fluxos e esquema, em [`.design`](.design).
+2. **Spec e execução:** a `tlc-spec-driven` escreve requisitos testáveis em EARS, o design e tarefas atômicas. A execução segue a `rails-dev` e gera um commit por tarefa (Conventional Commits).
+3. **Verificação:** um verificador independente (quem escreveu não verifica) confere cada requisito com evidência e roda testes de mutação. O resultado fica no `validation.md` da feature.
+
+### Onde o projeto diverge da `rails-dev`
+
+A skill recomenda Minitest com fixtures e regra de negócio nos models. O projeto usa RSpec com FactoryBot ([AD-007](.specs/STATE.md)) e coloca a regra de negócio em [`app/services`](app/services), com colaboradores injetados pelo construtor ([Arquitetura de software](#12-arquitetura-de-software)).
 
 ## Decisões e documentação
 
