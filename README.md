@@ -27,6 +27,7 @@ O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md
 - **Cadastro e login** com conta própria. Cada usuário vê só os próprios dados.
 - **Contas** (conta corrente, cartão), cada uma ligada a um formato de importação.
 - **Formatos de importação:** o usuário salva o padrão de leitura dos extratos e das faturas do seu banco ([detalhes abaixo](#formatos-de-importação-padrões-de-extratos-e-faturas)).
+- **Nova conta com IA:** para um banco que ainda não tem formato, um modelo de linguagem lê o arquivo enviado e propõe o padrão de leitura. O sistema cria o formato e a conta e importa as transações ([detalhes abaixo](#formato-gerado-por-ia)).
 - **Importação** de extratos CSV e faturas PDF em segundo plano, com status atualizado na tela, deduplicação e conferência do total da fatura.
 - **Categorias e subcategorias** (um nível), separadas em despesa, transferência e receita.
 - **Regras de categorização:** um trecho de texto da descrição leva a uma categoria. A regra vale nas próximas importações e pode ser aplicada às transações já importadas.
@@ -79,6 +80,28 @@ Os dois tipos têm também **Formato do valor** (ponto ou vírgula decimal) e **
 
 A leitura em si é feita por [`Importers::Csv`](app/services/importers/csv.rb) e [`Importers::Pdf`](app/services/importers/pdf.rb), escolhidos pelo tipo de arquivo do formato.
 
+#### Formato gerado por IA
+
+Escrever as regex de um banco novo é um ciclo de tentativa e erro. Por isso a tela de importação oferece a opção **Nova conta com IA**: o usuário envia o arquivo e informa só o nome da conta. O `Import` nasce sem conta ([AD-016](.specs/STATE.md)), e o job chama [`ImportFormats::Generation`](app/services/import_formats/generation.rb), que pede a um modelo de linguagem, via [RubyLLM](https://rubyllm.com), os campos de um `ImportFormat` ([design](.design/formato-com-ia.md), [spec](.specs/features/import_format_ai/spec.md)).
+
+- **A IA preenche dados, não escreve código.** A resposta usa saída estruturada (`with_schema`) com os campos de `ImportFormat`, e `amount_format` e `sign` são restritos aos valores das enums. O formato proposto passa pelas mesmas validações de um formato digitado e roda com o mesmo limite de tempo de regex.
+- **O que vai ao modelo:** o texto do arquivo (no PDF, a saída de `PdfText`; no CSV, o conteúdo cru), cortado em 30 KB, junto com a descrição de cada campo, as regras de leitura e os formatos padrão como exemplo.
+- **Só é aceito o formato que lê o arquivo:** todas as linhas precisam ser lidas, o arquivo precisa ter ao menos uma transação e, no PDF, o total impresso precisa ser capturado e conferir com a soma das linhas.
+- **Até três tentativas:** quando a proposta falha (fora do schema, validação, leitura ou total), o erro volta ao modelo na chamada seguinte. Erros do provedor (sem chave, 401, contexto excedido) encerram na hora, sem gastar tentativa. Depois da terceira falha, o `Import` termina `failed` com a última mensagem.
+- **Tudo ou nada:** no sucesso, o formato, a conta e as transações são gravados numa única transação de banco. Uma falha não deixa formato nem conta órfãos. O formato criado aparece em **Formatos de importação** e pode ser editado como qualquer outro; as próximas importações dessa conta não usam IA.
+- **Observável:** cada tentativa emite o evento `import_format_generation.attempt` com modelo, resultado, erro e tokens usados ([Observabilidade](#observabilidade)).
+
+**Configuração.** O modelo vem só da configuração da app ([`config/initializers/ruby_llm.rb`](config/initializers/ruby_llm.rb)). Sem `IMPORT_FORMAT_AI_MODEL`, a opção não aparece e um `POST` com ela é recusado.
+
+| Variável | Para que serve |
+|---|---|
+| `IMPORT_FORMAT_AI_MODEL` | nome do modelo, como o RubyLLM o conhece |
+| `IMPORT_FORMAT_AI_PROVIDER` | opcional. Força o provedor, para modelos que o RubyLLM não conhece (por exemplo `ollama`) |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY` | chave do provedor. Também pode ficar em credentials, em `ruby_llm.<nome_da_chave>` |
+| `OLLAMA_API_BASE` | endereço de um modelo local (padrão `http://localhost:11434/v1`) |
+
+**Privacidade:** o texto do arquivo vai ao provedor sem mascaramento. Para não mandar nada para fora, use um modelo local com Ollama.
+
 ## Como rodar
 
 O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O host não precisa de Ruby, `libpq-dev` nem `poppler-utils`.
@@ -99,6 +122,8 @@ docker compose up                                  # web em http://localhost:300
 ```
 
 Se a porta 3001 estiver ocupada: `GRAFANA_PORT=3030 docker compose up`.
+
+Para habilitar a opção **Nova conta com IA**, defina `IMPORT_FORMAT_AI_MODEL` e a chave do provedor no `.env` da raiz ou no ambiente antes do `docker compose up` ([variáveis](#formato-gerado-por-ia)).
 
 Os comandos Rails, RSpec, RuboCop e Brakeman rodam no container:
 
@@ -263,7 +288,7 @@ Só desenvolvimento: não há telemetria em produção, métricas (Prometheus), 
 | 1 | Ruby | `app/services/importers/`, `app/services/report_*.rb` | ✅ |
 | 2 | Arquitetura Rails | `app/`, `config/routes.rb` | ✅ |
 | 3 | Testes automatizados | `spec/`, `e2e/`, `.simplecov` | ✅ |
-| 4 | APIs e microsserviços | `config/routes.rb`, `app/services/pdf_text.rb` | ⚠️ parcial |
+| 4 | APIs e microsserviços | — | Não se aplica |
 | 5 | Segurança | `app/controllers/concerns/authentication.rb`, `config/initializers/` | ✅ (HTTPS pendente) |
 | 6 | Performance | controllers, `app/services/imports/process.rb`, `db/schema.rb` | ✅ |
 | 7 | Escalabilidade | `app/jobs/`, `config/queue.yml` | ✅ |
@@ -313,17 +338,6 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 - Os testes E2E usam `@playwright/test` (Node), com dados criados por `cypress-on-rails` a partir das mesmas factories do RSpec ([AD-015](.specs/STATE.md)). Eles cobrem o JavaScript, que os testes Ruby não alcançam.
 - A cobertura é medida com SimpleCov, com mínimo de 98% de linhas e 93% de branches exigido no CI ([`.simplecov`](.simplecov)).
 - Cada feature passou por um verificador independente com testes de mutação. Os relatórios estão em `.specs/features/*/validation.md`, por exemplo [telemetria](.specs/features/telemetry/validation.md).
-
-### 4. APIs e microsserviços
-
-**Situação: parcial.** O escopo do curso pede um monolito Hotwire ([AD-006](.specs/STATE.md)), então não há API JSON, versionamento de API nem consumo de API externa. O que o projeto tem de relacionado:
-
-- **Interface REST:** recursos e verbos HTTP padrão ([`config/routes.rb`](config/routes.rb)), com restrição de formato no parâmetro (`month: /\d{4}-(0[1-9]|1[0-2])/`).
-- **Tratamento de erros pelo protocolo:** `422 :unprocessable_content` em validação, `303 :see_other` após `PATCH`/`DELETE`, 404 para registro de outro usuário, e `respond_to` com HTML e Turbo Stream ([`TransactionsController`](app/controllers/transactions_controller.rb)).
-- **Autenticação:** sessão por cookie assinado (detalhes em [Segurança](#5-segurança)).
-- **Integração com serviço externo:** [`PdfText`](app/services/pdf_text.rb) chama o binário `pdftotext` por `Open3` e transforma falhas em `Importers::UnrecognizedFile`. É o único ponto do código que conhece essa dependência ([AD-008](.specs/STATE.md)).
-- **Endpoint de saúde:** `GET /up` para load balancer e monitor.
-- **Endpoint de teste:** `/__e2e__/command` (`cypress-on-rails`) só existe com `E2E=1` ([`config/initializers/cypress_on_rails.rb`](config/initializers/cypress_on_rails.rb)).
 
 ### 5. Segurança
 
