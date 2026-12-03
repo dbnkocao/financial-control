@@ -97,7 +97,7 @@ Escrever as regex de um banco novo é um ciclo de tentativa e erro. Por isso a t
 |---|---|
 | `IMPORT_FORMAT_AI_MODEL` | nome do modelo, como o RubyLLM o conhece |
 | `IMPORT_FORMAT_AI_PROVIDER` | opcional. Força o provedor, para modelos que o RubyLLM não conhece (por exemplo `ollama`) |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY` | chave do provedor. Também pode ficar em credentials, em `ruby_llm.<nome_da_chave>` |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY` | chave do provedor |
 | `OLLAMA_API_BASE` | endereço de um modelo local (padrão `http://localhost:11434/v1`) |
 
 **Privacidade:** o texto do arquivo vai ao provedor sem mascaramento. Para não mandar nada para fora, use um modelo local com Ollama.
@@ -349,7 +349,7 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 - **XSS:** o ERB escapa a saída por padrão, e os helpers compõem HTML com `safe_join` e `link_to` em vez de `html_safe` ([`ComponentsHelper`](app/helpers/components_helper.rb)).
 - **CSRF:** token padrão do `ActionController::Base` em todo formulário, e `button_to` para ações destrutivas.
 - **ReDoS:** os padrões de `ImportFormat` são regex escritas pelo usuário. Por isso elas são validadas na gravação ([`ImportFormat#patterns_compile`](app/models/import_format.rb#L46)) e toda execução tem limite de tempo global ([`Regexp.timeout = 2`](config/initializers/regexp_timeout.rb)).
-- **Credenciais e dados sensíveis:** `config/credentials.yml.enc` com `RAILS_MASTER_KEY` fora do repositório. [`filter_parameter_logging`](config/initializers/filter_parameter_logging.rb) filtra senha, e-mail e tokens dos logs, e o mesmo filtro é aplicado ao contexto da telemetria ([`EventSubscriber`](engines/telemetry/lib/telemetry/event_subscriber.rb)).
+- **Dados sensíveis:** [`filter_parameter_logging`](config/initializers/filter_parameter_logging.rb) filtra senha, e-mail e tokens dos logs, e o mesmo filtro é aplicado ao contexto da telemetria ([`EventSubscriber`](engines/telemetry/lib/telemetry/event_subscriber.rb)).
 - **Análise automática no CI:** Brakeman, bundler-audit e `importmap audit` ([`ci.yml`](.github/workflows/ci.yml)), e Dependabot para gems e actions ([`dependabot.yml`](.github/dependabot.yml)).
 - **Pendente:** `force_ssl` e a Content Security Policy estão comentados em [`production.rb`](config/environments/production.rb) e [`content_security_policy.rb`](config/initializers/content_security_policy.rb). Eles serão ligados no deploy, que ainda não aconteceu.
 
