@@ -169,6 +169,12 @@ RSpec.describe Transaction, type: :model do
       expect(descriptions("café")).to contain_exactly("CAFÉ DA ESQUINA", "CAFE CENTRAL")
     end
 
+    it "ignores case of accented letters" do
+      create(:transaction, description: "CONTA DE ÁGUA")
+
+      expect(descriptions("água")).to eq([ "CONTA DE ÁGUA" ])
+    end
+
     it "treats % and _ as literal characters" do
       create(:transaction, description: "500 REAIS")
       create(:transaction, description: "DESCONTO 50% LOJA")

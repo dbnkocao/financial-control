@@ -1,28 +1,10 @@
 services:
-  db:
-    image: postgres:17
-    environment:
-      POSTGRES_USER: financial_control
-      POSTGRES_PASSWORD: financial_control
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U financial_control"]
-      interval: 2s
-      timeout: 5s
-      retries: 15
-
   web:
     build:
       context: .
       dockerfile: Dockerfile.dev
     command: bash -c "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/dev"
     environment:
-      DATABASE_HOST: db
-      DATABASE_USERNAME: financial_control
-      DATABASE_PASSWORD: financial_control
       TELEMETRY_SERVICE: web
       IMPORT_FORMAT_AI_MODEL:
       IMPORT_FORMAT_AI_PROVIDER:
@@ -38,9 +20,6 @@ services:
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
-    depends_on:
-      db:
-        condition: service_healthy
 
   jobs:
     build:
@@ -48,9 +27,6 @@ services:
       dockerfile: Dockerfile.dev
     command: bin/jobs
     environment:
-      DATABASE_HOST: db
-      DATABASE_USERNAME: financial_control
-      DATABASE_PASSWORD: financial_control
       TELEMETRY_SERVICE: jobs
       IMPORT_FORMAT_AI_MODEL:
       IMPORT_FORMAT_AI_PROVIDER:
@@ -64,9 +40,6 @@ services:
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
-    depends_on:
-      db:
-        condition: service_healthy
 
   loki:
     image: grafana/loki:3.7.9
@@ -101,7 +74,6 @@ services:
       - loki
 
 volumes:
-  postgres_data:
   bundle:
   loki_data:
   alloy_data:

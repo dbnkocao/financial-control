@@ -15,7 +15,7 @@ RSpec.describe "Action Cable configuration" do
   it "declares the development cable database" do
     databases = ActiveSupport::ConfigurationFile.parse(Rails.root.join("config/database.yml"))["development"]
 
-    expect(databases["cable"]).to include("database" => "financial_control_development_cable",
+    expect(databases["cable"]).to include("database" => "storage/development_cable.sqlite3",
                                           "migrations_paths" => "db/cable_migrate")
   end
 end

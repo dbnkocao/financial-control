@@ -10,18 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_catalog.plpgsql"
-  enable_extension "unaccent"
-
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
   create_table "accounts", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "import_format_id", null: false
-    t.index "user_id, lower((name)::text)", name: "index_accounts_on_user_id_and_lower_name", unique: true
+    t.integer "import_format_id", null: false
+    t.index "user_id, lower(name)", name: "index_accounts_on_user_id_and_lower_name", unique: true
     t.index ["import_format_id"], name: "index_accounts_on_import_format_id"
   end
 
@@ -54,28 +50,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   end
 
   create_table "categories", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "name", null: false
     t.string "kind", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "parent_id"
-    t.index "user_id, lower((name)::text)", name: "index_categories_on_user_id_and_lower_name", unique: true
+    t.integer "parent_id"
+    t.index "user_id, lower(name)", name: "index_categories_on_user_id_and_lower_name", unique: true
     t.index ["parent_id"], name: "index_categories_on_parent_id"
   end
 
   create_table "category_rules", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "category_id", null: false
+    t.integer "user_id", null: false
+    t.integer "category_id", null: false
     t.string "pattern", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "user_id, lower((pattern)::text)", name: "index_category_rules_on_user_id_and_lower_pattern", unique: true
+    t.index "user_id, lower(pattern)", name: "index_category_rules_on_user_id_and_lower_pattern", unique: true
     t.index ["category_id"], name: "index_category_rules_on_category_id"
   end
 
   create_table "import_formats", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "name", null: false
     t.string "file_type", null: false
     t.string "identification_text"
@@ -96,11 +92,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "credit_marker_pattern"
-    t.index "user_id, lower((name)::text)", name: "index_import_formats_on_user_id_and_lower_name", unique: true
+    t.index "user_id, lower(name)", name: "index_import_formats_on_user_id_and_lower_name", unique: true
   end
 
   create_table "imports", force: :cascade do |t|
-    t.bigint "account_id"
+    t.integer "account_id"
     t.string "status", default: "pending", null: false
     t.date "statement_due_on"
     t.integer "imported_count", default: 0, null: false
@@ -109,16 +105,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
     t.string "error_message"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "new_account_name"
-    t.index ["account_id", "statement_due_on"], name: "index_imports_one_completed_statement", unique: true, where: "((status)::text = 'completed'::text)"
+    t.index ["account_id", "statement_due_on"], name: "index_imports_one_completed_statement", unique: true, where: "status = 'completed'"
     t.index ["account_id"], name: "index_imports_on_account_id"
     t.index ["user_id"], name: "index_imports_on_user_id"
   end
 
   create_table "notifications", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "import_id", null: false
+    t.integer "user_id", null: false
+    t.integer "import_id", null: false
     t.datetime "read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -127,7 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.integer "user_id", null: false
     t.string "ip_address"
     t.string "user_agent"
     t.datetime "created_at", null: false
@@ -136,9 +132,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   end
 
   create_table "transactions", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "import_id", null: false
-    t.bigint "category_id"
+    t.integer "account_id", null: false
+    t.integer "import_id", null: false
+    t.integer "category_id"
     t.string "category_source"
     t.date "occurred_on", null: false
     t.date "reference_month", null: false
@@ -147,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
     t.string "external_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "searchable_description", null: false
     t.index ["account_id", "external_id"], name: "index_transactions_on_account_id_and_external_id", unique: true
     t.index ["category_id"], name: "index_transactions_on_category_id"
     t.index ["import_id"], name: "index_transactions_on_import_id"

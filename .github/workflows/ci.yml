@@ -68,21 +68,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: financial_control
-          POSTGRES_PASSWORD: financial_control
-        ports:
-          - 5432:5432
-        options: --health-cmd="pg_isready -U financial_control" --health-interval=2s --health-timeout=5s --health-retries=15
-
     env:
       RAILS_ENV: test
-      DATABASE_HOST: localhost
-      DATABASE_USERNAME: financial_control
-      DATABASE_PASSWORD: financial_control
 
     steps:
       - name: Install packages
@@ -113,22 +100,9 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: financial_control
-          POSTGRES_PASSWORD: financial_control
-        ports:
-          - 5432:5432
-        options: --health-cmd="pg_isready -U financial_control" --health-interval=2s --health-timeout=5s --health-retries=15
-
     env:
       RAILS_ENV: test
       E2E: "1"
-      DATABASE_HOST: localhost
-      DATABASE_USERNAME: financial_control
-      DATABASE_PASSWORD: financial_control
 
     steps:
       - name: Install packages

@@ -25,13 +25,13 @@ Rails.application.configure do
   config.active_storage.service = :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  config.assume_ssl = true
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  config.force_ssl = true
 
   # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -57,16 +57,15 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
 
   # Set host to be used by links generated in mailer templates.
-  # RENDER_EXTERNAL_HOSTNAME is set automatically by Render (e.g. my-app.onrender.com).
-  config.action_mailer.default_url_options = { host: ENV["RENDER_EXTERNAL_HOSTNAME"], protocol: "https" }
+  # APP_HOST is set by Kamal (config/deploy.yml).
+  config.action_mailer.default_url_options = { host: ENV["APP_HOST"], protocol: "https" }
 
-  # Send email through Resend SMTP. RESEND_API_KEY is set in the Render dashboard.
-  # Port 2587 because Render free instances block outbound traffic on 25, 465 and 587.
+  # Send email through Resend SMTP. RESEND_API_KEY comes from .kamal/secrets.
   # ENV[] instead of ENV.fetch: assets:precompile boots production without these variables.
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: "smtp.resend.com",
-    port: 2587,
+    port: 587,
     user_name: "resend",
     password: ENV["RESEND_API_KEY"],
     authentication: :plain,
@@ -84,11 +83,10 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Guarded because assets:precompile boots production without APP_HOST.
+  if ENV["APP_HOST"].present?
+    config.hosts = [ ENV["APP_HOST"] ]
+    # Skip DNS rebinding protection for the default health check endpoint.
+    config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  end
 end
