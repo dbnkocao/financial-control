@@ -35,6 +35,16 @@ RSpec.describe "Imports", type: :request do
       assert_select "nav a[href=?][aria-current=page]", imports_path, text: "Importações"
     end
 
+    it "subscribes to the user's imports stream so the rows update while processing" do
+      import = create(:import, account: create(:account, user:))
+
+      get imports_path
+
+      assert_select "turbo-cable-stream-source[channel=?][signed-stream-name=?]",
+        "Turbo::StreamsChannel", Turbo::StreamsChannel.signed_stream_name([ user, :imports ])
+      assert_select "tbody tr#row_import_#{import.id}"
+    end
+
     it "shows the empty state with the import button when there are no imports" do
       create(:import)
 
@@ -238,7 +248,7 @@ RSpec.describe "Imports", type: :request do
 
     def csv = fixture_file_upload("nubank_checking.csv", "text/csv")
 
-    it "saves a pending import with the file on the user's account, enqueues the job and redirects to it" do
+    it "saves a pending import with the file on the user's account, enqueues the job and redirects to the list" do
       create(:user)
       owner = create(:user)
       owner_account = create(:account, user: owner)
@@ -253,10 +263,10 @@ RSpec.describe "Imports", type: :request do
       expect(import.file.download).to eq(file_fixture("nubank_checking.csv").binread)
       expect(ImportJob).to have_been_enqueued.with(import)
       expect(response).to have_http_status(:found)
-      expect(response).to redirect_to(import_path(import))
+      expect(response).to redirect_to(imports_path)
     end
 
-    it "announces the background processing on the import page after a valid upload" do
+    it "announces the background processing on the list after a valid upload" do
       upload(csv)
 
       expect(flash[:notice]).to eq("Importação recebida. Ela será processada em segundo plano.")
@@ -372,7 +382,7 @@ RSpec.describe "Imports", type: :request do
       end
 
       context "with a configured model", :ai_model do
-        it "saves a pending import of the session user without account, enqueues the job and redirects 302 to it" do
+        it "saves a pending import of the session user without account, enqueues the job and redirects 302 to the list" do
           create(:user)
           owner = create(:user)
           create(:user)
@@ -385,7 +395,7 @@ RSpec.describe "Imports", type: :request do
           expect(import.file.filename.to_s).to eq("nubank_checking.csv")
           expect(ImportJob).to have_been_enqueued.with(import)
           expect(response).to have_http_status(:found)
-          expect(response).to redirect_to(import_path(import))
+          expect(response).to redirect_to(imports_path)
         end
 
         it "responds 422 with the blank error on the field when the name is blank" do
@@ -436,7 +446,7 @@ RSpec.describe "Imports", type: :request do
 
           import = Import.sole
           expect([ import.user, import.account, import.new_account_name ]).to eq([ user, account, nil ])
-          expect(response).to redirect_to(import_path(import))
+          expect(response).to redirect_to(imports_path)
         end
 
         it "responds 404 for another user's account" do

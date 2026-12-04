@@ -44,7 +44,7 @@ async function importWithExistingAccount(page: Page) {
   await page.getByLabel("Conta").selectOption({ label: "Conta Nubank" })
   await page.getByLabel("Arquivo").setInputFiles(fixtureFile("demo_checking.csv"))
   await page.getByRole("button", { name: "Importar" }).click()
-  await expect(page.locator("[data-import-status]")).toHaveAttribute("data-import-status", "completed")
+  await expect(page.locator("tbody tr").first()).toContainText(/Conta Nubank.*Concluído/s)
 }
 
 // Recording only (calls the real AI model): the account and its import format are created from the file.
@@ -58,10 +58,11 @@ async function importWithAiAccount(page: Page) {
   await caption(page, "3. Ao importar, a IA lê o arquivo e propõe o formato de importação")
   await page.getByRole("button", { name: "Importar" }).click()
 
-  // E2E runs the import inline, so the page already shows the final status.
-  const status = page.locator("[data-import-status]")
-  await expect(status).toHaveAttribute("data-import-status", /completed|failed/, { timeout: 3 * 60_000 })
-  if (await status.getAttribute("data-import-status") === "failed") {
+  // E2E runs the import inline, so the list already shows the final status.
+  const row = page.locator("tbody tr").first()
+  await expect(row).toContainText(/Concluído|Falhou/, { timeout: 3 * 60_000 })
+  if ((await row.innerText()).includes("Falhou")) {
+    await row.getByRole("link", { name: "Ver" }).click()
     throw new Error(`AI import failed: ${await page.locator("main").innerText()}`)
   }
   await caption(page, "Extrato importado com o formato proposto pela IA")

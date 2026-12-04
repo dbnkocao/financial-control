@@ -17,17 +17,8 @@ class Imports::FailStale
       end
 
       if abandoned
-        broadcast(import)
+        Imports::Broadcast.new(import).call
         ImportNotificationJob.perform_later(import)
       end
-    end
-
-    def broadcast(import)
-      Turbo::StreamsChannel.broadcast_replace_to(
-        import,
-        target: ActionView::RecordIdentifier.dom_id(import),
-        partial: "imports/import",
-        locals: { import: import }
-      )
     end
 end
