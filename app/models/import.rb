@@ -3,6 +3,8 @@ class Import < ApplicationRecord
 
   ALLOWED_EXTENSIONS = %w[csv pdf].freeze
   MAX_FILE_SIZE = 5.megabytes
+  STALE_AFTER = 30.minutes
+  ABANDONED = "Processamento interrompido. Envie o arquivo de novo.".freeze
 
   belongs_to :user
   belongs_to :account, optional: true
@@ -14,6 +16,7 @@ class Import < ApplicationRecord
        default: "pending"
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :stale, -> { where(status: %i[pending processing], updated_at: ...STALE_AFTER.ago) }
 
   normalizes :new_account_name, with: ->(name) { name.strip }
 
@@ -55,6 +58,14 @@ class Import < ApplicationRecord
   def mark_failed(message)
     if processing?
       update!(status: :failed, error_message: message)
+    else
+      raise InvalidTransition
+    end
+  end
+
+  def abandon
+    if pending? || processing?
+      update!(status: :failed, error_message: ABANDONED)
     else
       raise InvalidTransition
     end

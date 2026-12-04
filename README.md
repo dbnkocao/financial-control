@@ -29,7 +29,7 @@ O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md
 - **Contas** (conta corrente, cartão), cada uma ligada a um formato de importação.
 - **Formatos de importação:** o usuário salva o padrão de leitura dos extratos e das faturas do seu banco ([detalhes abaixo](#formatos-de-importação-padrões-de-extratos-e-faturas)).
 - **Nova conta com IA:** para um banco que ainda não tem formato, um modelo de linguagem lê o arquivo enviado e propõe o padrão de leitura. O sistema cria o formato e a conta e importa as transações ([detalhes abaixo](#formato-gerado-por-ia)).
-- **Importação** de extratos CSV e faturas PDF em segundo plano, com status atualizado na tela, deduplicação e conferência do total da fatura.
+- **Importação** de extratos CSV e faturas PDF em segundo plano, com status atualizado na tela, deduplicação e conferência do total da fatura. Uma importação parada há mais de 30 minutos (por exemplo, porque o worker caiu) passa a `failed` sozinha e pode ser apagada ou reenviada.
 - **Categorias e subcategorias** (um nível), separadas em despesa, transferência e receita.
 - **Regras de categorização:** um trecho de texto da descrição leva a uma categoria. A regra vale nas próximas importações e pode ser aplicada às transações já importadas.
 - **Transações** com filtros por mês, período, conta, categoria e descrição (sem diferenciar acentos), e categorização pela própria lista.
@@ -112,7 +112,7 @@ O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O hos
 | Versão do Ruby | 4.0.10 ([`.ruby-version`](.ruby-version)) |
 | Dependências de sistema | PostgreSQL 17, `poppler-utils` (`pdftotext`), Node + Chromium só para os testes E2E. Tudo vem no [`Dockerfile.dev`](Dockerfile.dev) |
 | Banco de dados | serviço `db` (`postgres:17`) do [`compose.yaml`](compose.yaml) |
-| Fila de jobs | Solid Queue, no serviço `jobs` (`bin/jobs`) |
+| Fila de jobs | Solid Queue, no serviço `jobs` (`bin/jobs`), que também roda as tarefas recorrentes de [`config/recurring.yml`](config/recurring.yml) (`fail_stale_imports`, a cada 5 minutos) |
 | Monitoramento (só em desenvolvimento) | serviços `loki`, `alloy` e `grafana` |
 
 ```bash
@@ -315,7 +315,7 @@ Só desenvolvimento: não há telemetria em produção, métricas (Prometheus), 
 - **Active Record:** validações, `enum`, scopes, `normalizes`, `attr_readonly` (o formato de importação de uma conta não muda depois de criada, em [`Account`](app/models/account.rb)) e validações customizadas (hierarquia de 1 nível em [`Category`](app/models/category.rb), regex que compila e tem os grupos nomeados exigidos em [`ImportFormat`](app/models/import_format.rb)).
 - **Action Controller:** os controllers só orquestram. Buscam a partir de `Current.user`, filtram parâmetros com `params.expect`, delegam a um service e respondem HTML ou Turbo Stream ([`TransactionsController#update`](app/controllers/transactions_controller.rb)).
 - **Service Objects:** a regra de negócio fica em [`app/services`](app/services), como importação, categorização, relatórios e cadastro.
-- **Jobs finos:** [`ImportJob`](app/jobs/import_job.rb) e [`ApplyCategoryToMatchingJob`](app/jobs/apply_category_to_matching_job.rb) têm uma linha cada e só chamam o service.
+- **Jobs finos:** [`ImportJob`](app/jobs/import_job.rb), [`ApplyCategoryToMatchingJob`](app/jobs/apply_category_to_matching_job.rb) e [`FailStaleImportsJob`](app/jobs/fail_stale_imports_job.rb) têm uma linha cada e só chamam o service.
 - **Hotwire:** o status da importação é atualizado em tempo real por `Turbo::StreamsChannel.broadcast_replace_to` ([`Imports::Process#broadcast`](app/services/imports/process.rb#L69)). A categorização inline usa [`update.turbo_stream.erb`](app/views/transactions/update.turbo_stream.erb).
 - **Organização:** componentes visuais são helpers `*_tag` com partials em [`app/views/components`](app/views/components) ([AD-010](.specs/STATE.md)). O monitoramento é um Rails::Engine separado em [`engines/telemetry`](engines/telemetry).
 
@@ -369,7 +369,7 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 
 ### 7. Escalabilidade
 
-- **Processamento assíncrono:** extrair texto de PDF e aplicar regra a transações antigas pode demorar. Por isso essas tarefas rodam em background com Solid Queue ([`ImportJob`](app/jobs/import_job.rb), [`ApplyCategoryToMatchingJob`](app/jobs/apply_category_to_matching_job.rb)). A requisição responde na hora e a tela recebe o resultado via Turbo Stream.
+- **Processamento assíncrono:** extrair texto de PDF e aplicar regra a transações antigas pode demorar. Por isso essas tarefas rodam em background com Solid Queue ([`ImportJob`](app/jobs/import_job.rb), [`ApplyCategoryToMatchingJob`](app/jobs/apply_category_to_matching_job.rb)). A requisição responde na hora e a tela recebe o resultado via Turbo Stream. Tarefas periódicas, como destravar importações paradas, são tarefas recorrentes do próprio Solid Queue ([`config/recurring.yml`](config/recurring.yml)), sem cron externo.
 - **Filas em processo separado:** o serviço `jobs` do [`compose.yaml`](compose.yaml) roda `bin/jobs` e escala independente do `web`. Em produção, a fila usa banco próprio (`solid_queue.connects_to` em [`production.rb`](config/environments/production.rb), [`config/queue.yml`](config/queue.yml)).
 - **Cache e WebSocket sem Redis:** Solid Cache ([`config/cache.yml`](config/cache.yml)) e Solid Cable ficam no PostgreSQL. É uma infraestrutura a menos para operar.
 - **Particionamento por usuário:** todo dado pertence a um usuário, e os índices começam por `user_id` ou `account_id`, então as consultas não varrem dados de outros usuários.
@@ -394,7 +394,8 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 ### 9. Error-Driven Development
 
 - **Erro esperado vira mensagem útil:** cada falha de parser tem uma exceção própria, traduzida para o usuário por [`Importers::FailureMessage`](app/services/importers/failure_message.rb). Exemplo: "Linha 12 não pôde ser lida: …" aponta a linha do arquivo.
-- **Erro inesperado não derruba o job:** [`Imports::Process#process`](app/services/imports/process.rb#L24) registra no log a classe e a mensagem do erro e marca a importação como `failed`, então ela nunca fica presa em `processing`.
+- **Erro inesperado não derruba o job:** [`Imports::Process#process`](app/services/imports/process.rb#L24) registra no log a classe e a mensagem do erro e marca a importação como `failed`, então uma exceção não deixa a importação presa em `processing`.
+- **Worker que morre não trava a importação:** se o processo do job morre no meio (em 2026-12-02 o banco caiu e o Solid Queue registrou `SolidQueue::Processes::ProcessPrunedError`), nenhum `rescue` roda e a importação ficaria em `processing` para sempre, sem poder ser apagada. [`Imports::FailStale`](app/services/imports/fail_stale.rb), chamado a cada 5 minutos por [`FailStaleImportsJob`](app/jobs/fail_stale_imports_job.rb), marca como `failed` as importações `pending`/`processing` sem atualização há mais de 30 minutos, com a mensagem "Processamento interrompido. Envie o arquivo de novo.", e notifica o usuário. A troca de status acontece com lock na linha, para não competir com um job que termine na mesma hora.
 - **Corrida tratada pelo banco:** duas importações da mesma fatura ao mesmo tempo esbarram no índice único parcial. O `ActiveRecord::RecordNotUnique` é tratado como "fatura já importada" ([linha 40](app/services/imports/process.rb#L40)), e a importação inteira é atômica ([AD-003](.specs/STATE.md)).
 - **Jobs resilientes:** `discard_on ActiveJob::DeserializationError` descarta o job se o registro foi apagado antes da execução.
 - **Conferência de totais:** a fatura PDF compara o total impresso com a soma das linhas lidas ([`Importers::Result#mismatch_cents`](app/services/importers/result.rb)), e a divergência aparece na tela. Assim um bug do parser aparece na hora, sem esperar o relatório ficar errado.

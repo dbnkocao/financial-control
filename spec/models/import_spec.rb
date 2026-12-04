@@ -105,6 +105,42 @@ RSpec.describe Import, type: :model do
     end
   end
 
+  describe ".stale" do
+    it "includes pending and processing imports untouched for longer than STALE_AFTER" do
+      old = (Import::STALE_AFTER + 1.minute).ago
+      stale_pending = create(:import, account:).tap { |import| import.update_columns(updated_at: old) }
+      stale_processing = create(:import, account:, status: "processing").tap { |import| import.update_columns(updated_at: old) }
+      create(:import, account:, status: "processing")
+      create(:import, account:, status: "completed").tap { |import| import.update_columns(updated_at: old) }
+      create(:import, account:, status: "failed").tap { |import| import.update_columns(updated_at: old) }
+
+      expect(Import.stale).to contain_exactly(stale_pending, stale_processing)
+    end
+  end
+
+  describe "#abandon" do
+    %w[pending processing].each do |status|
+      it "moves #{status} to failed with the abandoned message" do
+        import = create(:import, account:, status:)
+
+        import.abandon
+
+        expect(import.reload).to be_failed
+        expect(import.error_message).to eq(Import::ABANDONED)
+        expect(import).to be_deletable
+      end
+    end
+
+    %w[completed failed].each do |status|
+      it "raises Import::InvalidTransition from #{status} and keeps the status" do
+        import = create(:import, account:, status:)
+
+        expect { import.abandon }.to raise_error(Import::InvalidTransition)
+        expect(import.reload.status).to eq(status)
+      end
+    end
+  end
+
   describe "#deletable?" do
     it "is true only for completed and failed imports" do
       pending_import = create(:import, account: account)
