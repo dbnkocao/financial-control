@@ -5,7 +5,7 @@
 
   <%= form_with model: @user, url: registration_path, class: "space-y-4" do |form| %>
     <%= field_tag form, :email_address, type: :email_field, required: true, autofocus: true, autocomplete: "username" %>
-    <%= field_tag form, :password, type: :password_field, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
+    <%= field_tag form, :password, type: :password_field, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, hint: "Mínimo de 8 caracteres, com pelo menos uma letra e um caractere especial." %>
     <%= field_tag form, :password_confirmation, type: :password_field, required: true, autocomplete: "new-password", maxlength: 72 %>
     <%= form.submit "Criar conta", class: "#{button_classes(:primary)} w-full" %>
   <% end %>

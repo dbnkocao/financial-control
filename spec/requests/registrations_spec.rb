@@ -41,6 +41,20 @@ RSpec.describe "Registrations", type: :request do
     assert_select "#password_error"
   end
 
+  it "responds 422 when the password has no special character" do
+    expect { register(password: "senhasegura1", password_confirmation: "senhasegura1") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#password_error", text: /caractere especial/
+  end
+
+  it "responds 422 when the password is common" do
+    expect { register(password: "p@ssw0rd", password_confirmation: "p@ssw0rd") }.not_to change(User, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    assert_select "#password_error", text: /muito comum/
+  end
+
   it "responds 422 when the password has more than 72 bytes" do
     password = "á" * 36 + "a"
 
