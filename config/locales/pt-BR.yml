@@ -97,6 +97,11 @@ pt-BR:
           attributes:
             email_address:
               taken: "já cadastrado"
+            password:
+              missing_letter: "precisa ter pelo menos uma letra"
+              missing_special_character: "precisa ter pelo menos um caractere especial (ex.: ! @ # -)"
+              common: "é muito comum, escolha outra"
+              contains_email: "não pode conter seu e-mail"
         import:
           attributes:
             new_account_name:

@@ -34,18 +34,63 @@ RSpec.describe User, type: :model do
     end
 
     it "requires at least 8 characters" do
-      expect(build(:user, password: "a" * 7)).to have_error_on(:password)
-      expect(build(:user, password: "a" * 8)).to be_valid
+      expect(build(:user, password: "a" * 6 + "!")).to have_error_on(:password)
+      expect(build(:user, password: "a" * 7 + "!")).to be_valid
     end
 
     it "accepts at most 72 bytes" do
-      expect(build(:user, password: "a" * 72)).to be_valid
-      expect(build(:user, password: "a" * 73)).to have_error_on(:password)
+      expect(build(:user, password: "a" * 71 + "!")).to be_valid
+      expect(build(:user, password: "a" * 72 + "!")).to have_error_on(:password)
     end
 
     it "counts the limit in bytes, not characters" do
-      expect(build(:user, password: "á" * 36)).to be_valid
-      expect(build(:user, password: "á" * 36 + "a")).to have_error_on(:password)
+      expect(build(:user, password: "á" * 35 + "!!")).to be_valid
+      expect(build(:user, password: "á" * 35 + "!!!")).to have_error_on(:password)
+    end
+
+    it "requires at least one letter" do
+      user = build(:user, password: "1234567!")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:password)).to include("Senha precisa ter pelo menos uma letra")
+    end
+
+    it "accepts accented letters as letters" do
+      expect(build(:user, password: "ção-1234")).to be_valid
+    end
+
+    it "requires at least one special character" do
+      user = build(:user, password: "senhasegura1")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:password)).to include("Senha precisa ter pelo menos um caractere especial (ex.: ! @ # -)")
+    end
+
+    it "rejects a common password regardless of case" do
+      %w[p@ssw0rd P@SSW0RD senha@123].each do |password|
+        user = build(:user, password:)
+
+        expect(user).not_to be_valid
+        expect(user.errors.full_messages_for(:password)).to include("Senha é muito comum, escolha outra")
+      end
+    end
+
+    it "rejects a password containing the email local part" do
+      user = build(:user, email_address: "fulano@x.com", password: "Fulano-2026")
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:password)).to include("Senha não pode conter seu e-mail")
+    end
+
+    it "ignores an email local part shorter than 3 characters" do
+      expect(build(:user, email_address: "ab@x.com", password: "abacaxi-doce")).to be_valid
+    end
+
+    it "does not validate the strength when the password is not being changed" do
+      user = create(:user)
+      user.update_column(:password_digest, BCrypt::Password.create("12345678"))
+
+      expect(User.find(user.id).update(email_address: "novo@example.com")).to be(true)
     end
   end
 

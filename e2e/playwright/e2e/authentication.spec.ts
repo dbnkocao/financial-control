@@ -65,7 +65,7 @@ test.describe("Authentication", () => {
     await page.getByLabel("Nova senha", { exact: true }).fill("nova-senha-1")
     await page.getByLabel("Confirmação da nova senha").fill("outra-senha")
     await page.getByRole("button", { name: "Salvar" }).click()
-    await expect(page.getByRole("alert")).toHaveText("As senhas não conferem ou têm menos de 8 caracteres.")
+    await expect(page.getByRole("alert")).toHaveText("Confirmação da senha não é igual a Senha")
 
     await page.getByLabel("Nova senha", { exact: true }).fill("nova-senha-1")
     await page.getByLabel("Confirmação da nova senha").fill("nova-senha-1")
