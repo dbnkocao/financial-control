@@ -1,4 +1,4 @@
-import { test, expect, createUser, signIn, signInToScenario, answerNextConfirm, fixtureFile, type Page } from "../support/fixtures"
+import { test, expect, appScenario, createUser, signIn, signInToScenario, answerNextConfirm, fixtureFile, type Page } from "../support/fixtures"
 
 async function importFile(page: Page, account: string, file: string) {
   await page.goto("/imports/new")
@@ -32,16 +32,15 @@ test.describe("Imports", () => {
   test("imports a checking statement, skips it on the second import and deletes it", async ({ page }) => {
     await signInToScenario(page, "imports/accounts")
 
-    await importFile(page, "Conta Nubank", "nubank_checking.csv")
-    await expect(page.getByRole("status")).toHaveText("Importação recebida. Ela será processada em segundo plano.")
-    await expect(page.locator("[data-import-status]")).toHaveText("Concluído")
-    await expect(page.getByText("3 importadas, 1 já existentes")).toBeVisible()
-
-    await importFile(page, "Conta Nubank", "nubank_checking.csv")
-    await expect(page.getByText("0 importadas, 4 já existentes")).toBeVisible()
-
-    await page.goto("/imports")
     const rows = page.locator("tbody tr")
+
+    await importFile(page, "Conta Nubank", "nubank_checking.csv")
+    await expect(page).toHaveURL(/\/imports$/)
+    await expect(page.getByRole("status")).toHaveText("Importação recebida. Ela será processada em segundo plano.")
+    await expect(rows.first()).toContainText(/Conta Nubank.*Concluído\s+3\s+1/s)
+
+    await importFile(page, "Conta Nubank", "nubank_checking.csv")
+    await expect(page).toHaveURL(/\/imports$/)
     await expect(rows).toHaveCount(2)
     await expect(rows.first()).toContainText(/Conta Nubank.*Concluído\s+0\s+4/s)
 
@@ -63,11 +62,23 @@ test.describe("Imports", () => {
     await signInToScenario(page, "imports/accounts")
 
     await importFile(page, "Cartão Nubank", "nubank_card.pdf")
-    await expect(page.locator("[data-import-status]")).toHaveText("Concluído")
-    await expect(page.getByText(/\d+ importadas, 0 já existentes/)).toBeVisible()
+    await expect(page).toHaveURL(/\/imports$/)
+    await expect(page.locator("tbody tr").first()).toContainText(/Cartão Nubank.*Concluído\s+[1-9]\d*\s+0/s)
 
     await page.goto("/transactions")
     await expect(page.locator("tbody tr").first()).toContainText("Cartão Nubank")
+  })
+
+  test("updates the import row on the list when processing finishes", async ({ page }) => {
+    const { import_id } = await signInToScenario<{ import_id: number }>(page, "notifications/pending_import")
+    await page.goto("/imports")
+    const row = page.locator(`#row_import_${import_id}`)
+    await expect(row).toContainText("Pendente")
+    await expect(page.locator("turbo-cable-stream-source[connected]")).toHaveCount(2)
+
+    await appScenario("notifications/process_import", { import_id })
+
+    await expect(row).toContainText(/Concluído\s+3\s+1/)
   })
 
   test("refuses a file that is not CSV or PDF", async ({ page }) => {

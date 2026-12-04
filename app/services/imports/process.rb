@@ -11,7 +11,7 @@ class Imports::Process
 
   def call
     import.start
-    broadcast
+    Imports::Broadcast.new(import).call
 
     if import.account
       process
@@ -19,7 +19,7 @@ class Imports::Process
       process_new_account
     end
 
-    broadcast
+    Imports::Broadcast.new(import).call
     ImportNotificationJob.perform_later(import)
   end
 
@@ -109,14 +109,5 @@ class Imports::Process
         category_id: category_id,
         category_source: category_id && "rule"
       }
-    end
-
-    def broadcast
-      Turbo::StreamsChannel.broadcast_replace_to(
-        import,
-        target: ActionView::RecordIdentifier.dom_id(import),
-        partial: "imports/import",
-        locals: { import: import }
-      )
     end
 end

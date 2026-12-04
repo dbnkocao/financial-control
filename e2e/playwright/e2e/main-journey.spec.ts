@@ -16,8 +16,8 @@ test("signs up, imports the XP statement, categorizes an installment and sees it
   await page.getByLabel("Conta").selectOption({ label: "Cartão XP" })
   await page.getByLabel("Arquivo").setInputFiles(fixtureFile("xp_card.pdf"))
   await page.getByRole("button", { name: "Importar" }).click()
-  await expect(page).toHaveURL(/\/imports\/\d+$/)
-  await expect(page.locator("[data-import-status]")).toHaveAttribute("data-import-status", "completed")
+  await expect(page).toHaveURL(/\/imports$/)
+  await expect(page.locator("tbody tr").first()).toContainText(/Cartão XP.*Concluído/s)
 
   await page.goto("/transactions?uncategorized=1")
   const installment = page.getByRole("row", { name: /CURSO EXEMPLO - Parcela 2\/5/ })
