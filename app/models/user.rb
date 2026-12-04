@@ -13,16 +13,16 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :password, length: { minimum: 8 }, allow_nil: true
-  validates :password, format: { with: /[[:alpha:]]/, message: :missing_letter }, allow_nil: true
-  validates :password, format: { with: /[^[:alnum:]]/, message: :missing_special_character }, allow_nil: true
-  validate :password_not_guessable, if: -> { password.present? }
+  validate :password_strength, if: -> { password.present? }
   validates :password_confirmation, presence: true, on: :create
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   private
-    def password_not_guessable
+    def password_strength
       normalized = password.downcase
+      errors.add(:password, :missing_letter) unless password.match?(/[[:alpha:]]/)
+      errors.add(:password, :missing_special_character) unless password.match?(/[^[:alnum:]]/)
       errors.add(:password, :common) if COMMON_PASSWORDS.include?(normalized)
       errors.add(:password, :contains_email) if contains_email_local_part?(normalized)
     end
