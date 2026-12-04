@@ -178,7 +178,7 @@ RSpec.describe ImportFormats::Generation, :ai_model do
   end
 
   describe "a failed attempt" do
-    def failure_after_three(fixture, replies)
+    def failure_after_all_rounds(fixture, replies)
       chat = FakeChat.new(*replies)
       error = begin
         generate(import_for(fixture), chat)
@@ -190,7 +190,7 @@ RSpec.describe ImportFormats::Generation, :ai_model do
     end
 
     def rejected_message(fixture, content)
-      message, = failure_after_three(fixture, Array.new(3) { reply(content) })
+      message, = failure_after_all_rounds(fixture, Array.new(9) { reply(content) })
       message
     end
 
@@ -296,7 +296,7 @@ RSpec.describe ImportFormats::Generation, :ai_model do
 
     it "rejects a file with no rows" do
       import = import_for("vazio.csv", io: StringIO.new("Data,Valor,Identificador,Descrição\n"))
-      chat = FakeChat.new(*Array.new(3) { reply(default_format("Conta Nubank")) })
+      chat = FakeChat.new(*Array.new(9) { reply(default_format("Conta Nubank")) })
 
       expect { generate(import, chat) }.to raise_error(described_class::Failed, "Nenhuma transação encontrada no arquivo")
     end
@@ -312,17 +312,29 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       expect(generated.import_format.csv_header).to eq("Data,Valor,Identificador,Descrição")
     end
 
-    it "stops after three calls with the message of the last failure" do
-      message, chat = failure_after_three("nubank_checking.csv", [
-        reply("não sei"),
-        reply(default_format("Conta Nubank").merge(sign: "flip")),
+    it "starts over in a new conversation after three rejected calls and accepts a valid reply there" do
+      chat = FakeChat.new(*Array.new(3) { reply("não sei") }, reply(default_format("Conta Nubank")))
+
+      generated = generate(import_for("nubank_checking.csv"), chat)
+
+      expect(chat.messages.size).to eq(4)
+      expect(chat.messages.fourth).to eq(chat.messages.first)
+      expect(chat.messages.fourth).to include("Data,Valor,Identificador,Descrição")
+      expect(generated.import_format.csv_header).to eq("Data,Valor,Identificador,Descrição")
+    end
+
+    it "stops after three rounds of three calls with the message of the last failure" do
+      replies = Array.new(8) { reply("não sei") } + [
         reply(default_format("Conta Nubank").merge(csv_header: "Outra,Coisa")),
         reply(default_format("Conta Nubank"))
-      ])
+      ]
+
+      message, chat = failure_after_all_rounds("nubank_checking.csv", replies)
 
       expect(message).to eq("Arquivo não reconhecido como Banco Novo")
-      expect(chat.messages.size).to eq(3)
-      expect(chat.messages.third).to include("Sinal não está incluído na lista")
+      expect(chat.messages.size).to eq(9)
+      expect(chat.messages.values_at(0, 3, 6)).to all(start_with("Arquivo nubank_checking.csv (csv):"))
+      expect(chat.messages.values_at(1, 2, 4, 5, 7, 8)).to all(start_with("O formato proposto falhou:"))
     end
   end
 
@@ -360,8 +372,8 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       generate(import_for("nubank_checking.csv"), chat)
 
       expect(attempts).to eq([
-        { "model" => "modelo-de-teste", "attempt" => 1, "result" => "rejected", "error" => "Resposta do modelo fora do formato esperado", "usage" => { "input" => 900, "output" => 12 } },
-        { "model" => "modelo-de-teste", "attempt" => 2, "result" => "accepted", "error" => nil, "usage" => { "input" => 1500, "output" => 210 } }
+        { "model" => "modelo-de-teste", "round" => 1, "attempt" => 1, "result" => "rejected", "error" => "Resposta do modelo fora do formato esperado", "usage" => { "input" => 900, "output" => 12 } },
+        { "model" => "modelo-de-teste", "round" => 1, "attempt" => 2, "result" => "accepted", "error" => nil, "usage" => { "input" => 1500, "output" => 210 } }
       ])
     end
 
@@ -378,13 +390,23 @@ RSpec.describe ImportFormats::Generation, :ai_model do
       ])
     end
 
+    it "emits the round of each call when the generation starts over" do
+      chat = FakeChat.new(*Array.new(3) { reply("não sei") }, reply(default_format("Conta Nubank")))
+
+      generate(import_for("nubank_checking.csv"), chat)
+
+      expect(attempts.map { it.values_at("round", "attempt", "result") }).to eq([
+        [ 1, 1, "rejected" ], [ 1, 2, "rejected" ], [ 1, 3, "rejected" ], [ 2, 1, "accepted" ]
+      ])
+    end
+
     it "emits a provider_error event without tokens" do
       chat = FakeChat.new(RubyLLM::UnauthorizedError.new("Invalid API key"))
 
       expect { generate(import_for("nubank_checking.csv"), chat) }.to raise_error(described_class::Failed)
 
       expect(attempts).to eq([
-        { "model" => "modelo-de-teste", "attempt" => 1, "result" => "provider_error",
+        { "model" => "modelo-de-teste", "round" => 1, "attempt" => 1, "result" => "provider_error",
           "error" => "Não foi possível usar o modelo modelo-de-teste: Invalid API key", "usage" => { "input" => nil, "output" => nil } }
       ])
     end

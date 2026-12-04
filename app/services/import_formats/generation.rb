@@ -1,5 +1,6 @@
 class ImportFormats::Generation
   class Failed < StandardError; end
+  class Exhausted < Failed; end
   class Rejected < StandardError; end
 
   class Mismatch < Rejected
@@ -14,6 +15,7 @@ class ImportFormats::Generation
   Generated = Data.define(:import_format, :result)
 
   MAX_ATTEMPTS = 3
+  MAX_ROUNDS = 3
   MAX_TEXT_BYTES = 30.kilobytes
   EVENT = "import_format_generation.attempt".freeze
   UNEXPECTED_RESPONSE = "Resposta do modelo fora do formato esperado".freeze
@@ -34,12 +36,28 @@ class ImportFormats::Generation
   def call
     import.file.open do |file|
       @path = file.path
-      generate
+      generate_in_rounds
     end
   end
 
   private
     attr_reader :import, :path
+
+    # When every attempt of a conversation is rejected, the generation starts over in a new
+    # conversation, so a model stuck on a wrong idea gets a clean start.
+    def generate_in_rounds
+      @round = 1
+
+      begin
+        generate
+      rescue Exhausted => error
+        raise Failed, error.message if @round == MAX_ROUNDS
+
+        @round += 1
+        @configured_chat = nil
+        retry
+      end
+    end
 
     # A total mismatch is retried, but when no attempt matches the printed total the last
     # mismatched format is kept: the import shows the difference as a warning.
@@ -60,7 +78,7 @@ class ImportFormats::Generation
         notify(attempt:, result: accepted ? "accepted" : "rejected", error: rejection.message, response:)
 
         if last_attempt
-          fallback or raise Failed, rejection.message
+          fallback or raise Exhausted, rejection.message
         else
           attempt += 1
           message = retry_message(rejection.message)
@@ -146,7 +164,7 @@ class ImportFormats::Generation
     # Token counts go under "usage": filter_parameters masks any payload key containing "token".
     def notify(attempt:, result:, error:, response:)
       Rails.event.notify(EVENT,
-        model:, attempt:, result:, error:,
+        model:, round: @round, attempt:, result:, error:,
         usage: { input: response&.tokens&.input, output: response&.tokens&.output })
     end
 
