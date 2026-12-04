@@ -33,6 +33,9 @@ env:
     - RAILS_MASTER_KEY
     - RESEND_API_KEY
     - OPENROUTER_API_KEY
+    - IMPORT_FORMAT_AI_MODEL
+    - IMPORT_FORMAT_AI_PROVIDER
+
   clear:
     APP_HOST: <%= ENV.fetch("KAMAL_APP_HOST") %>
 
