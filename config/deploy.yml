@@ -33,18 +33,14 @@ env:
     - RAILS_MASTER_KEY
     - RESEND_API_KEY
     - OPENROUTER_API_KEY
+    # Model used to generate import formats (see config/initializers/ruby_llm.rb).
     - IMPORT_FORMAT_AI_MODEL
     - IMPORT_FORMAT_AI_PROVIDER
-
   clear:
     APP_HOST: <%= ENV.fetch("KAMAL_APP_HOST") %>
 
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     SOLID_QUEUE_IN_PUMA: true
-
-    # Model used to generate import formats (see config/initializers/ruby_llm.rb).
-    IMPORT_FORMAT_AI_PROVIDER: <%= ENV.fetch("IMPORT_FORMAT_AI_PROVIDER", "") %>
-    IMPORT_FORMAT_AI_MODEL: <%= ENV.fetch("IMPORT_FORMAT_AI_MODEL", "") %>
 
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal logs -r job" will tail logs from the first server in the job section.

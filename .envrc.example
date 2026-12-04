@@ -4,7 +4,3 @@ export KAMAL_SERVER_IP=          # VPS IP address
 export KAMAL_APP_HOST=           # domain, e.g. financas.example.com (DNS A record -> KAMAL_SERVER_IP)
 export KAMAL_IMAGE=              # Docker Hub image, e.g. your-user/financial_control
 export KAMAL_SSH_KEY=            # private key path, e.g. ~/.ssh/id_ed25519
-
-# Optional: model used to generate import formats in production
-# export IMPORT_FORMAT_AI_PROVIDER=
-# export IMPORT_FORMAT_AI_MODEL=
