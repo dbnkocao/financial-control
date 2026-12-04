@@ -49,3 +49,9 @@
 /e2e/playwright-report
 /e2e/blob-report
 /e2e/demo-videos
+
+# Kamal secrets (see .kamal/secrets.example)
+/.kamal/secrets
+
+# Local env (see .envrc.example)
+!/.envrc.example

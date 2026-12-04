@@ -2,7 +2,7 @@
 
 Aplicação web para controle financeiro pessoal. O usuário importa extratos de conta corrente (CSV) e faturas de cartão (PDF). O sistema categoriza as transações por regras de texto e mostra relatórios mensais, histórico por período e gráficos de composição e evolução dos gastos.
 
-**Stack:** Ruby 4.0.10, Rails 8.1.4, PostgreSQL 17, Hotwire (Turbo + Stimulus), Tailwind CSS (`tailwindcss-rails`), Solid Queue, Solid Cache e Solid Cable, RSpec e Playwright.
+**Stack:** Ruby 4.0.10, Rails 8.1.4, SQLite, Hotwire (Turbo + Stimulus), Tailwind CSS (`tailwindcss-rails`), Solid Queue, Solid Cache e Solid Cable, RSpec e Playwright.
 
 ## Apresentação
 
@@ -110,8 +110,8 @@ O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O hos
 | Item | Valor |
 |---|---|
 | Versão do Ruby | 4.0.10 ([`.ruby-version`](.ruby-version)) |
-| Dependências de sistema | PostgreSQL 17, `poppler-utils` (`pdftotext`), Node + Chromium só para os testes E2E. Tudo vem no [`Dockerfile.dev`](Dockerfile.dev) |
-| Banco de dados | serviço `db` (`postgres:17`) do [`compose.yaml`](compose.yaml) |
+| Dependências de sistema | SQLite, `poppler-utils` (`pdftotext`), Node + Chromium só para os testes E2E. Tudo vem no [`Dockerfile.dev`](Dockerfile.dev) |
+| Banco de dados | SQLite em `storage/*.sqlite3` (um arquivo por banco: principal, queue, cable e cache) |
 | Fila de jobs | Solid Queue, no serviço `jobs` (`bin/jobs`), que também roda as tarefas recorrentes de [`config/recurring.yml`](config/recurring.yml) (`fail_stale_imports`, a cada 5 minutos) |
 | Monitoramento (só em desenvolvimento) | serviços `loki`, `alloy` e `grafana` |
 
@@ -134,7 +134,16 @@ docker compose run --rm web bin/rubocop
 docker compose run --rm web bin/brakeman --no-pager
 ```
 
-**Deploy:** o projeto tem [`Dockerfile`](Dockerfile) de produção e [`config/deploy.yml`](config/deploy.yml) (Kamal), mas o deploy ainda não foi feito.
+**Deploy (Kamal):** [`config/deploy.yml`](config/deploy.yml) é público e não guarda IP, domínio nem chaves. Esses valores vêm de variáveis de ambiente e de `.kamal/secrets` (fora do git):
+
+```bash
+cp .envrc.example .envrc                 # KAMAL_SERVER_IP, KAMAL_APP_HOST, KAMAL_IMAGE, KAMAL_SSH_KEY (direnv ou export)
+cp .kamal/secrets.example .kamal/secrets # registry, RESEND_API_KEY, OPENROUTER_API_KEY
+bin/kamal config                         # confere o YAML renderizado
+bin/kamal setup                          # primeira vez; depois: bin/kamal deploy
+```
+
+O app divide a VPS com outros apps Kamal: o `kamal-proxy` é compartilhado e roteia pelo domínio (`KAMAL_APP_HOST`, com registro DNS A apontando para a VPS). Os bancos SQLite ficam no volume `financial_control_storage`.
 
 ## Testes
 
@@ -142,7 +151,7 @@ Tudo roda no container `web`.
 
 ```bash
 docker compose run --rm web bundle exec rspec                      # unidade e request
-docker compose run --rm -e RAILS_ENV=test -e E2E=1 web bin/rails db:prepare   # uma vez: banco financial_control_e2e
+docker compose run --rm -e RAILS_ENV=test -e E2E=1 web bin/rails db:prepare   # uma vez: banco storage/test_e2e.sqlite3
 docker compose run --rm web bin/e2e                                # navegador (instala dependências e sobe o servidor sozinho)
 docker compose run --rm web bin/e2e imports                        # um arquivo
 ```
@@ -353,7 +362,8 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 - **ReDoS:** os padrões de `ImportFormat` são regex escritas pelo usuário. Por isso elas são validadas na gravação ([`ImportFormat#patterns_compile`](app/models/import_format.rb#L46)) e toda execução tem limite de tempo global ([`Regexp.timeout = 2`](config/initializers/regexp_timeout.rb)).
 - **Dados sensíveis:** [`filter_parameter_logging`](config/initializers/filter_parameter_logging.rb) filtra senha, e-mail e tokens dos logs, e o mesmo filtro é aplicado ao contexto da telemetria ([`EventSubscriber`](engines/telemetry/lib/telemetry/event_subscriber.rb)).
 - **Análise automática no CI:** Brakeman, bundler-audit e `importmap audit` ([`ci.yml`](.github/workflows/ci.yml)), e Dependabot para gems e actions ([`dependabot.yml`](.github/dependabot.yml)).
-- **Pendente:** `force_ssl` e a Content Security Policy estão comentados em [`production.rb`](config/environments/production.rb) e [`content_security_policy.rb`](config/initializers/content_security_policy.rb). Eles serão ligados no deploy, que ainda não aconteceu.
+- **HTTPS:** `assume_ssl` e `force_ssl` ligados em [`production.rb`](config/environments/production.rb), com o certificado emitido pelo `kamal-proxy` (Let's Encrypt), e `config.hosts` restrito a `APP_HOST`.
+- **Pendente:** a Content Security Policy segue comentada em [`content_security_policy.rb`](config/initializers/content_security_policy.rb).
 
 ### 6. Performance
 
@@ -372,7 +382,7 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 
 - **Processamento assíncrono:** extrair texto de PDF e aplicar regra a transações antigas pode demorar. Por isso essas tarefas rodam em background com Solid Queue ([`ImportJob`](app/jobs/import_job.rb), [`ApplyCategoryToMatchingJob`](app/jobs/apply_category_to_matching_job.rb)). A requisição responde na hora e a tela recebe o resultado via Turbo Stream. Tarefas periódicas, como destravar importações paradas, são tarefas recorrentes do próprio Solid Queue ([`config/recurring.yml`](config/recurring.yml)), sem cron externo.
 - **Filas em processo separado:** o serviço `jobs` do [`compose.yaml`](compose.yaml) roda `bin/jobs` e escala independente do `web`. Em produção, a fila usa banco próprio (`solid_queue.connects_to` em [`production.rb`](config/environments/production.rb), [`config/queue.yml`](config/queue.yml)).
-- **Cache e WebSocket sem Redis:** Solid Cache ([`config/cache.yml`](config/cache.yml)) e Solid Cable ficam no PostgreSQL. É uma infraestrutura a menos para operar.
+- **Cache e WebSocket sem Redis:** Solid Cache ([`config/cache.yml`](config/cache.yml)), Solid Queue e Solid Cable ficam em arquivos SQLite. É uma infraestrutura a menos para operar.
 - **Particionamento por usuário:** todo dado pertence a um usuário, e os índices começam por `user_id` ou `account_id`, então as consultas não varrem dados de outros usuários.
 - **Crescimento sem código:** um banco novo entra por cadastro de `ImportFormat`, sem código nem deploy ([AD-012](.specs/STATE.md), [formatos de importação](#formatos-de-importação-padrões-de-extratos-e-faturas)).
 - **Arquitetura desacoplada:** a telemetria escreve um arquivo JSONL que o Alloy lê, então a aplicação nunca espera o Loki ([AD-014](.specs/STATE.md)).
@@ -406,10 +416,10 @@ Ficaram de fora Decorator, Builder e Repository: o Active Record e os helpers j�
 ### 10. DevOps
 
 - **Docker:** [`Dockerfile.dev`](Dockerfile.dev) (Ruby 4.0.10, poppler, Node e Chromium fixados na versão do Playwright) e [`Dockerfile`](Dockerfile) de produção com build multi-stage do Rails.
-- **Configuração de ambientes:** [`compose.yaml`](compose.yaml) com `db` (com healthcheck), `web`, `jobs`, `loki`, `alloy` e `grafana`. A configuração vem por variáveis de ambiente (`DATABASE_HOST`, `TELEMETRY_SERVICE`, `GRAFANA_PORT`). Há um banco E2E separado, ativado por `E2E=1` ([`config/database.yml`](config/database.yml)).
-- **CI/CD:** [GitHub Actions](.github/workflows/ci.yml) roda em `master` e em pull requests, com cinco jobs em paralelo: `scan_ruby` (Brakeman e bundler-audit), `scan_js` (importmap audit), `lint` (RuboCop com cache), `test` (RSpec com Postgres 17 como service e relatório de cobertura) e `e2e` (Playwright, guardando trace e screenshot quando falha).
+- **Configuração de ambientes:** [`compose.yaml`](compose.yaml) com `web`, `jobs`, `loki`, `alloy` e `grafana`. A configuração vem por variáveis de ambiente (`TELEMETRY_SERVICE`, `GRAFANA_PORT`). Há um banco E2E separado, ativado por `E2E=1` ([`config/database.yml`](config/database.yml)).
+- **CI/CD:** [GitHub Actions](.github/workflows/ci.yml) roda em `master` e em pull requests, com cinco jobs em paralelo: `scan_ruby` (Brakeman e bundler-audit), `scan_js` (importmap audit), `lint` (RuboCop com cache), `test` (RSpec com SQLite e relatório de cobertura) e `e2e` (Playwright, guardando trace e screenshot quando falha).
 - **Automação:** [`bin/e2e`](bin/e2e), [`bin/ci`](bin/ci) ([`config/ci.rb`](config/ci.rb)), [`bin/setup`](bin/setup) e Dependabot semanal.
-- **Deploy:** Kamal configurado ([`config/deploy.yml`](config/deploy.yml), [`.kamal/secrets`](.kamal/secrets)), ainda não executado.
+- **Deploy:** Kamal ([`config/deploy.yml`](config/deploy.yml)), com valores privados em variáveis de ambiente e `.kamal/secrets` fora do git (modelos em [`.envrc.example`](.envrc.example) e [`.kamal/secrets.example`](.kamal/secrets.example)).
 
 ### 11. Gerenciamento de projeto
 
