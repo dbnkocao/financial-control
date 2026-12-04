@@ -191,7 +191,7 @@ RSpec.describe Imports::Process do
       described_class.new(import).call
 
       expect(raised_on_complete).to be_a(ActiveRecord::RecordNotUnique)
-      expect(raised_on_complete.message).to include("index_imports_one_completed_statement")
+      expect(raised_on_complete.message).to include("imports.account_id, imports.statement_due_on")
       expect(import.reload).to be_failed
       expect(import.error_message).to eq("Fatura com vencimento em 09/09/2026 já importada")
       expect(Transaction.count).to eq(0)

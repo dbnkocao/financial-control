@@ -104,6 +104,7 @@ class Imports::Process
         occurred_on: row.occurred_on,
         reference_month: row.reference_month,
         description: row.description,
+        searchable_description: Transaction.searchable_text(row.description),
         amount_cents: row.amount_cents,
         external_id: row.external_id,
         category_id: category_id,

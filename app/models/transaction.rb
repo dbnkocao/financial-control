@@ -5,6 +5,8 @@ class Transaction < ApplicationRecord
 
   enum :category_source, { rule: "rule", manual: "manual" }
 
+  before_validation { self.searchable_description = self.class.searchable_text(description) }
+
   scope :uncategorized, -> { where(category_id: nil) }
   scope :in_reference_month, ->(month) { where(reference_month: month) }
   scope :in_category, ->(category_id) { where(category_id: category_id) }
@@ -14,7 +16,7 @@ class Transaction < ApplicationRecord
   scope :occurred_until, ->(date) { where(occurred_on: ..date) }
   scope :description_matching, ->(term) {
     if term.to_s.strip.present?
-      where("unaccent(transactions.description) ILIKE unaccent(?)", "%#{sanitize_sql_like(term.strip)}%")
+      where("transactions.searchable_description LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(searchable_text(term.strip))}%")
     end
   }
   scope :recent_first, -> { order(occurred_on: :desc, id: :desc) }
@@ -31,6 +33,10 @@ class Transaction < ApplicationRecord
     relation = relation.occurred_until(to) if to
     relation
   end
+
+  # Accent- and case-insensitive form of a description, stored in searchable_description
+  # because SQLite has no unaccent() and its LIKE only ignores case for ASCII.
+  def self.searchable_text(text) = I18n.transliterate(text.to_s).downcase
 
   def self.month_from_param(value)
     if value.to_s.match?(/\A\d{4}-(0[1-9]|1[0-2])\z/)

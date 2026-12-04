@@ -26,6 +26,16 @@ RSpec.describe Categories::ApplyToMatching do
     expect(unrelated.reload).to have_attributes(category_id: nil, category_source: nil)
   end
 
+  it "ignores case of accented letters, like CategoryMatcher" do
+    accented = transaction("PADARIA PÃO QUENTE")
+    unaccented = transaction("PADARIA PAO QUENTE")
+
+    apply("pão")
+
+    expect(accented.reload.category_id).to eq(category.id)
+    expect(unaccented.reload.category_id).to be_nil
+  end
+
   it "does not touch transactions that already have a category" do
     other = create(:category, user: user, name: "Lazer")
     manual = transaction("UBER TRIP", category: other, category_source: "manual")
