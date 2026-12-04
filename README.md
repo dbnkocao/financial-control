@@ -25,7 +25,7 @@ O mesmo roteiro está no **[tutorial passo a passo com imagens](docs/tutorial.md
 
 ## Funcionalidades
 
-- **Cadastro e login** com conta própria. Cada usuário vê só os próprios dados.
+- **Cadastro e login** com conta própria e senha forte. Cada usuário vê só os próprios dados.
 - **Contas** (conta corrente, cartão), cada uma ligada a um formato de importação.
 - **Formatos de importação:** o usuário salva o padrão de leitura dos extratos e das faturas do seu banco ([detalhes abaixo](#formatos-de-importação-padrões-de-extratos-e-faturas)).
 - **Nova conta com IA:** para um banco que ainda não tem formato, um modelo de linguagem lê o arquivo enviado e propõe o padrão de leitura. O sistema cria o formato e a conta e importa as transações ([detalhes abaixo](#formato-gerado-por-ia)).
@@ -343,6 +343,7 @@ A suíte segue uma pirâmide, e cada camada testa o que é mais barato verificar
 ### 5. Segurança
 
 - **Autenticação:** gerador nativo do Rails com `has_secure_password` (bcrypt) ([`User`](app/models/user.rb)). A sessão fica em cookie assinado com `httponly: true` e `same_site: :lax` ([`authentication.rb`](app/controllers/concerns/authentication.rb#L44)), e cada sessão é um registro em `sessions`, que pode ser revogado.
+- **Senha forte:** no mínimo 8 caracteres (até 72 bytes, limite do bcrypt), com pelo menos uma letra e um caractere especial. A senha não pode estar na lista de senhas comuns ([`config/common_passwords.txt`](config/common_passwords.txt), derivada do SecLists mais variações em português) nem conter a parte do e-mail antes do `@` ([`User`](app/models/user.rb)). A regra vale no cadastro e na redefinição de senha. Senhas antigas só passam por ela quando são trocadas.
 - **Proteção contra força bruta:** `rate_limit to: 10, within: 3.minutes` no login ([`SessionsController`](app/controllers/sessions_controller.rb#L3)).
 - **Autorização por posse:** todo acesso parte de `Current.user` (`Current.user.transactions.find(...)`), então registro de outro usuário responde 404 ([AD-005](.specs/STATE.md)). Não existe consulta global por `id`.
 - **Validação de entrada:** strong parameters com `params.expect`. Upload restrito a `.csv`/`.pdf` de até 5 MB ([`Import`](app/models/import.rb)). Parâmetros de data e mês passam por regex antes do `Date.strptime` ([`Transaction.month_from_param`](app/models/transaction.rb)).
