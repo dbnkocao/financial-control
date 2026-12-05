@@ -99,7 +99,7 @@ GEM
     connection_pool (3.0.2)
     crass (1.0.8)
     csv (3.3.7)
-    cypress-on-rails (1.20.1)
+    cypress-on-rails (1.21.0)
       rack
     date (3.5.1)
     debug (1.11.1)
@@ -452,7 +452,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   csv
-  cypress-on-rails (~> 1.20)
+  cypress-on-rails (~> 1.21)
   debug
   factory_bot_rails (~> 6.5)
   image_processing (~> 2.2)
@@ -509,7 +509,7 @@ CHECKSUMS
   connection_pool (3.0.2) sha256=33fff5ba71a12d2aa26cb72b1db8bba2a1a01823559fb01d29eb74c286e62e0a
   crass (1.0.8) sha256=7a0145c7a2c59f8e7923b3a69ce819c444823a00a5127d805298fea13be24efe
   csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
-  cypress-on-rails (1.20.1) sha256=a5c64285630505117352b4d4af0edd59411d4327fa20008f230cdaa9bdafb9cc
+  cypress-on-rails (1.21.0) sha256=450e19d0bcde17b8b6ae906c751fc8b871b98d5946acade8031320bd3e0fab2a
   date (3.5.1) sha256=750d06384d7b9c15d562c76291407d89e368dda4d4fff957eb94962d325a0dc0
   debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
