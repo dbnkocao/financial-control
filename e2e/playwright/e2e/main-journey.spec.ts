@@ -1,4 +1,4 @@
-import { test, expect, fixtureFile } from "../support/fixtures"
+import { test, expect, confirmEmail, fixtureFile } from "../support/fixtures"
 
 test("signs up, imports the XP statement, categorizes an installment and sees it in the due month report", async ({ page }) => {
   await page.goto("/registration/new")
@@ -6,6 +6,7 @@ test("signs up, imports the XP statement, categorizes an installment and sees it
   await page.getByLabel("Senha", { exact: true }).fill("senha-segura")
   await page.getByLabel("Confirmação da senha").fill("senha-segura")
   await page.getByRole("button", { name: "Criar conta" }).click()
+  await confirmEmail(page, "pessoa@example.com")
 
   await page.getByLabel("Nome").fill("Cartão XP")
   await page.getByLabel("Formato de importação").selectOption({ label: "Cartão XP" })

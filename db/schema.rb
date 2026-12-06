@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
   create_table "accounts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -68,6 +68,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
     t.datetime "updated_at", null: false
     t.index "user_id, lower(pattern)", name: "index_category_rules_on_user_id_and_lower_pattern", unique: true
     t.index ["category_id"], name: "index_category_rules_on_category_id"
+  end
+
+  create_table "email_confirmations", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_email_confirmations_on_user_id", unique: true
   end
 
   create_table "import_formats", force: :cascade do |t|
@@ -166,6 +173,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
   add_foreign_key "categories", "users"
   add_foreign_key "category_rules", "categories"
   add_foreign_key "category_rules", "users"
+  add_foreign_key "email_confirmations", "users"
   add_foreign_key "import_formats", "users"
   add_foreign_key "imports", "accounts"
   add_foreign_key "imports", "users"

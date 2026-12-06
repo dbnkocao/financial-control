@@ -33,6 +33,18 @@ export async function signIn(page: Page, user: { email_address: string }, passwo
   await expect(page.locator("[data-component=sidebar]")).toBeAttached()
 }
 
+// Opens the activation link from the last e-mail and activates the account, which signs in.
+export async function confirmEmail(page: Page, email_address: string) {
+  const email = await app<Email>("last_email")
+  expect(email.to).toEqual([ email_address ])
+  const link = email.text.match(/https?:\/\/\S+\/email_confirmations\/\S+\/edit/)
+  expect(link).not.toBeNull()
+
+  await page.goto(new URL(link![0]).pathname)
+  await page.getByRole("button", { name: "Ativar conta" }).click()
+  await expect(page.getByRole("status")).toHaveText("Conta ativada")
+}
+
 export function fixtureFile(name: string) {
   return path.join(__dirname, "..", "..", "..", "spec", "fixtures", "files", name)
 }

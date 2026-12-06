@@ -100,6 +100,37 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "email confirmation" do
+    it "is confirmed only after confirm, which is idempotent" do
+      user = create(:user, :unconfirmed)
+      expect(user).not_to be_confirmed
+
+      confirmation = user.confirm
+      expect(user).to be_confirmed
+      expect(user.confirm).to eq(confirmation)
+      expect(EmailConfirmation.where(user:).count).to eq(1)
+    end
+
+    it "finds the user by a token until it expires" do
+      user = create(:user, :unconfirmed)
+      token = user.generate_token_for(:email_confirmation)
+
+      expect(User.find_by_token_for(:email_confirmation, token)).to eq(user)
+
+      travel User::EMAIL_CONFIRMATION_EXPIRES_IN + 1.minute
+      expect(User.find_by_token_for(:email_confirmation, token)).to be_nil
+    end
+
+    it "invalidates the token when the email changes" do
+      user = create(:user, :unconfirmed)
+      token = user.generate_token_for(:email_confirmation)
+
+      user.update!(email_address: "outro@example.com")
+
+      expect(User.find_by_token_for(:email_confirmation, token)).to be_nil
+    end
+  end
+
   describe "imports", :ai_model do
     it "includes imports with and without account, and none of another user" do
       user = create(:user)

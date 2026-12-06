@@ -9,13 +9,17 @@ RSpec.describe "Registrations", type: :request do
     post registration_path, params: { user: valid_params[:user].merge(overrides) }
   end
 
-  it "creates the user, opens a session and redirects to the new account page" do
-    expect { register }.to change(User, :count).by(1).and change(Session, :count).by(1)
+  it "creates an unconfirmed user without a session and redirects to sign in" do
+    expect { register }.to change(User, :count).by(1).and not_change(Session, :count)
 
-    expect(response).to have_http_status(:found)
-    expect(response).to redirect_to(new_account_path)
-    expect(Session.last.user).to eq(User.find_by(email_address: "fulano@example.com"))
-    expect(cookies[:session_id]).to be_present
+    expect(response).to redirect_to(new_session_path)
+    expect(flash[:notice]).to eq("Enviamos um link para fulano@example.com. Confirme o e-mail para ativar sua conta.")
+    expect(User.find_by!(email_address: "fulano@example.com")).not_to be_confirmed
+    expect(cookies[:session_id]).to be_blank
+  end
+
+  it "enqueues the confirmation email" do
+    expect { register }.to have_enqueued_mail(EmailConfirmationsMailer, :confirm)
   end
 
   it "responds 422 when the email is already registered after normalization" do

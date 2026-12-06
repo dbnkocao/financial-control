@@ -13,4 +13,6 @@
     <%= link_to "Esqueceu a senha?", new_password_path, class: "text-emerald-700 hover:underline" %>
     <%= link_to "Criar conta", new_registration_path, class: "text-emerald-700 hover:underline" %>
   </div>
+
+  <p class="mt-2 text-sm"><%= link_to "Reenviar e-mail de confirmação", new_email_confirmation_path(email_address: params[:email_address]), class: "text-emerald-700 hover:underline" %></p>
 <% end %>

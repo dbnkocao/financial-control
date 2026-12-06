@@ -9,8 +9,7 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
 
     if UserRegistration.new(@user).save
-      start_new_session_for @user
-      redirect_to new_account_path
+      redirect_to new_session_path, notice: "Enviamos um link para #{@user.email_address}. Confirme o e-mail para ativar sua conta."
     else
       render :new, status: :unprocessable_content
     end
