@@ -118,7 +118,7 @@ O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O hos
 ```bash
 docker compose build
 docker compose run --rm web bin/rails db:prepare   # cria e migra o banco
-docker compose run --rm web bin/rails db:seed      # opcional: usuário demo@example.com / demo-senha-123
+docker compose run --rm web bin/rails db:seed      # opcional: usuário demo@example.com / senha-segura-123
 docker compose up                                  # web em http://localhost:3000, Grafana em http://localhost:3001
 ```
 

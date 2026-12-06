@@ -2,8 +2,8 @@
 return unless Rails.env.development?
 
 user = User.find_or_create_by!(email_address: "demo@example.com") do |new_user|
-  new_user.password = "demo-senha-123"
-  new_user.password_confirmation = "demo-senha-123"
+  new_user.password = "senha-segura-123"
+  new_user.password_confirmation = "senha-segura-123"
 end
 user.confirm
 
