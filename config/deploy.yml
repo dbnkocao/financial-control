@@ -8,6 +8,7 @@ service: financial_control
 
 # Name of the container image (your-user/app-name on Docker Hub).
 image: <%= ENV.fetch("KAMAL_IMAGE") %>
+deploy_timeout: 180
 
 # Deploy to these servers.
 servers:

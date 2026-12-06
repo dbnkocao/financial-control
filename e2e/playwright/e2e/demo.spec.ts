@@ -1,4 +1,4 @@
-import { test, expect, fixtureFile, caption, pause, screenshot, type Page } from "../support/fixtures"
+import { test, expect, confirmEmail, fixtureFile, caption, pause, screenshot, type Page } from "../support/fixtures"
 import { DEMO, installOverlay } from "../support/demo"
 
 // Presentation journey: `npm run demo` records it as a video (see support/demo.ts).
@@ -92,7 +92,8 @@ test("presents the app: sign up, import a statement, split it into categories an
   await page.getByLabel("Confirmação da senha").fill("senha-segura")
   await screenshot(page, "01-cadastro")
   await page.getByRole("button", { name: "Criar conta" }).click()
-  // Sign-up lands on the new account form; wait for it so the next step runs signed in.
+  await confirmEmail(page, "pessoa@example.com")
+  // Activation lands on the new account form; wait for it so the next step runs signed in.
   await expect(page.getByLabel("Nome")).toBeVisible()
 
   if (DEMO) {

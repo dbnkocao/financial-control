@@ -1,4 +1,4 @@
-import { test, expect, app, createUser, signIn, type Email } from "../support/fixtures"
+import { test, expect, app, confirmEmail, createUser, signIn, type Email } from "../support/fixtures"
 
 test.describe("Authentication", () => {
   test("signs in with the right password and rejects a wrong one", async ({ page }) => {
@@ -34,6 +34,36 @@ test.describe("Authentication", () => {
     await expect(page).toHaveURL(/\/passwords\/new$/)
     await page.getByRole("link", { name: "Voltar para o login" }).click()
     await expect(page).toHaveURL(/\/session\/new$/)
+  })
+
+  test("activates the account through the e-mailed link before signing in", async ({ page }) => {
+    await page.goto("/registration/new")
+    await page.getByLabel("E-mail").fill("pessoa@example.com")
+    await page.getByLabel("Senha", { exact: true }).fill("senha-segura")
+    await page.getByLabel("Confirmação da senha").fill("senha-segura")
+    await page.getByRole("button", { name: "Criar conta" }).click()
+    await expect(page.getByRole("status")).toHaveText("Enviamos um link para pessoa@example.com. Confirme o e-mail para ativar sua conta.")
+
+    await page.getByLabel("E-mail").fill("pessoa@example.com")
+    await page.getByLabel("Senha", { exact: true }).fill("senha-segura")
+    await page.getByRole("button", { name: "Entrar" }).click()
+    await expect(page.getByRole("alert")).toHaveText("Confirme seu e-mail para entrar. Não recebeu o link? Peça um novo abaixo.")
+
+    await page.getByRole("link", { name: "Reenviar e-mail de confirmação" }).click()
+    await expect(page.getByLabel("E-mail")).toHaveValue("pessoa@example.com")
+    await page.getByRole("button", { name: "Reenviar link" }).click()
+    await expect(page.getByRole("status")).toHaveText("Se o e-mail estiver aguardando confirmação, você receberá um novo link")
+
+    await confirmEmail(page, "pessoa@example.com")
+    await expect(page).toHaveURL(/\/accounts\/new$/)
+    await expect(page.locator("[data-component=sidebar]")).toBeAttached()
+  })
+
+  test("rejects an invalid activation link", async ({ page }) => {
+    await page.goto("/email_confirmations/token-invalido/edit")
+
+    await expect(page).toHaveURL(/\/email_confirmations\/new$/)
+    await expect(page.getByRole("alert")).toHaveText("Link de confirmação inválido ou expirado")
   })
 
   test("shows the error when the sign up confirmation does not match", async ({ page }) => {

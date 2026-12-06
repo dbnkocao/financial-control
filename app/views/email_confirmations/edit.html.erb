@@ -1,0 +1,11 @@
+<% content_for :title, "Ativar conta" %>
+
+<%= card_tag do %>
+  <h1 class="mb-6 text-2xl font-bold">Ativar conta</h1>
+
+  <p class="mb-6 text-sm">Confirme o e-mail <strong><%= @user.email_address %></strong> para começar a usar o Financial Control.</p>
+
+  <%= form_with url: email_confirmation_path(params[:token]), method: :patch do |form| %>
+    <%= form.submit "Ativar conta", class: "#{button_classes(:primary)} w-full" %>
+  <% end %>
+<% end %>

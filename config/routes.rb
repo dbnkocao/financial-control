@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resource :session, only: %i[ new create destroy ]
   resources :passwords, param: :token, only: %i[ new create edit update ]
+  resources :email_confirmations, param: :token, only: %i[ new create edit update ]
 
   resources :accounts, only: %i[ index new create edit update destroy ]
   resources :import_formats, only: %i[ index new create edit update destroy ] do

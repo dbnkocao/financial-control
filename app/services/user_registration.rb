@@ -6,7 +6,7 @@ class UserRegistration
   end
 
   def save
-    ActiveRecord::Base.transaction do
+    saved = ActiveRecord::Base.transaction do
       if @user.save
         @defaults.create_for(@user)
         @import_formats.create_for(@user)
@@ -15,5 +15,11 @@ class UserRegistration
         false
       end
     end
+
+    if saved
+      EmailConfirmationsMailer.confirm(@user).deliver_later
+    end
+
+    saved
   end
 end

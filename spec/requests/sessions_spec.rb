@@ -34,6 +34,19 @@ RSpec.describe "Sessions", type: :request do
       expect(cookies[:session_id]).to be_blank
     end
 
+    it "responds 422 without a session for an unconfirmed user with the right password" do
+      create(:user, :unconfirmed, email_address: "pendente@example.com")
+
+      expect {
+        post session_path, params: { email_address: "pendente@example.com", password: "senha-segura" }
+      }.not_to change(Session, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Confirme seu e-mail para entrar")
+      assert_select "a[href=?]", new_email_confirmation_path(email_address: "pendente@example.com")
+      expect(cookies[:session_id]).to be_blank
+    end
+
     it "refuses the 11th attempt within 3 minutes even with valid credentials" do
       user
       10.times { post session_path, params: { email_address: "fulano@example.com", password: "senha-errada" } }

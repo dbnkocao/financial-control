@@ -1,0 +1,8 @@
+<h1 class="title">Ative sua conta</h1>
+
+<p>
+  Para confirmar seu e-mail e ativar sua conta, acesse
+  <%= link_to "esta página de ativação", edit_email_confirmation_url(@token) %>.
+</p>
+
+<p class="footer">O link expira em <%= distance_of_time_in_words(0, User::EMAIL_CONFIRMATION_EXPIRES_IN) %>. Se você não criou uma conta, ignore este e-mail.</p>

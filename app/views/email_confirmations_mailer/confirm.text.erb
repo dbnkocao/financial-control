@@ -1,0 +1,4 @@
+Para confirmar seu e-mail e ativar sua conta, acesse:
+<%= edit_email_confirmation_url(@token) %>
+
+O link expira em <%= distance_of_time_in_words(0, User::EMAIL_CONFIRMATION_EXPIRES_IN) %>. Se você não criou uma conta, ignore este e-mail.

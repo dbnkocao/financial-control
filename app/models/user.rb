@@ -1,7 +1,9 @@
 class User < ApplicationRecord
   COMMON_PASSWORDS = Rails.root.join("config/common_passwords.txt").readlines(chomp: true).to_set.freeze
+  EMAIL_CONFIRMATION_EXPIRES_IN = 2.days
 
   has_secure_password
+  has_one :email_confirmation, dependent: :destroy
   has_many :sessions, dependent: :destroy
   has_many :accounts, dependent: :destroy
   has_many :categories, dependent: :destroy
@@ -17,6 +19,14 @@ class User < ApplicationRecord
   validates :password_confirmation, presence: true, on: :create
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  generates_token_for :email_confirmation, expires_in: EMAIL_CONFIRMATION_EXPIRES_IN do
+    email_address
+  end
+
+  def confirmed? = email_confirmation.present?
+
+  def confirm = email_confirmation || create_email_confirmation!
 
   private
     def password_strength

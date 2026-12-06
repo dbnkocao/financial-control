@@ -6,9 +6,14 @@ class SessionsController < ApplicationController
   end
 
   def create
-    if user = User.authenticate_by(params.permit(:email_address, :password))
+    user = User.authenticate_by(params.permit(:email_address, :password))
+
+    if user&.confirmed?
       start_new_session_for user
       redirect_to after_authentication_url
+    elsif user
+      flash.now[:alert] = "Confirme seu e-mail para entrar. Não recebeu o link? Peça um novo abaixo."
+      render :new, status: :unprocessable_content
     else
       flash.now[:alert] = "E-mail ou senha inválidos"
       render :new, status: :unprocessable_content
