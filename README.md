@@ -138,11 +138,13 @@ docker compose run --rm web bin/brakeman --no-pager
 **Deploy (Kamal):** [`config/deploy.yml`](config/deploy.yml) é público e não guarda IP, domínio nem chaves. Esses valores vêm de variáveis de ambiente e de `.kamal/secrets` (fora do git):
 
 ```bash
-cp .envrc.example .envrc                 # KAMAL_SERVER_IP, KAMAL_APP_HOST, KAMAL_IMAGE, KAMAL_SSH_KEY (direnv ou export)
-cp .kamal/secrets.example .kamal/secrets # registry, RESEND_API_KEY, OPENROUTER_API_KEY
+cp .envrc.example .envrc                 # KAMAL_SERVER_IP, KAMAL_APP_HOST, KAMAL_SSH_KEY (direnv ou export)
+cp .kamal/secrets.example .kamal/secrets # RAILS_MASTER_KEY, RESEND_API_KEY, OPENROUTER_API_KEY
 bin/kamal config                         # confere o YAML renderizado
 bin/kamal setup                          # primeira vez; depois: bin/kamal deploy
 ```
+
+A imagem não passa pelo Docker Hub: o Kamal sobe um registry local (`localhost:5555`, precisa do Docker rodando na sua máquina) e a VPS puxa a imagem por um túnel SSH.
 
 O app divide a VPS com outros apps Kamal: o `kamal-proxy` é compartilhado e roteia pelo domínio (`KAMAL_APP_HOST`, com registro DNS A apontando para a VPS). Os bancos SQLite ficam no volume `financial_control_storage`.
 
