@@ -1,4 +1,4 @@
-# Kamal deploy config. This repository is public: server IP, domain, image name and
+# Kamal deploy config. This repository is public: server IP, domain and
 # SSH key path come from environment variables (see .envrc.example), and secrets come
 # from the git-ignored .kamal/secrets (see .kamal/secrets.example). ENV.fetch makes a
 # missing variable fail loudly instead of rendering an empty value.
@@ -6,8 +6,8 @@
 # Name of your application. Used to uniquely configure containers.
 service: financial_control
 
-# Name of the container image (your-user/app-name on Docker Hub).
-image: <%= ENV.fetch("KAMAL_IMAGE") %>
+# Name of the container image.
+image: financial_control
 deploy_timeout: 180
 
 # Deploy to these servers.
@@ -21,12 +21,10 @@ proxy:
   ssl: true
   host: <%= ENV.fetch("KAMAL_APP_HOST") %>
 
-# Where you keep your container images.
+# Local registry: Kamal pushes the image to a registry on this machine and the server
+# pulls it through an SSH tunnel, so no Docker Hub account or public image is needed.
 registry:
-  username:
-    - KAMAL_REGISTRY_USERNAME
-  password:
-    - KAMAL_REGISTRY_PASSWORD
+  server: localhost:5555
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
