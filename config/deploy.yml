@@ -62,7 +62,10 @@ asset_path: /rails/public/assets
 builder:
   arch: amd64
 
+# keys_only: use only KAMAL_SSH_KEY. Otherwise net-ssh first offers every ssh-agent key,
+# which can exceed the server's MaxAuthTries and get this IP penalized by sshd.
 ssh:
   user: root
+  keys_only: true
   keys:
     - <%= ENV.fetch("KAMAL_SSH_KEY") %>
