@@ -31,8 +31,10 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Emails are not sent in development; they show up only in the log.
-  config.action_mailer.delivery_method = :test
+  # Emails go to MailCatcher (the mailcatcher service in compose.yaml), which
+  # shows them at http://localhost:1080 instead of delivering them.
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = { address: ENV.fetch("SMTP_ADDRESS", "localhost"), port: 1025 }
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false

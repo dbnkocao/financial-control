@@ -114,15 +114,16 @@ O desenvolvimento roda todo em Docker Compose ([AD-009](.specs/STATE.md)). O hos
 | Banco de dados | SQLite em `storage/*.sqlite3` (um arquivo por banco: principal, queue, cable e cache) |
 | Fila de jobs | Solid Queue, no serviço `jobs` (`bin/jobs`), que também roda as tarefas recorrentes de [`config/recurring.yml`](config/recurring.yml) (`fail_stale_imports`, a cada 5 minutos) |
 | Monitoramento (só em desenvolvimento) | serviços `loki`, `alloy` e `grafana` |
+| E-mails (só em desenvolvimento) | serviço `mailcatcher`: o app envia por SMTP e os e-mails aparecem em http://localhost:1080, sem sair da máquina |
 
 ```bash
 docker compose build
 docker compose run --rm web bin/rails db:prepare   # cria e migra o banco
 docker compose run --rm web bin/rails db:seed      # opcional: usuário demo@example.com / senha-segura-123
-docker compose up                                  # web em http://localhost:3000, Grafana em http://localhost:3001
+docker compose up                                  # web em http://localhost:3000, Grafana em http://localhost:3001, MailCatcher em http://localhost:1080
 ```
 
-Se a porta 3001 estiver ocupada: `GRAFANA_PORT=3030 docker compose up`.
+Se a porta 3001 estiver ocupada: `GRAFANA_PORT=3030 docker compose up`. Para a 1080: `MAILCATCHER_PORT=1081 docker compose up`.
 
 Para habilitar a opção **Nova conta com IA**, defina `IMPORT_FORMAT_AI_MODEL` e a chave do provedor no `.env` da raiz ou no ambiente antes do `docker compose up` ([variáveis](#formato-gerado-por-ia)).
 
@@ -184,7 +185,7 @@ A aplicação nunca fala com o Loki. Ela só acrescenta linhas a um arquivo loca
 ### Como acessar
 
 ```bash
-docker compose up        # sobe web, jobs, db, loki, alloy e grafana
+docker compose up        # sobe web, jobs, db, mailcatcher, loki, alloy e grafana
 ```
 
 - Grafana em http://localhost:3001 (mude a porta com `GRAFANA_PORT=3030 docker compose up`).
