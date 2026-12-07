@@ -52,3 +52,14 @@
 
 # Kamal secrets
 /.kamal/secrets
+
+# Ignore tests, docs and tooling that production does not need. Keeps the app layer small
+# so each deploy only pulls a few MB (e2e/node_modules alone was ~44 MB).
+**/node_modules/
+/e2e/
+/spec/
+/coverage/
+/docs/
+/.specs/
+/.claude/
+/.tlc/
