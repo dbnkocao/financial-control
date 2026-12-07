@@ -1,0 +1,31 @@
+<% content_for :title, "Meu perfil" %>
+
+<%= card_tag do %>
+  <h1 class="mb-2 text-2xl font-bold">Meu perfil</h1>
+  <p class="text-sm text-gray-600">E-mail: <strong><%= Current.user.email_address %></strong></p>
+<% end %>
+
+<%= card_tag do %>
+  <h2 class="mb-2 text-lg font-semibold text-red-700">Excluir cadastro</h2>
+  <p class="mb-6 text-sm text-gray-600">
+    Esta ação é permanente e não pode ser desfeita. Todas as suas contas, importações, transações,
+    categorias, regras e formatos de importação serão apagados.
+  </p>
+
+  <%= form_with url: profile_path, method: :delete, class: "space-y-4" do |form| %>
+    <div data-component="field" class="space-y-1">
+      <%= form.label :email_address, "Digite seu e-mail (#{Current.user.email_address}) para confirmar", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.email_field :email_address, required: true, autocomplete: "off",
+            class: class_names(
+              "block w-full rounded-md border bg-white px-3 py-2 text-gray-900 shadow-sm focus:outline-none focus:ring-2",
+              @email_confirmation_error ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-600"
+            ),
+            aria: { invalid: (true if @email_confirmation_error), describedby: ("email_address_error" if @email_confirmation_error) }.compact %>
+      <% if @email_confirmation_error %>
+        <p id="email_address_error" class="text-sm text-red-600"><%= @email_confirmation_error %></p>
+      <% end %>
+    </div>
+
+    <%= form.submit "Excluir meu cadastro", class: button_classes(:danger) %>
+  <% end %>
+<% end %>

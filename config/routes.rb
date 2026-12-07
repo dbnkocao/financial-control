@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resource :session, only: %i[ new create destroy ]
+  resource :profile, only: %i[ show destroy ]
   resources :passwords, param: :token, only: %i[ new create edit update ]
   resources :email_confirmations, param: :token, only: %i[ new create edit update ]
 
