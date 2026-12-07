@@ -66,6 +66,24 @@ test.describe("Authentication", () => {
     await expect(page.getByRole("alert")).toHaveText("Link de confirmação inválido ou expirado")
   })
 
+  test("reveals and hides each password while signing up", async ({ page }) => {
+    await page.goto("/registration/new")
+    const password = page.getByLabel("Senha", { exact: true })
+    const confirmation = page.getByLabel("Confirmação da senha")
+    await password.fill("senha-segura")
+    await confirmation.fill("senha-segura")
+    await expect(password).toHaveAttribute("type", "password")
+
+    await page.getByRole("button", { name: "Mostrar senha" }).first().click()
+    await expect(password).toHaveAttribute("type", "text")
+    await expect(password).toHaveValue("senha-segura")
+    await expect(confirmation).toHaveAttribute("type", "password")
+
+    await page.getByRole("button", { name: "Ocultar senha" }).click()
+    await expect(password).toHaveAttribute("type", "password")
+    await expect(page.getByRole("button", { name: "Mostrar senha" })).toHaveCount(2)
+  })
+
   test("shows the error when the sign up confirmation does not match", async ({ page }) => {
     await page.goto("/registration/new")
     await page.getByLabel("E-mail").fill("pessoa@example.com")

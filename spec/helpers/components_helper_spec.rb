@@ -62,6 +62,24 @@ RSpec.describe ComponentsHelper, type: :helper do
       expect(field.at_css("input")["aria-invalid"]).to eq("true")
     end
 
+    it "adds a show password toggle to a revealable field" do
+      field = render_field(User.new, :password, type: :password_field, revealable: true)
+
+      input = field.at_css("[data-controller=password-visibility] input[type=password]")
+      button = field.at_css("[data-controller=password-visibility] button[type=button]")
+      expect(input["data-password-visibility-target"]).to eq("input")
+      expect(button["aria-label"]).to eq("Mostrar senha")
+      expect(button["aria-pressed"]).to eq("false")
+      expect(button["aria-controls"]).to eq(input["id"])
+    end
+
+    it "renders no show password toggle without revealable" do
+      field = render_field(User.new, :password, type: :password_field)
+
+      expect(field.at_css("[data-controller=password-visibility]")).to be_nil
+      expect(field.at_css("button")).to be_nil
+    end
+
     it "renders no hint element without a hint" do
       field = render_field(Account.new, :name)
 

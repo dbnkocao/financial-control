@@ -6,15 +6,27 @@
   html_options = options.merge(
     class: class_names(
       "block w-full rounded-md border bg-white px-3 py-2 text-gray-900 shadow-sm focus:outline-none focus:ring-2",
-      messages.any? ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-600"
+      messages.any? ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-600",
+      "pr-10" => revealable
     ),
     aria: { invalid: (true if messages.any?), describedby: described_by.presence }.compact
   )
+  html_options[:data] = { password_visibility_target: "input" } if revealable
 %>
 <div data-component="field" class="space-y-1">
   <%= form.label attribute, label, class: "block text-sm font-medium text-gray-700" %>
   <% if choices %>
     <%= form.select attribute, choices, { include_blank: true }, html_options %>
+  <% elsif revealable %>
+    <div class="relative" data-controller="password-visibility">
+      <%= form.public_send type, attribute, html_options %>
+      <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 rounded-r-md"
+              aria-label="Mostrar senha" aria-pressed="false" aria-controls="<%= form.field_id(attribute) %>"
+              data-password-visibility-target="button" data-action="password-visibility#toggle">
+        <span data-password-visibility-target="showIcon"><%= icon_tag("eye") %></span>
+        <span data-password-visibility-target="hideIcon" class="hidden"><%= icon_tag("eye-slash") %></span>
+      </button>
+    </div>
   <% else %>
     <%= form.public_send type, attribute, html_options %>
   <% end %>
