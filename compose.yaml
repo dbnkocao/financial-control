@@ -6,6 +6,7 @@ services:
     command: bash -c "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/dev"
     environment:
       TELEMETRY_SERVICE: web
+      SMTP_ADDRESS: mailcatcher
       IMPORT_FORMAT_AI_MODEL:
       IMPORT_FORMAT_AI_PROVIDER:
       OPENAI_API_KEY:
@@ -20,14 +21,19 @@ services:
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
+    depends_on:
+      - mailcatcher
 
   jobs:
     build:
       context: .
       dockerfile: Dockerfile.dev
     command: bin/jobs
+    depends_on:
+      - mailcatcher
     environment:
       TELEMETRY_SERVICE: jobs
+      SMTP_ADDRESS: mailcatcher
       IMPORT_FORMAT_AI_MODEL:
       IMPORT_FORMAT_AI_PROVIDER:
       OPENAI_API_KEY:
@@ -40,6 +46,11 @@ services:
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
+
+  mailcatcher:
+    image: sj26/mailcatcher:v0.11.0
+    ports:
+      - "${MAILCATCHER_PORT:-1080}:1080"
 
   loki:
     image: grafana/loki:3.7.9
