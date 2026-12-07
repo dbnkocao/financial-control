@@ -70,7 +70,7 @@ test.describe("Imports", () => {
   })
 
   test("updates the import row on the list when processing finishes", async ({ page }) => {
-    const { import_id } = await signInToScenario<{ import_id: number }>(page, "notifications/pending_import")
+    const { import_id } = await signInToScenario<{ email_address: string, import_id: number }>(page, "notifications/pending_import")
     await page.goto("/imports")
     const row = page.locator(`#row_import_${import_id}`)
     await expect(row).toContainText("Pendente")
