@@ -12,15 +12,15 @@ RSpec.describe NotificationBell do
   end
 
   describe "#locals" do
-    it "returns the user's 10 newest notifications, already loaded, and the unread count" do
-      notifications = Array.new(11) { |n| notify(created_at: n.hours.ago, read_at: (Time.current if n.even?)) }
+    it "returns the user's 5 newest notifications, already loaded, and the unread count" do
+      notifications = Array.new(6) { |n| notify(created_at: n.hours.ago, read_at: (Time.current if n.even?)) }
       create(:notification)
 
       locals = described_class.new(user).locals
 
       expect(locals[:notifications]).to be_an(Array)
-      expect(locals[:notifications]).to eq(notifications.first(10))
-      expect(locals[:unread_count]).to eq(5)
+      expect(locals[:notifications]).to eq(notifications.first(5))
+      expect(locals[:unread_count]).to eq(3)
     end
   end
 
@@ -38,6 +38,22 @@ RSpec.describe NotificationBell do
       expect(broadcasts.first.to_html[/data-notification-count="(\d+)"/, 1]).to eq("1")
       expect(broadcasts.last.to_html).to include("Importação de Nubank concluída", "Importação de Nubank falhou")
       expect(capture_turbo_stream_broadcasts([ other, :notifications ])).to be_empty
+    end
+
+    it "offers to mark the listed notifications as read only while one of them is unread" do
+      unread = notify
+      read = notify(status: :failed, read_at: Time.current)
+
+      described_class.new(user).broadcast
+      list = capture_turbo_stream_broadcasts([ user, :notifications ]).last.to_html
+
+      expect(list).to include("Marcar todas como lidas")
+      expect(list.scan(/name="notification_ids\[\]" value="(\d+)"/).flatten.map(&:to_i)).to contain_exactly(unread.id, read.id)
+
+      unread.read
+      described_class.new(user).broadcast
+
+      expect(capture_turbo_stream_broadcasts([ user, :notifications ]).last.to_html).not_to include("Marcar todas como lidas")
     end
 
     it "sends no badge and the empty message when the user has no notification" do

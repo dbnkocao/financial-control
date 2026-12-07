@@ -43,10 +43,10 @@ RSpec.describe Notification do
   end
 
   describe ".recent" do
-    it "returns the 10 newest, newest first" do
-      notifications = Array.new(11) { |n| create(:notification, created_at: n.hours.ago) }
+    it "returns the 5 newest, newest first" do
+      notifications = Array.new(6) { |n| create(:notification, created_at: n.hours.ago) }
 
-      expect(described_class.recent).to eq(notifications.first(10))
+      expect(described_class.recent).to eq(notifications.first(5))
     end
 
     it "breaks a created_at tie by the highest id" do
@@ -55,6 +55,22 @@ RSpec.describe Notification do
       second = create(:notification, created_at:)
 
       expect(described_class.recent).to eq([ second, first ])
+    end
+  end
+
+  describe ".read_all" do
+    it "marks the unread notifications in scope as read and keeps the first read_at of the ones already read" do
+      unread = create(:notification, import:)
+      already_read = create(:notification, read_at: Time.zone.local(2026, 11, 1, 8, 0))
+      outside = create(:notification)
+
+      travel_to Time.zone.local(2026, 11, 15, 10, 30) do
+        described_class.where(id: [ unread.id, already_read.id ]).read_all
+      end
+
+      expect(unread.reload.read_at).to eq(Time.zone.local(2026, 11, 15, 10, 30))
+      expect(already_read.reload.read_at).to eq(Time.zone.local(2026, 11, 1, 8, 0))
+      expect(outside.reload.read_at).to be_nil
     end
   end
 
