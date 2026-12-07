@@ -100,6 +100,23 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#email_address_matches?" do
+    let(:user) { build(:user, email_address: "fulano@example.com") }
+
+    it "matches the address ignoring surrounding spaces and case" do
+      expect(user.email_address_matches?(" Fulano@Example.com ")).to be(true)
+    end
+
+    it "does not match another address" do
+      expect(user.email_address_matches?("ciclano@example.com")).to be(false)
+    end
+
+    it "does not match a blank value" do
+      expect(user.email_address_matches?(nil)).to be(false)
+      expect(user.email_address_matches?("")).to be(false)
+    end
+  end
+
   describe "email confirmation" do
     it "is confirmed only after confirm, which is idempotent" do
       user = create(:user, :unconfirmed)

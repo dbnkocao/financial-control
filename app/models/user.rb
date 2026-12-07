@@ -28,6 +28,8 @@ class User < ApplicationRecord
 
   def confirm = email_confirmation || create_email_confirmation!
 
+  def email_address_matches?(value) = email_address == User.normalize_value_for(:email_address, value.to_s)
+
   private
     def password_strength
       normalized = password.downcase
