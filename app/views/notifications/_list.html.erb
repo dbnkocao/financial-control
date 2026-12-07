@@ -1,4 +1,11 @@
 <% if notifications.any? %>
+  <% if notifications.any? { !it.read? } %>
+    <div class="flex justify-end border-b border-gray-100 px-4 py-2">
+      <%= button_to "Marcar todas como lidas", notifications_bulk_reading_path,
+            params: { notification_ids: notifications.map(&:id) },
+            class: "text-xs font-medium text-emerald-700 hover:text-emerald-900" %>
+    </div>
+  <% end %>
   <ul class="divide-y divide-gray-100" data-component="notifications">
     <% notifications.each do |notification| %>
       <li id="<%= dom_id notification %>">

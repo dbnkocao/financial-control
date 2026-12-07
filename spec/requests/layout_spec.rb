@@ -154,10 +154,10 @@ RSpec.describe "Layout", type: :request do
       assert_select "header [data-notification-count]", count: 0
     end
 
-    it "lists the 10 newest notifications with title and date, each posting its reading" do
+    it "lists the 5 newest notifications with title and date, each posting its reading" do
       xp = create(:account, user:, name: "XP")
       oldest = notify(created_at: Time.zone.local(2026, 11, 1, 9, 0))
-      9.times { |n| notify(created_at: Time.zone.local(2026, 11, 2 + n, 9, 0)) }
+      4.times { |n| notify(created_at: Time.zone.local(2026, 11, 2 + n, 9, 0)) }
       failed = notify(status: :failed, account: xp, created_at: Time.zone.local(2026, 11, 14, 21, 30))
       create(:notification)
       sign_in_as user
@@ -165,7 +165,7 @@ RSpec.describe "Layout", type: :request do
       get accounts_path
 
       items = css_select("#notification_bell [data-component=notifications] li")
-      expect(items.size).to eq(10)
+      expect(items.size).to eq(5)
       expect(items.first.css("button span").map { |span| span.text.strip })
         .to eq([ "Importação de XP falhou", "14/11/2026 21:30" ])
       expect(items[1].css("button span").first.text.strip).to eq("Importação de Nubank concluída")

@@ -11,6 +11,9 @@ Rails.application.routes.draw do
   end
   resources :categories, only: %i[ index new create edit update destroy ]
   resources :imports, only: %i[ index new create show destroy ]
+  namespace :notifications do
+    resource :bulk_reading, only: :create
+  end
   resources :notifications, only: [] do
     resource :reading, only: :create, module: :notifications
   end

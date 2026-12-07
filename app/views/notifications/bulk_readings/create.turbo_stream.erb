@@ -1,0 +1,2 @@
+<%= turbo_stream.update "notification_count", partial: "notifications/count", locals: { unread_count: @bell[:unread_count] } %>
+<%= turbo_stream.update "notification_list", partial: "notifications/list", locals: { notifications: @bell[:notifications] } %>

@@ -43,6 +43,28 @@ test.describe("Notifications", () => {
     await expect(items.first()).toBeVisible()
   })
 
+  test("marks the listed notifications as read keeping the dropdown open", async ({ page }) => {
+    const { import_id, second_import_id } = await signInToScenario<PendingImport>(page, "notifications/pending_import")
+    await page.goto("/accounts")
+    const badge = page.locator("#notification_bell [data-notification-count]")
+    const items = page.locator("#notification_bell [data-component=notifications] li")
+    const markAll = page.getByRole("button", { name: "Marcar todas como lidas" })
+    await expect(page.locator("turbo-cable-stream-source[connected]")).toHaveCount(1)
+
+    await appScenario("notifications/process_import", { import_id })
+    await appScenario("notifications/process_import", { import_id: second_import_id })
+    await expect(badge).toHaveText("2")
+    await page.getByRole("button", { name: "Notificações" }).click()
+
+    await markAll.click()
+
+    await expect(badge).toHaveCount(0)
+    await expect(markAll).toHaveCount(0)
+    await expect(items).toHaveCount(2)
+    await expect(items.first()).toBeVisible()
+    await expect(page).toHaveURL(/\/accounts$/)
+  })
+
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
