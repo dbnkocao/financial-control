@@ -40,10 +40,11 @@ COPY vendor/* ./vendor/
 COPY Gemfile Gemfile.lock ./
 COPY engines ./engines
 
+# Gems are not bootsnap-precompiled: that cache (~80 MB) lands in the /rails layer, which
+# changes on every deploy, so the server would re-download it each time. Bootsnap fills it
+# at runtime instead (about 1s slower on the first boot).
 RUN bundle install && \
-    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
-    # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-    bundle exec bootsnap precompile -j 1 --gemfile
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
 # Copy application code
 COPY . .
