@@ -8,8 +8,8 @@ module ComponentsHelper
   BUTTON_PADDING = "px-4 py-2"
   ICON_BUTTON_PADDING = "p-2"
 
-  def field_tag(form, attribute, type: :text_field, label: nil, choices: nil, hint: nil, **options)
-    render "components/field", form: form, attribute: attribute, type: type, label: label, choices: choices, hint: hint, options: options
+  def field_tag(form, attribute, type: :text_field, label: nil, choices: nil, hint: nil, revealable: false, **options)
+    render "components/field", form: form, attribute: attribute, type: type, label: label, choices: choices, hint: hint, revealable: revealable, options: options
   end
 
   def icon_tag(name, **options)
