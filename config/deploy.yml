@@ -64,10 +64,7 @@ asset_path: /rails/public/assets
 builder:
   arch: amd64
 
-# Keepalive stops idle SSH sessions from being dropped during long image pulls.
 ssh:
   user: root
-  keepalive: true
-  keepalive_interval: 30
   keys:
     - <%= ENV.fetch("KAMAL_SSH_KEY") %>
