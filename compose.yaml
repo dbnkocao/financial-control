@@ -1,3 +1,4 @@
+# Local development: web, jobs, MailCatcher and telemetry. The kamal service deploys to production.
 services:
   web:
     build:
@@ -84,7 +85,35 @@ services:
     depends_on:
       - loki
 
+  # Not started by `docker compose up`. Usage: docker compose run --rm kamal <command>
+  kamal:
+    image: ghcr.io/basecamp/kamal:v2.12.0
+    profiles: [deploy]
+    # Kamal tunnels the local registry (localhost:5555 on this machine) to the server.
+    network_mode: host
+    volumes:
+      - .:/workdir:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${KAMAL_SSH_KEY:-/dev/null}:/run/kamal/ssh_key:ro
+      # Keeps the known SSH hosts and the buildx builder between runs.
+      - kamal:/root
+    environment:
+      KAMAL_SERVER_IP:
+      KAMAL_APP_HOST:
+      KAMAL_SSH_KEY: /run/kamal/ssh_key
+    configs:
+      - source: kamal_gitconfig
+        target: /etc/gitconfig
+
+configs:
+  # The container runs as root and git refuses repositories owned by another user.
+  kamal_gitconfig:
+    content: |
+      [safe]
+        directory = *
+
 volumes:
   bundle:
   loki_data:
   alloy_data:
+  kamal:

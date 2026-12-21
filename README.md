@@ -140,9 +140,13 @@ docker compose run --rm web bin/brakeman --no-pager
 ```bash
 cp .envrc.example .envrc                 # KAMAL_SERVER_IP, KAMAL_APP_HOST, KAMAL_SSH_KEY (direnv ou export)
 cp .kamal/secrets.example .kamal/secrets # RAILS_MASTER_KEY, RESEND_API_KEY, OPENROUTER_API_KEY
-bin/kamal config                         # confere o YAML renderizado
-bin/kamal setup                          # primeira vez; depois: bin/kamal deploy
+docker compose run --rm kamal config     # confere o YAML renderizado
+docker compose run --rm kamal setup      # primeiro deploy
+docker compose run --rm kamal deploy     # deploys seguintes
+docker compose run --rm kamal logs       # acompanha os logs
 ```
+
+O Kamal roda pelo serviço `kamal` do `compose.yaml`, então só é preciso ter o Docker (o `bin/kamal` da gem continua funcionando). A chave SSH não pode ter senha. O Kamal constrói a imagem a partir do último commit; mudanças não commitadas ficam de fora.
 
 A imagem não passa pelo Docker Hub: o Kamal sobe um registry local (`localhost:5555`, precisa do Docker rodando na sua máquina) e a VPS puxa a imagem por um túnel SSH.
 
